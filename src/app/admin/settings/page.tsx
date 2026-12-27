@@ -1,0 +1,402 @@
+"use client";
+
+import { useState } from "react";
+import { KeyRound, Save } from "lucide-react";
+import { toast } from "sonner";
+import { useAdmin } from "@/context/AdminContext";
+import type { BestSellerMode } from "@/types/store";
+
+export default function AdminSettingsPage() {
+  const { state, refresh } = useAdmin();
+  const s = state!.settings;
+
+  const [storeName, setStoreName] = useState(s.storeName);
+  const [bkashNumber, setBkashNumber] = useState(s.bkashNumber);
+  const [deliveryInsideDhaka, setDeliveryInsideDhaka] = useState(
+    String(s.deliveryInsideDhaka)
+  );
+  const [deliveryOutsideDhaka, setDeliveryOutsideDhaka] = useState(
+    String(s.deliveryOutsideDhaka)
+  );
+  const [bestSellerMode, setBestSellerMode] = useState<BestSellerMode>(
+    s.bestSellerMode
+  );
+  const [contactPhone, setContactPhone] = useState(s.contactPhone);
+  const [contactEmail, setContactEmail] = useState(s.contactEmail);
+  const [address, setAddress] = useState(s.address);
+  const [businessHours, setBusinessHours] = useState(s.businessHours);
+  const [facebookUrl, setFacebookUrl] = useState(s.facebookUrl);
+  const [instagramUrl, setInstagramUrl] = useState(s.instagramUrl);
+  const [whatsappNumber, setWhatsappNumber] = useState(s.whatsappNumber);
+  const [brandBackground, setBrandBackground] = useState(
+    s.brandBackground || "#052623"
+  );
+  const [brandTextColor, setBrandTextColor] = useState(
+    s.brandTextColor || "#F7F3EB"
+  );
+  const [saving, setSaving] = useState(false);
+
+  // Password Change state (PRD §4.9)
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [updatingPw, setUpdatingPw] = useState(false);
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storeName,
+          bkashNumber,
+          deliveryInsideDhaka: Number(deliveryInsideDhaka),
+          deliveryOutsideDhaka: Number(deliveryOutsideDhaka),
+          bestSellerMode,
+          contactPhone,
+          contactEmail,
+          address,
+          businessHours,
+          facebookUrl,
+          instagramUrl,
+          whatsappNumber,
+          brandBackground,
+          brandTextColor,
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Failed to save settings.");
+        return;
+      }
+      await refresh();
+      toast.success("Store settings saved");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      toast.error("New password must be at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("New password and confirmation do not match.");
+      return;
+    }
+    setUpdatingPw(true);
+    try {
+      const res = await fetch("/api/admin/auth/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        toast.error(json.error || "Password update failed.");
+        return;
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Admin password updated securely");
+    } finally {
+      setUpdatingPw(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="border-b border-[#072E2B]/12 pb-5">
+        <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+          Store Settings
+        </h1>
+        <p className="mt-1 text-xs text-[#072E2B]/65">
+          Configure owner bKash number, delivery charges, best-seller mode,
+          storefront contact details, social links, and admin security (PRD §4.9).
+        </p>
+      </div>
+
+      {/* Store Settings Form */}
+      <form
+        onSubmit={handleSaveSettings}
+        className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-6"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="font-serif text-2xl text-[#072E2B]">
+            Payments, Delivery &amp; Store Identity
+          </h2>
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-bg)] px-5 text-xs font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+          >
+            <Save className="h-4 w-4" />
+            <span>{saving ? "Saving..." : "Save Settings"}</span>
+          </button>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="block text-xs font-semibold">Store Name</label>
+            <input
+              type="text"
+              value={storeName}
+              onChange={(e) => setStoreName(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">
+              Owner bKash Number
+            </label>
+            <input
+              type="text"
+              value={bkashNumber}
+              onChange={(e) => setBkashNumber(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">
+              Inside Dhaka Delivery (৳)
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={deliveryInsideDhaka}
+              onChange={(e) => setDeliveryInsideDhaka(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">
+              Outside Dhaka Delivery (৳)
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={deliveryOutsideDhaka}
+              onChange={(e) => setDeliveryOutsideDhaka(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm tabular-nums"
+            />
+          </div>
+        </div>
+
+        {/* Best-Seller Mode (PRD §3.2 & §4.9) */}
+        <div className="rounded-lg border border-[#072E2B]/12 bg-[#F7F3EB]/60 p-4">
+          <p className="text-xs font-semibold text-[#072E2B]">
+            Homepage Best-Seller Selection Mode
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-4 text-xs">
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="radio"
+                name="bestSellerMode"
+                checked={bestSellerMode === "auto"}
+                onChange={() => setBestSellerMode("auto")}
+                className="h-4 w-4 accent-[#072E2B]"
+              />
+              <span>
+                <strong>Automatic</strong> — Calculated from Delivered order
+                counts
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="radio"
+                name="bestSellerMode"
+                checked={bestSellerMode === "manual"}
+                onChange={() => setBestSellerMode("manual")}
+                className="h-4 w-4 accent-[#072E2B]"
+              />
+              <span>
+                <strong>Manual</strong> — Hand-picked in Homepage Control
+              </span>
+            </label>
+          </div>
+        </div>
+
+        {/* Contact & Social Links */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-semibold">Contact Phone</label>
+            <input
+              type="text"
+              value={contactPhone}
+              onChange={(e) => setContactPhone(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">Contact Email</label>
+            <input
+              type="email"
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">Store Address</label>
+            <input
+              type="text"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">Business Hours</label>
+            <input
+              type="text"
+              value={businessHours}
+              onChange={(e) => setBusinessHours(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">Facebook URL</label>
+            <input
+              type="url"
+              value={facebookUrl}
+              onChange={(e) => setFacebookUrl(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">Instagram URL</label>
+            <input
+              type="url"
+              value={instagramUrl}
+              onChange={(e) => setInstagramUrl(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">WhatsApp Number</label>
+            <input
+              type="text"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+        </div>
+
+        {/* Brand Theme Colors */}
+        <div className="border-t border-[#072E2B]/10 pt-5 space-y-3">
+          <div>
+            <h3 className="font-serif text-xl text-[#072E2B]">
+              Brand Theme Colors
+            </h3>
+            <p className="mt-0.5 text-xs text-[#072E2B]/65">
+              Applies to the header, footer, admin sidebar, login screen, and
+              other signature surfaces (non-black text only).
+            </p>
+          </div>
+          <div
+            className="flex h-12 items-center justify-between rounded-lg px-5 text-xs font-semibold"
+            style={{ backgroundColor: brandBackground, color: brandTextColor }}
+          >
+            <span>{storeName || "Brand"} — Live Preview</span>
+            <span className="font-mono text-[11px] opacity-80">
+              {brandBackground} / {brandTextColor}
+            </span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex items-center justify-between rounded-lg border border-[#072E2B]/15 px-4 py-2.5 text-xs">
+              <span className="font-semibold">Signature Background Color</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={brandBackground}
+                  onChange={(e) => setBrandBackground(e.target.value)}
+                  className="h-7 w-9 cursor-pointer rounded border-0"
+                />
+                <span className="font-mono text-[11px]">{brandBackground}</span>
+              </div>
+            </div>
+            <div className="flex items-center justify-between rounded-lg border border-[#072E2B]/15 px-4 py-2.5 text-xs">
+              <span className="font-semibold">Signature Text Color</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={brandTextColor}
+                  onChange={(e) => setBrandTextColor(e.target.value)}
+                  className="h-7 w-9 cursor-pointer rounded border-0"
+                />
+                <span className="font-mono text-[11px]">{brandTextColor}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      {/* Admin Password Change (PRD §4.9) */}
+      <form
+        onSubmit={handleChangePassword}
+        className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4"
+      >
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-4 w-4 text-[#8C6D2E]" />
+          <h2 className="font-serif text-2xl text-[#072E2B]">
+            Change Admin Password
+          </h2>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label className="block text-xs font-semibold">
+              Current Password *
+            </label>
+            <input
+              type="password"
+              required
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">
+              New Password (min 8 chars) *
+            </label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold">
+              Confirm New Password *
+            </label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={updatingPw}
+          className="h-10 rounded-lg border border-[#072E2B] px-5 text-xs font-semibold text-[#072E2B] transition hover:bg-[var(--brand-bg)] hover:text-brand-text disabled:opacity-50"
+        >
+          {updatingPw ? "Updating Password..." : "Update Password"}
+        </button>
+      </form>
+    </div>
+  );
+}

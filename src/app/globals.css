@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-cormorant: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --atelier-teal-deep: #04211e;
+  --atelier-teal: #062f2b;
+  --atelier-gold: #d4af63;
+  --atelier-gold-light: #ebd39e;
+  --atelier-ivory: #f6f2e9;
+  --brand-bg: #052623;
+  --brand-text: #f7f3eb;
+  --brand-bg-rgb: 5 38 35;
+  --brand-text-rgb: 247 243 235;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--atelier-teal-deep);
+  color: #f6f2e9;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--atelier-teal-deep);
+  color: #f6f2e9;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Marquee animation for Announcement Ribbon (PRD 3.1) */
+@keyframes atelier-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-atelier-marquee {
+  display: flex;
+  width: max-content;
+  animation: atelier-marquee 34s linear infinite;
+}
+
+.animate-atelier-marquee:hover,
+.animate-atelier-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+/* Testimonial marquee (continuous horizontal loop, pauses on hover) */
+@keyframes atelier-testimonial-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.testimonial-rail {
+  overflow: hidden;
+}
+
+.testimonial-marquee {
+  animation-name: atelier-testimonial-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.testimonial-marquee:hover,
+.testimonial-marquee:focus-within,
+.testimonial-marquee:active {
+  animation-play-state: paused;
+}
+
+/* Hide scrollbars when the reduced-motion fallback makes the rail scrollable. */
+.testimonial-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.testimonial-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-rail {
+    overflow-x: auto;
+  }
+
+  .testimonial-marquee {
+    animation: none;
+  }
+
+  .testimonial-marquee-clone {
+    display: none;
+  }
+}
+
+/* Subtle gold button sheen */
+.gold-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 235, 0.38) 50%,
+    transparent 100%
+  );
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gold-shimmer-btn:hover::after {
+  transform: translateX(120%) skewX(-20deg);
+}
+
+/* Respect reduced motion across marquee & decorative animations (PRD 3.1 & 6) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-atelier-marquee {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .gold-shimmer-btn::after {
+    display: none;
+  }
+}
