@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * Atelier Homepage — PRD §3.2 exact section order, controlled by admin settings:
  * 1. Hero section
  * 2. Collections showcase (Men, Women, Unisex, Summer, Winter + admin additions)
- * 3. Featured perfumes (hand-picked by admin)
+ * 3. Featured products (hand-picked by admin)
  * 4. New arrivals (most recently added automatically)
  * 5. Best sellers (automatic from Delivered order counts OR manual admin picks)
  * 6. Testimonials (admin-managed, horizontally scrollable)
@@ -23,7 +23,7 @@ export default async function HomePage() {
 
   const pById = new Map(products.map((p) => [p.id, p]));
 
-  // 3. Featured perfumes (hand-picked by admin)
+  // 3. Featured products (hand-picked by admin)
   const featured = homepage.featuredProductIds
     .map((id) => pById.get(id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
@@ -123,7 +123,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 3. Featured Perfumes (PRD §3.2) */}
+      {/* 3. Featured Products (PRD §3.2) */}
       {homepage.sections.featured && featuredList.length > 0 && (
         <section className="border-t border-brand-bg/10 bg-white/55 py-20">
           <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">

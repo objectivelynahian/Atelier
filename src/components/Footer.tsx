@@ -19,10 +19,10 @@ export function Footer() {
             />
             <div>
               <p className="text-sm font-medium text-brand-text">
-                100% Authentic Fragrances
+                100% Authentic Products
               </p>
               <p className="mt-0.5 text-xs text-brand-text/60">
-                Hand-decanted directly from original designer &amp; niche flacons.
+                Hand-made from original designer &amp; niche materials.
               </p>
             </div>
           </div>
@@ -132,7 +132,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm text-brand-text/75">
             <li>
               <Link href="/shop" className="transition hover:text-brand-text">
-                Shop All Perfumes
+                Shop All Products
               </Link>
             </li>
             <li>

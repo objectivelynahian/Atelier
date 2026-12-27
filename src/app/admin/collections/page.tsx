@@ -142,7 +142,7 @@ export default function AdminCollectionsPage() {
           Collections
         </h1>
         <p className="mt-1 text-xs text-brand-bg/65">
-          Create, rename, reorder, delete collections, and assign perfumes
+          Create, rename, reorder, delete collections, and assign products
           directly. Changes reflect live in the storefront navigation and
           collection pages.
         </p>
@@ -177,7 +177,7 @@ export default function AdminCollectionsPage() {
                         {col.name}
                       </p>
                       <p className="text-[11px] text-brand-bg/55">
-                        /collections/{col.slug} · {count} perfume
+                        /collections/{col.slug} · {count} product
                         {count === 1 ? "" : "s"}
                       </p>
                     </button>
@@ -255,7 +255,7 @@ export default function AdminCollectionsPage() {
           </form>
         </div>
 
-        {/* Right: Edit Selected Collection + Assign Perfumes */}
+        {/* Right: Edit Selected Collection + Assign Products */}
         <div className="lg:col-span-7">
           {activeCol ? (
             <form

@@ -1,33 +1,51 @@
-# Atelier — Luxury Perfume E-Commerce & CMS Template
+# Atelier — Full-Stack E-Commerce Storefront & Built-in CMS
 
-A full-stack luxury perfume decant storefront and built-in admin CMS built with **Next.js 15**, **React 19**, **TypeScript**, **Tailwind CSS**, **Neon Postgres**, **S3-compatible Object Storage**, and **Bun**.
-
-This is a reusable white-label template using **Atelier** as a placeholder brand. Swap the logo, hero media, seed data, and environment variables to launch your own store.
+A full-stack e-commerce storefront and custom built-in admin CMS built with **Next.js 15**, **React 19**, **TypeScript**, **Tailwind CSS**, **Neon Postgres**, **S3-compatible Object Storage**, and **Bun**.
 
 ---
 
 ## Features
 
 ### Public Storefront
-- Editorial homepage with video/image hero carousel, rotating headlines, announcement ribbon, toggleable sections, and client testimonials
+- Editorial homepage with video/image hero carousel, rotating headlines, announcement ribbon, toggleable & renamable sections, and client testimonials
 - Shop & collection catalog with filtering, sorting, and live priority-based offer pricing
-- Product detail pages with decant size selector (`5ml`, `10ml`, `15ml`, `30ml`), scent notes (top/heart/base), and out-of-stock restock requests
+- Product detail pages with variant size selector, product attributes, and out-of-stock restock requests
 - Cart drawer & page, checkout with delivery zones, payment methods (`COD`, `bKash`, `Other`), Zod validation, and idempotent order creation
 - Generated PDF receipts for customers and admins (`pdf-lib`)
 - Editable `/about`, `/policies`, and `/contact` pages
+- Dynamic site-wide branding (logo + primary, text, and accent theme colors) controlled from the admin panel
 
 ### Built-in Admin CMS (`/admin`)
-- **Dashboard**: Revenue, cost of goods, profit analytics (using admin-only cost snapshots), monthly reports, and top-selling perfumes/sizes
+- **Dashboard**: Revenue, cost of goods, profit analytics (using admin-only cost snapshots), monthly reports, and top-selling products/variants
 - **Orders**: Status tracking, payment verification, unseen-order badges, PDF receipts, and manual order creation (`Facebook`, `Messenger`, `WhatsApp`, `Phone`, `Other`)
 - **Catalog**: Product CRUD, inline stock toggles, bulk actions, CSV import, and collection management
 - **Offers**: Priority-based promotion engine (`Product` > `Collection` > `Store`)
-- **Content**: Editable Homepage hero/sections/featured/best-sellers, Announcement Ribbon, Testimonials (with photo uploads), Policies, and About page
+- **Content**: Editable Homepage logo/hero/sections/featured/best-sellers, Announcement Ribbon, Testimonials (with photo uploads), Policies, and About page
 - **Restock Requests**: Customer waitlist tracking with unmarked-request badges
-- **Settings & Auth**: Store settings, delivery fees, contact/social links, and HMAC-signed `HttpOnly` session auth (`scryptSync`)
+- **Settings & Auth**: Store settings, delivery fees, contact/social links, live brand theme colors, and HMAC-signed `HttpOnly` session auth (`scryptSync`)
 
 ---
 
-## Quick Start
+## Tech Stack
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling & Motion:** Tailwind CSS, Radix UI, Lucide Icons, Framer Motion, GSAP, Lenis
+- **Database:** Neon Postgres (`pg` connection pool, JSONB columns, advisory locks, transactions)
+- **Object Storage:** S3-compatible private bucket (AWS SDK v3, presigned `PUT`/`DELETE` uploads, proxied media delivery)
+- **Forms & Validation:** React Hook Form, Zod
+- **Utilities:** `sharp`, `pdf-lib`, `sonner`
+- **Runtime & Deployment:** Bun, Vercel (`@vercel/functions`)
+
+---
+
+## Architecture Highlights
+- **Data Isolation**: Public API responses strip admin-only `costPrice` fields before sending products to the storefront.
+- **Cost & Price Snapshots**: Orders freeze `listUnitPrice`, `unitPrice`, and `costPrice` at purchase time so later catalog edits never alter historical profit reports.
+- **Direct-to-S3 Uploads**: Large media (brand logo, hero video/poster, about image, testimonial photos) use presigned `PUT`/`DELETE` URLs to bypass serverless body-size limits.
+- **Dynamic CSS Variable Theming**: Brand primary, text, and accent colors are stored in Postgres and applied via RGB-channel CSS variables with automatic readable shade derivation for light backgrounds.
+
+---
+
+## Local Setup
 
 ### 1. Install dependencies
 ```bash
@@ -39,8 +57,6 @@ bun install
 cp .env.local.example .env.local
 ```
 
-Fill in:
-
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | Pooled Neon Postgres connection URL |
@@ -48,7 +64,7 @@ Fill in:
 | `SESSION_SECRET` | Yes in production | Signs admin session cookies (`openssl rand -hex 32`) |
 | `AWS_ACCESS_KEY_ID` | Yes for uploads | S3-compatible storage access key |
 | `AWS_SECRET_ACCESS_KEY` | Yes for uploads | S3-compatible storage secret key |
-| `AWS_ENDPOINT_URL` | Yes for uploads | S3-compatible endpoint URL |
+| `AWS_ENDPOINT_URL` / `AWS_ENDPOINT_URL_S3` | Yes for uploads | S3-compatible endpoint URL |
 | `AWS_REGION` | Optional | S3 region (defaults to `us-east-1`) |
 | `S3_BUCKET` | Yes for uploads | Private bucket for product images and media |
 
@@ -60,19 +76,6 @@ bun run dev
 Open http://localhost:3000 (Admin CMS: http://localhost:3000/admin).
 
 On an empty Postgres database, `src/lib/db.ts` automatically creates the schema (`13` tables) and seeds placeholder data from `src/lib/seed.ts`.
-
-Default seeded admin credentials (change immediately in Admin → Settings):
-- **Identifier:** `admin@atelier.example`
-- **Password:** `atelier-admin-demo`
-
----
-
-## Customizing for Your Brand
-
-1. Replace placeholder logo & hero media in `public/images/atelier-logo.png`, `public/video/atelier-hero.mp4`, and `public/video/atelier-hero-poster.webp`.
-2. Update colors and fonts in `tailwind.config.ts` and `src/app/globals.css`.
-3. Update default store copy, contact info, and catalog items in `src/lib/seed.ts`.
-4. Update metadata in `src/app/layout.tsx`.
 
 ---
 
@@ -87,15 +90,4 @@ bun run db:migrate     # Import a JSON snapshot into Postgres
 bun run images:migrate # Upload local product images to S3
 bun run hero:migrate   # Upload local hero video/poster to S3
 bun test               # Run tests
-```
-
----
-
-## Deploy to Vercel
-
-`vercel.json` configures Vercel to install and build with Bun. Set the required environment variables in your Vercel project dashboard and deploy:
-
-```bash
-bunx vercel@latest link
-bunx vercel@latest deploy --prod
 ```

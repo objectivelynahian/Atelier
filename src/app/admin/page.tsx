@@ -553,7 +553,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Top Perfumes & Customers of the Month */}
+          {/* Top Products & Customers of the Month */}
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-5">
               <h3 className="font-serif text-xl text-brand-bg">

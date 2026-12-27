@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ShopCatalog } from "@/components/ShopCatalog";
 
 export const metadata: Metadata = {
-  title: "Shop All Perfumes",
+  title: "Shop All Products",
   description:
     "Browse authentic luxury perfume decants in 5 ml, 10 ml, 15 ml, and 30 ml sizes with budget filters and nationwide Bangladesh delivery.",
 };
@@ -18,7 +18,7 @@ export default function ShopPage() {
       }
     >
       <ShopCatalog
-        heading="Shop All Fragrances"
+        heading="Shop All Products"
         subheading="Explore our complete library of genuine designer and niche decants. Filter by budget, house, decant volume, or season."
       />
     </Suspense>
