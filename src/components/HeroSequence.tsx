@@ -180,12 +180,12 @@ export function HeroSequence() {
       id="hero"
       ref={sectionRef}
       aria-label="Atelier Signature Fragrance Hero"
-      className="relative flex min-h-[calc(100svh-6.25rem)] w-full flex-col justify-between overflow-hidden bg-[var(--brand-bg)] lg:min-h-[calc(100svh-4rem)]"
+      className="relative flex min-h-[calc(100svh-6.25rem)] w-full flex-col justify-between overflow-hidden bg-brand-bg lg:min-h-[calc(100svh-4rem)]"
     >
       {/* === HERO MEDIA STAGE (Video + Graceful Image Fallback) === */}
       <div
         ref={videoWrapRef}
-        className="relative aspect-video w-full shrink-0 overflow-hidden bg-[#052724] sm:h-[52svh] sm:aspect-auto lg:absolute lg:inset-0 lg:h-full"
+        className="relative aspect-video w-full shrink-0 overflow-hidden bg-brand-bg sm:h-[52svh] sm:aspect-auto lg:absolute lg:inset-0 lg:h-full"
       >
         {showVideo ? (
           <video
@@ -217,16 +217,16 @@ export function HeroSequence() {
           className="pointer-events-none absolute inset-0 hidden lg:block"
           style={{
             background:
-              "linear-gradient(90deg, rgba(4,33,30,0.92) 0%, rgba(4,33,30,0.62) 34%, rgba(4,33,30,0.14) 58%, rgba(4,33,30,0.02) 100%)",
+              "linear-gradient(90deg, rgb(var(--brand-bg-rgb) / 0.92) 0%, rgb(var(--brand-bg-rgb) / 0.62) 34%, rgb(var(--brand-bg-rgb) / 0.14) 58%, rgb(var(--brand-bg-rgb) / 0.02) 100%)",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#04211E] via-[#04211E]/55 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-brand-bg via-brand-bg/55 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#04211E]/70 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-brand-bg/70 to-transparent"
         />
       </div>
 
@@ -254,7 +254,7 @@ export function HeroSequence() {
           <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <Link
               href={hero.ctaLink || "/shop"}
-              className="gold-shimmer-btn inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#C8A253] px-7 text-xs font-semibold tracking-[0.16em] text-[#04211E] shadow-[0_12px_32px_rgba(200,162,83,0.28)] transition hover:bg-[#D6B36A]"
+              className="gold-shimmer-btn inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-brand-accent px-7 text-xs font-semibold tracking-[0.16em] text-brand-bg shadow-[0_12px_32px_rgb(var(--brand-accent-rgb)/0.28)] transition hover:bg-brand-accent/90"
             >
               <span>{hero.ctaText || "Shop Now"}</span>
               <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -263,7 +263,7 @@ export function HeroSequence() {
         </div>
 
         {/* === HERO QUOTE === */}
-        <div className="mt-8 flex items-center justify-end border-t border-[#C8A253]/20 pt-4">
+        <div className="mt-8 flex items-center justify-end border-t border-brand-accent/20 pt-4">
           <p className="max-w-full text-balance text-right font-serif text-sm italic tracking-[0.04em] text-brand-text/90 sm:max-w-[70%] sm:text-[15px]">
             &ldquo;{quote}&rdquo;
           </p>

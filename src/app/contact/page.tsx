@@ -23,8 +23,8 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-[#F7F3EB] text-[#072E2B]">
-      <section className="border-b border-[#C8A253]/20 bg-[var(--brand-bg)] text-brand-text">
+    <div className="bg-[#F7F3EB] text-brand-bg">
+      <section className="border-b border-brand-accent/20 bg-brand-bg text-brand-text">
         <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 lg:px-10">
           <p className="text-xs font-medium tracking-[0.18em] text-brand-text">
             Fragrance Concierge
@@ -41,31 +41,31 @@ export default function ContactPage() {
 
       <div className="mx-auto grid max-w-[1400px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:px-10">
         <div className="space-y-6 lg:col-span-5">
-          <div className="rounded-2xl border border-[#072E2B]/12 bg-white p-7">
-            <h2 className="font-serif text-2xl text-[#072E2B]">
+          <div className="rounded-2xl border border-brand-bg/[0.12] bg-white p-7">
+            <h2 className="font-serif text-2xl text-brand-bg">
               Dhaka Studio &amp; Support
             </h2>
-            <ul className="mt-5 space-y-4 text-sm text-[#072E2B]/80">
+            <ul className="mt-5 space-y-4 text-sm text-brand-bg/80">
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8C6D2E]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent-dark" />
                 <span>{settings.address}</span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="h-4 w-4 shrink-0 text-[#8C6D2E]" />
+                <Phone className="h-4 w-4 shrink-0 text-brand-accent-dark" />
                 <span>{settings.contactPhone} (Phone / WhatsApp)</span>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="h-4 w-4 shrink-0 text-[#8C6D2E]" />
+                <Mail className="h-4 w-4 shrink-0 text-brand-accent-dark" />
                 <span>{settings.contactEmail}</span>
               </li>
               <li className="flex items-center gap-3">
-                <Clock className="h-4 w-4 shrink-0 text-[#8C6D2E]" />
+                <Clock className="h-4 w-4 shrink-0 text-brand-accent-dark" />
                 <span>{settings.businessHours}</span>
               </li>
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[#072E2B]/12 bg-[var(--brand-bg)] p-7 text-brand-text">
+          <div className="rounded-2xl border border-brand-bg/[0.12] bg-brand-bg p-7 text-brand-text">
             <h3 className="font-serif text-2xl text-brand-text">
               Delivery &amp; Payment Policy
             </h3>
@@ -89,14 +89,14 @@ export default function ContactPage() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="rounded-2xl border border-[#072E2B]/12 bg-white p-7 sm:p-9">
+          <div className="rounded-2xl border border-brand-bg/[0.12] bg-white p-7 sm:p-9">
             {sent ? (
               <div className="py-12 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-[#072E2B]" />
-                <h2 className="mt-4 font-serif text-3xl text-[#072E2B]">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-brand-bg" />
+                <h2 className="mt-4 font-serif text-3xl text-brand-bg">
                   Thank You, {name}
                 </h2>
-                <p className="mt-2 text-sm text-[#072E2B]/70">
+                <p className="mt-2 text-sm text-brand-bg/70">
                   Our fragrance concierge has received your message and will
                   reply shortly.
                 </p>
@@ -108,21 +108,21 @@ export default function ContactPage() {
                     setPhone("");
                     setMessage("");
                   }}
-                  className="mt-6 rounded-full border border-[#072E2B] px-6 py-2 text-xs font-semibold text-[#072E2B]"
+                  className="mt-6 rounded-full border border-brand-bg px-6 py-2 text-xs font-semibold text-brand-bg"
                 >
                   Send Another Inquiry
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                <h2 className="font-serif text-3xl font-light text-[#072E2B]">
+                <h2 className="font-serif text-3xl font-light text-brand-bg">
                   Send a Note to Our Concierge
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-semibold text-[#072E2B]"
+                      className="block text-xs font-semibold text-brand-bg"
                     >
                       Your Name *
                     </label>
@@ -133,13 +133,13 @@ export default function ContactPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name"
-                      className="mt-1.5 h-11 w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/40 px-3.5 text-sm focus:border-[#072E2B] focus:bg-white focus:outline-none"
+                      className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/40 px-3.5 text-sm focus:border-brand-bg focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="contact-phone"
-                      className="block text-xs font-semibold text-[#072E2B]"
+                      className="block text-xs font-semibold text-brand-bg"
                     >
                       Phone / WhatsApp
                     </label>
@@ -149,14 +149,14 @@ export default function ContactPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="01XXXXXXXXX"
-                      className="mt-1.5 h-11 w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/40 px-3.5 text-sm focus:border-[#072E2B] focus:bg-white focus:outline-none"
+                      className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/40 px-3.5 text-sm focus:border-brand-bg focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-semibold text-[#072E2B]"
+                    className="block text-xs font-semibold text-brand-bg"
                   >
                     How Can We Help? *
                   </label>
@@ -167,12 +167,12 @@ export default function ContactPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Ask for a scent recommendation, gift box, or help with an order..."
-                    className="mt-1.5 w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/40 px-3.5 py-2.5 text-sm focus:border-[#072E2B] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/40 px-3.5 py-2.5 text-sm focus:border-brand-bg focus:bg-white focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="h-12 rounded-full bg-[var(--brand-bg)] px-8 text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-[var(--brand-bg)]"
+                  className="h-12 rounded-full bg-brand-bg px-8 text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-brand-bg"
                 >
                   Send Message
                 </button>

@@ -16,9 +16,9 @@ const IMAGE_MIME_TYPES = new Set([
 ]);
 
 const INPUT_CLASS =
-  "mt-1.5 min-h-[42px] w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm text-[#072E2B] outline-none transition focus:border-[#8C6D2E] focus:ring-2 focus:ring-[#C8A253]/25";
+  "mt-1.5 min-h-[42px] w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm text-brand-bg outline-none transition focus:border-brand-accent-dark focus:ring-2 focus:ring-brand-accent/25";
 const TEXTAREA_CLASS =
-  "mt-1.5 w-full resize-y rounded-lg border border-[#072E2B]/20 bg-white px-3 py-2.5 text-sm leading-relaxed text-[#072E2B] outline-none transition focus:border-[#8C6D2E] focus:ring-2 focus:ring-[#C8A253]/25";
+  "mt-1.5 w-full resize-y rounded-lg border border-brand-bg/20 bg-white px-3 py-2.5 text-sm leading-relaxed text-brand-bg outline-none transition focus:border-brand-accent-dark focus:ring-2 focus:ring-brand-accent/25";
 
 export default function AdminAboutPage() {
   const { state, refresh } = useAdmin();
@@ -158,12 +158,12 @@ export default function AdminAboutPage() {
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#072E2B]/12 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-bg/[0.12] pb-5">
         <div>
-          <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
             About Page
           </h1>
-          <p className="mt-1 text-xs text-[#072E2B]/65">
+          <p className="mt-1 text-xs text-brand-bg/65">
             Edit the brand story shown on the public{" "}
             <span className="font-mono">/about</span> page. Changes go live
             immediately after saving.
@@ -173,15 +173,15 @@ export default function AdminAboutPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-bg)] px-5 text-xs font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-bg px-5 text-xs font-semibold text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{saving ? "Saving..." : "Save About Page"}</span>
         </button>
       </div>
 
-      <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
-        <h2 className="font-serif text-2xl text-[#072E2B]">Hero</h2>
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
+        <h2 className="font-serif text-2xl text-brand-bg">Hero</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -215,8 +215,8 @@ export default function AdminAboutPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
-        <h2 className="font-serif text-2xl text-[#072E2B]">Story</h2>
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
+        <h2 className="font-serif text-2xl text-brand-bg">Story</h2>
 
         <div>
           <label className="block text-xs font-semibold">Headline</label>
@@ -240,13 +240,13 @@ export default function AdminAboutPage() {
 
         <div>
           <label className="block text-xs font-semibold">Story Image</label>
-          <div className="mt-1.5 flex items-start gap-4 rounded-lg border border-[#072E2B]/20 bg-white p-3">
+          <div className="mt-1.5 flex items-start gap-4 rounded-lg border border-brand-bg/20 bg-white p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={about.imageSrc}
               src={about.imageSrc || "/images/collections/exclusive.webp"}
               alt="About story image preview"
-              className="h-28 w-24 shrink-0 rounded-md bg-[var(--brand-bg)] object-cover"
+              className="h-28 w-24 shrink-0 rounded-md bg-brand-bg object-cover"
             />
             <div className="min-w-0 flex-1 space-y-2">
               <input
@@ -264,7 +264,7 @@ export default function AdminAboutPage() {
                   type="button"
                   onClick={() => imageInputRef.current?.click()}
                   disabled={imageUploading}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--brand-bg)] px-3 text-[11px] font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-bg px-3 text-[11px] font-semibold text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
                 >
                   {imageUploading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -277,25 +277,25 @@ export default function AdminAboutPage() {
                       : "Upload image"}
                   </span>
                 </button>
-                <span className="text-[10px] text-[#072E2B]/50">
+                <span className="text-[10px] text-brand-bg/50">
                   JPG, PNG, WebP, AVIF · max 8 MB
                 </span>
               </div>
               <p
-                className="truncate font-mono text-[10px] text-[#072E2B]/50"
+                className="truncate font-mono text-[10px] text-brand-bg/50"
                 title={about.imageSrc}
               >
                 {about.imageSrc || "No image set"}
               </p>
               {imageUploading && (
-                <div className="h-1 w-full overflow-hidden rounded-full bg-[#072E2B]/10">
+                <div className="h-1 w-full overflow-hidden rounded-full bg-brand-bg/10">
                   <div
-                    className="h-full rounded-full bg-[var(--brand-bg)] transition-all"
+                    className="h-full rounded-full bg-brand-bg transition-all"
                     style={{ width: `${imageProgress}%` }}
                   />
                 </div>
               )}
-              <p className="text-[10px] text-[#072E2B]/50">
+              <p className="text-[10px] text-brand-bg/50">
                 Uploading replaces the current image and deletes the previous
                 file from S3.
               </p>
@@ -304,13 +304,13 @@ export default function AdminAboutPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl text-[#072E2B]">
+            <h2 className="font-serif text-2xl text-brand-bg">
               Story Pillars
             </h2>
-            <p className="mt-1 text-xs text-[#072E2B]/60">
+            <p className="mt-1 text-xs text-brand-bg/60">
               The small highlight cards beneath the story. Shown in order.
             </p>
           </div>
@@ -322,7 +322,7 @@ export default function AdminAboutPage() {
               })
             }
             disabled={about.pillars.length >= MAX_PILLARS}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#072E2B]/20 px-3.5 text-xs font-semibold text-[#072E2B] transition hover:bg-[#072E2B]/5 disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-bg/20 px-3.5 text-xs font-semibold text-brand-bg transition hover:bg-brand-bg/5 disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Pillar</span>
@@ -333,7 +333,7 @@ export default function AdminAboutPage() {
           {about.pillars.map((pillar, index) => (
             <div
               key={index}
-              className="grid gap-3 rounded-lg border border-[#072E2B]/10 bg-[#F7F3EB]/60 p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]"
+              className="grid gap-3 rounded-lg border border-brand-bg/10 bg-[#F7F3EB]/60 p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]"
             >
               <div>
                 <label className="block text-[11px] font-semibold">
@@ -345,7 +345,7 @@ export default function AdminAboutPage() {
                   onChange={(e) =>
                     updatePillar(index, { title: e.target.value })
                   }
-                  className="mt-1 h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                  className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
                 />
               </div>
               <div>
@@ -358,7 +358,7 @@ export default function AdminAboutPage() {
                   onChange={(e) =>
                     updatePillar(index, { description: e.target.value })
                   }
-                  className="mt-1 h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                  className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
                 />
               </div>
               <div className="flex items-end">
@@ -371,7 +371,7 @@ export default function AdminAboutPage() {
                   }
                   disabled={about.pillars.length <= 1}
                   aria-label={`Remove pillar ${index + 1}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#072E2B]/15 text-[#072E2B]/60 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-bg/15 text-brand-bg/60 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -381,8 +381,8 @@ export default function AdminAboutPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
-        <h2 className="font-serif text-2xl text-[#072E2B]">
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
+        <h2 className="font-serif text-2xl text-brand-bg">
           Call to Action
         </h2>
 

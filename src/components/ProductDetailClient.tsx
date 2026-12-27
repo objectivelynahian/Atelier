@@ -82,28 +82,28 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="bg-[#F7F3EB] text-[#072E2B]">
+    <div className="bg-[#F7F3EB] text-brand-bg">
       <div className="mx-auto max-w-[1400px] px-5 pt-6 sm:px-8 lg:px-10">
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs text-[#072E2B]/55"
+          className="flex items-center gap-2 text-xs text-brand-bg/55"
         >
-          <Link href="/" className="hover:text-[#072E2B]">
+          <Link href="/" className="hover:text-brand-bg">
             Home
           </Link>
           <span>/</span>
-          <Link href="/shop" className="hover:text-[#072E2B]">
+          <Link href="/shop" className="hover:text-brand-bg">
             Shop
           </Link>
           <span>/</span>
           <Link
             href={`/shop?brand=${encodeURIComponent(product.brand)}`}
-            className="hover:text-[#072E2B]"
+            className="hover:text-brand-bg"
           >
             {product.brand}
           </Link>
           <span>/</span>
-          <span className="truncate font-medium text-[#072E2B]">
+          <span className="truncate font-medium text-brand-bg">
             {product.name}
           </span>
         </nav>
@@ -131,17 +131,17 @@ export function ProductDetailClient({
 
             <div className="pointer-events-none absolute left-4 top-4 flex gap-2">
               {!product.inStock ? (
-                <span className="rounded-full bg-[#052623]/90 px-3.5 py-1.5 text-xs font-semibold text-brand-text">
+                <span className="rounded-full bg-brand-bg/90 px-3.5 py-1.5 text-xs font-semibold text-brand-text">
                   Out of Stock
                 </span>
               ) : hasDiscount ? (
-                <span className="rounded-full bg-[#C8A253] px-3.5 py-1.5 text-xs font-semibold text-[#04211E]">
+                <span className="rounded-full bg-brand-accent px-3.5 py-1.5 text-xs font-semibold text-brand-bg">
                   Save {discountPct}%
                 </span>
               ) : null}
             </div>
 
-            <span className="pointer-events-none absolute bottom-4 right-4 hidden items-center gap-1.5 rounded-full bg-[#052623]/75 px-3 py-1.5 text-[11px] text-brand-text backdrop-blur-sm sm:inline-flex">
+            <span className="pointer-events-none absolute bottom-4 right-4 hidden items-center gap-1.5 rounded-full bg-brand-bg/75 px-3 py-1.5 text-[11px] text-brand-text backdrop-blur-sm sm:inline-flex">
               <ZoomIn className="h-3.5 w-3.5" />
               <span>{zoomed ? "Click to reset" : "Click to zoom"}</span>
             </span>
@@ -158,7 +158,7 @@ export function ProductDetailClient({
                     );
                   }}
                   aria-label="Previous image"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#072E2B] shadow-md transition hover:bg-white"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-brand-bg shadow-md transition hover:bg-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -170,7 +170,7 @@ export function ProductDetailClient({
                     setActiveImg((i) => (i + 1) % product.images.length);
                   }}
                   aria-label="Next image"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#072E2B] shadow-md transition hover:bg-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-brand-bg shadow-md transition hover:bg-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -190,7 +190,7 @@ export function ProductDetailClient({
                   }}
                   className={`aspect-[4/5] overflow-hidden rounded-xl border-2 transition ${
                     idx === activeImg
-                      ? "border-[#072E2B]"
+                      ? "border-brand-bg"
                       : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
@@ -211,33 +211,33 @@ export function ProductDetailClient({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/shop?brand=${encodeURIComponent(product.brand)}`}
-              className="text-xs font-semibold tracking-[0.16em] text-[#8C6D2E] hover:underline"
+              className="text-xs font-semibold tracking-[0.16em] text-brand-accent-dark hover:underline"
             >
               {product.brand}
             </Link>
             {product.concentration && (
               <>
-                <span className="text-[#072E2B]/30">·</span>
-                <span className="text-xs text-[#072E2B]/65">
+                <span className="text-brand-bg/30">·</span>
+                <span className="text-xs text-brand-bg/65">
                   {product.concentration}
                 </span>
               </>
             )}
           </div>
 
-          <h1 className="mt-2 font-serif text-4xl font-light text-[#072E2B] sm:text-5xl">
+          <h1 className="mt-2 font-serif text-4xl font-light text-brand-bg sm:text-5xl">
             {product.name}
           </h1>
 
           {(product.gender || product.season) && (
             <div className="mt-3 flex flex-wrap gap-2">
               {product.gender && (
-                <span className="rounded-full border border-[#072E2B]/15 bg-white px-3 py-1 text-[11px] font-medium text-[#072E2B]">
+                <span className="rounded-full border border-brand-bg/15 bg-white px-3 py-1 text-[11px] font-medium text-brand-bg">
                   {product.gender}
                 </span>
               )}
               {product.season && (
-                <span className="rounded-full border border-[#072E2B]/15 bg-white px-3 py-1 text-[11px] font-medium text-[#072E2B]">
+                <span className="rounded-full border border-brand-bg/15 bg-white px-3 py-1 text-[11px] font-medium text-brand-bg">
                   {product.season}
                 </span>
               )}
@@ -245,36 +245,36 @@ export function ProductDetailClient({
           )}
 
           {/* Dynamic Price Display */}
-          <div className="mt-6 flex items-baseline gap-3 border-y border-[#072E2B]/12 py-5 tabular-nums">
-            <span className="font-serif text-4xl font-medium text-[#072E2B]">
+          <div className="mt-6 flex items-baseline gap-3 border-y border-brand-bg/[0.12] py-5 tabular-nums">
+            <span className="font-serif text-4xl font-medium text-brand-bg">
               {formatBDT(effectivePrice)}
             </span>
             {hasDiscount && (
               <>
-                <span className="text-lg text-[#072E2B]/40 line-through">
+                <span className="text-lg text-brand-bg/40 line-through">
                   {formatBDT(variant.price)}
                 </span>
-                <span className="rounded-full bg-[#C8A253]/25 px-3 py-0.5 text-xs font-semibold text-[#7A5B1F]">
+                <span className="rounded-full bg-brand-accent/25 px-3 py-0.5 text-xs font-semibold text-brand-accent-dark">
                   Save {formatBDT(variant.price - effectivePrice)} ({discountPct}%)
                 </span>
               </>
             )}
-            <span className="ml-auto text-xs text-[#072E2B]/60">
+            <span className="ml-auto text-xs text-brand-bg/60">
               {getSprayEstimate(variant.size)}
             </span>
           </div>
 
-          <p className="mt-5 text-sm leading-relaxed text-[#072E2B]/78 sm:text-[15px]">
+          <p className="mt-5 text-sm leading-relaxed text-brand-bg/[0.78] sm:text-[15px]">
             {product.description}
           </p>
 
           {/* 4-Size Decant Selector (PRD §3.5) */}
           <div className="mt-7">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#072E2B]">
+              <p className="text-xs font-semibold tracking-[0.14em] text-brand-bg">
                 Select Decant Size
               </p>
-              <span className="inline-flex items-center gap-1 text-xs text-[#8C6D2E]">
+              <span className="inline-flex items-center gap-1 text-xs text-brand-accent-dark">
                 <Droplets className="h-3.5 w-3.5" />
                 {variant.size} ml glass atomizer
               </span>
@@ -292,16 +292,16 @@ export function ProductDetailClient({
                     onClick={() => setSelectedSize(v.size)}
                     className={`relative rounded-xl border p-3.5 text-left transition ${
                       active
-                        ? "border-[#072E2B] bg-[var(--brand-bg)] text-brand-text shadow-md"
-                        : "border-[#072E2B]/18 bg-white text-[#072E2B] hover:border-[#C8A253]"
+                        ? "border-brand-bg bg-brand-bg text-brand-text shadow-md"
+                        : "border-brand-bg/[0.18] bg-white text-brand-bg hover:border-brand-accent"
                     }`}
                   >
                     {vDisc > 0 && (
                       <span
                         className={`absolute right-2 top-2 rounded px-1.5 py-0.5 text-[9px] font-bold ${
                           active
-                            ? "bg-[#C8A253] text-[#04211E]"
-                            : "bg-[#072E2B]/10 text-[#072E2B]"
+                            ? "bg-brand-accent text-brand-bg"
+                            : "bg-brand-bg/10 text-brand-bg"
                         }`}
                       >
                         -{vDisc}%
@@ -310,7 +310,7 @@ export function ProductDetailClient({
                     <span className="block font-serif text-2xl">{v.size} ml</span>
                     <span
                       className={`mt-1 block text-xs font-semibold tabular-nums ${
-                        active ? "text-brand-text" : "text-[#072E2B]/75"
+                        active ? "text-brand-text" : "text-brand-bg/75"
                       }`}
                     >
                       {formatBDT(vPrice)}
@@ -333,12 +333,12 @@ export function ProductDetailClient({
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex h-12 items-center rounded-full border border-[#072E2B]/25 bg-white px-2">
+                <div className="inline-flex h-12 items-center rounded-full border border-brand-bg/25 bg-white px-2">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="p-2 text-[#072E2B]/70 hover:text-[#072E2B]"
+                    className="p-2 text-brand-bg/70 hover:text-brand-bg"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -349,7 +349,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => setQuantity((q) => Math.min(10, q + 1))}
                     aria-label="Increase quantity"
-                    className="p-2 text-[#072E2B]/70 hover:text-[#072E2B]"
+                    className="p-2 text-brand-bg/70 hover:text-brand-bg"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -358,7 +358,7 @@ export function ProductDetailClient({
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--brand-bg)] px-6 text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-[var(--brand-bg)]"
+                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand-bg px-6 text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-brand-bg"
                 >
                   {justAdded ? (
                     <>
@@ -381,7 +381,7 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="gold-shimmer-btn h-12 w-full rounded-full bg-[#C8A253] text-xs font-semibold tracking-[0.16em] text-[#04211E] transition hover:bg-[#D6B36A]"
+                className="gold-shimmer-btn h-12 w-full rounded-full bg-brand-accent text-xs font-semibold tracking-[0.16em] text-brand-bg transition hover:bg-brand-accent"
               >
                 Buy Now — Direct Checkout
               </button>
@@ -389,7 +389,7 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={() => setRestockOpen(true)}
-                className="gold-shimmer-btn h-12 w-full rounded-full bg-[#C8A253] text-xs font-semibold tracking-[0.16em] text-[#04211E] transition hover:bg-[#D6B36A]"
+                className="gold-shimmer-btn h-12 w-full rounded-full bg-brand-accent text-xs font-semibold tracking-[0.16em] text-brand-bg transition hover:bg-brand-accent"
               >
                 Request to Restock
               </button>
@@ -398,36 +398,36 @@ export function ProductDetailClient({
 
           {/* Scent Notes Pyramid */}
           {product.notes && (
-            <div className="mt-9 rounded-2xl border border-[#072E2B]/12 bg-white/75 p-6">
+            <div className="mt-9 rounded-2xl border border-brand-bg/[0.12] bg-white/75 p-6">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#8C6D2E]" />
-                <h2 className="font-serif text-2xl text-[#072E2B]">
+                <Sparkles className="h-4 w-4 text-brand-accent-dark" />
+                <h2 className="font-serif text-2xl text-brand-bg">
                   Olfactory Pyramid
                 </h2>
               </div>
 
-              <div className="mt-4 divide-y divide-[#072E2B]/10 text-sm">
+              <div className="mt-4 divide-y divide-brand-bg/10 text-sm">
                 <div className="grid grid-cols-3 gap-4 py-3">
-                  <span className="text-xs font-semibold text-[#8C6D2E]">
+                  <span className="text-xs font-semibold text-brand-accent-dark">
                     Top Notes
                   </span>
-                  <span className="col-span-2 text-[#072E2B]/85">
+                  <span className="col-span-2 text-brand-bg/85">
                     {product.notes.top.join(", ")}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-3">
-                  <span className="text-xs font-semibold text-[#8C6D2E]">
+                  <span className="text-xs font-semibold text-brand-accent-dark">
                     Heart Notes
                   </span>
-                  <span className="col-span-2 text-[#072E2B]/85">
+                  <span className="col-span-2 text-brand-bg/85">
                     {product.notes.heart.join(", ")}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-3">
-                  <span className="text-xs font-semibold text-[#8C6D2E]">
+                  <span className="text-xs font-semibold text-brand-accent-dark">
                     Base Notes
                   </span>
-                  <span className="col-span-2 text-[#072E2B]/85">
+                  <span className="col-span-2 text-brand-bg/85">
                     {product.notes.base.join(", ")}
                   </span>
                 </div>
@@ -435,13 +435,13 @@ export function ProductDetailClient({
             </div>
           )}
 
-          <div className="mt-6 grid grid-cols-2 gap-4 text-xs text-[#072E2B]/70">
+          <div className="mt-6 grid grid-cols-2 gap-4 text-xs text-brand-bg/70">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#8C6D2E]" />
+              <ShieldCheck className="h-4 w-4 text-brand-accent-dark" />
               <span>100% Authentic Original Juice</span>
             </div>
             <div className="flex items-center gap-2">
-              <Truck className="h-4 w-4 text-[#8C6D2E]" />
+              <Truck className="h-4 w-4 text-brand-accent-dark" />
               <span>
                 Dhaka ৳{settings.deliveryInsideDhaka} · Nationwide ৳
                 {settings.deliveryOutsideDhaka}
@@ -453,9 +453,9 @@ export function ProductDetailClient({
 
       {/* You May Also Like (PRD §3.5) */}
       {related.length > 0 && (
-        <section className="border-t border-[#072E2B]/10 bg-white/55 py-16 lg:py-20">
+        <section className="border-t border-brand-bg/10 bg-white/55 py-16 lg:py-20">
           <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
-            <h2 className="font-serif text-3xl font-light text-[#072E2B] sm:text-4xl">
+            <h2 className="font-serif text-3xl font-light text-brand-bg sm:text-4xl">
               You May Also Like
             </h2>
             <div className="mt-8 grid grid-cols-2 gap-5 sm:gap-7 lg:grid-cols-4">

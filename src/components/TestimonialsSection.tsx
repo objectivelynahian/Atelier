@@ -33,7 +33,7 @@ function TestimonialAvatar({
         alt={`${name}'s photo`}
         loading="lazy"
         onError={() => setFailed(true)}
-        className="h-12 w-12 shrink-0 rounded-full border border-[#C8A253]/40 object-cover"
+        className="h-12 w-12 shrink-0 rounded-full border border-brand-accent/40 object-cover"
       />
     );
   }
@@ -41,7 +41,7 @@ function TestimonialAvatar({
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#C8A253]/40 bg-[#C8A253]/15 font-serif text-base font-medium tracking-wide text-brand-text"
+      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent/15 font-serif text-base font-medium tracking-wide text-brand-text"
     >
       {initialsFor(name)}
     </span>
@@ -58,7 +58,7 @@ function TestimonialCard({
   return (
     <article
       aria-hidden={duplicate || undefined}
-      className="relative flex w-[82vw] shrink-0 flex-col overflow-hidden rounded-2xl border border-[#C8A253]/25 bg-[var(--brand-bg)] p-6 shadow-[0_24px_60px_-40px_rgba(0,0,0,0.55)] transition-colors hover:border-[#C8A253]/55 sm:w-[calc(50vw_-_20px)] lg:w-[calc(25vw_-_20px)] xl:w-[calc(20vw_-_20px)]"
+      className="relative flex w-[82vw] shrink-0 flex-col overflow-hidden rounded-2xl border border-brand-accent/25 bg-brand-bg p-6 shadow-[0_24px_60px_-40px_rgba(0,0,0,0.55)] transition-colors hover:border-brand-accent/55 sm:w-[calc(50vw_-_20px)] lg:w-[calc(25vw_-_20px)] xl:w-[calc(20vw_-_20px)]"
     >
       <Quote
         aria-hidden="true"
@@ -69,7 +69,7 @@ function TestimonialCard({
         {testimonial.comment}
       </p>
 
-      <div className="mt-7 flex items-center gap-3 border-t border-[#C8A253]/15 pt-5">
+      <div className="mt-7 flex items-center gap-3 border-t border-brand-accent/15 pt-5">
         <TestimonialAvatar
           name={testimonial.name}
           photo={testimonial.photo}
@@ -94,20 +94,20 @@ export function TestimonialsSection({
   return (
     <section
       aria-labelledby="testimonials-heading"
-      className="relative overflow-hidden border-t border-[#072E2B]/10 bg-white py-20 text-[#072E2B] lg:py-24"
+      className="relative overflow-hidden border-t border-brand-bg/10 bg-white py-20 text-brand-bg lg:py-24"
     >
       <div className="relative mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
-        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-[#8C6D2E]">
-          <span className="h-px w-8 bg-[#C8A253]/70" />
+        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] text-brand-accent-dark">
+          <span className="h-px w-8 bg-brand-accent/70" />
           Words from our clients
         </p>
         <h2
           id="testimonials-heading"
-          className="mt-3 font-serif text-4xl font-light text-[#072E2B] sm:text-5xl"
+          className="mt-3 font-serif text-4xl font-light text-brand-bg sm:text-5xl"
         >
           {title}
         </h2>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#072E2B]/65">
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-bg/65">
           {subtitle}
         </p>
       </div>

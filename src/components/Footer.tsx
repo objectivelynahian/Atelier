@@ -9,8 +9,8 @@ export function Footer() {
   const logoSrc = homepage.logoSrc || "/images/atelier-logo.png";
 
   return (
-    <footer className="border-t border-[#C8A253]/20 bg-[var(--brand-bg)] text-brand-text">
-      <div className="border-b border-[#C8A253]/15">
+    <footer className="border-t border-brand-accent/20 bg-brand-bg text-brand-text">
+      <div className="border-b border-brand-accent/15">
         <div className="mx-auto grid max-w-[1400px] gap-6 px-5 py-8 sm:grid-cols-3 sm:px-8 lg:px-10">
           <div className="flex items-start gap-3.5">
             <ShieldCheck
@@ -74,7 +74,7 @@ export function Footer() {
               className="h-16 w-auto object-contain sm:h-20"
             />
           </Link>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-brand-text/68">
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-brand-text/[0.68]">
             Bangladesh&apos;s curated house for authentic luxury perfume decants in
             5 ml, 10 ml, 15 ml, and 30 ml crystal atomizers.
           </p>
@@ -191,7 +191,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-[#C8A253]/15">
+      <div className="border-t border-brand-accent/15">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-3 px-5 py-5 text-xs text-brand-text/50 sm:flex-row sm:px-8 lg:px-10">
           <p>
             © {new Date().getFullYear()} {settings.storeName} Bangladesh. All

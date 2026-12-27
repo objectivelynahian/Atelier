@@ -54,12 +54,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   if (loading || !authenticated || !state) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F3EB] text-[#072E2B]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F3EB] text-brand-bg">
         <div className="text-center">
-          <p className="font-serif text-3xl tracking-[0.24em] text-[#072E2B]">
+          <p className="font-serif text-3xl tracking-[0.24em] text-brand-bg">
             ATELIER
           </p>
-          <p className="mt-2 text-xs text-[#072E2B]/60">
+          <p className="mt-2 text-xs text-brand-bg/60">
             Verifying admin session...
           </p>
         </div>
@@ -76,9 +76,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
   };
 
   const SidebarContent = (
-    <div className="flex h-full flex-col bg-[var(--brand-bg)] text-brand-text">
+    <div className="flex h-full flex-col bg-brand-bg text-brand-text">
       {/* Brand Header */}
-      <div className="flex min-h-16 items-center justify-between border-b border-[#C8A253]/20 px-5 py-3">
+      <div className="flex min-h-16 items-center justify-between border-b border-brand-accent/20 px-5 py-3">
         <Link href="/admin" className="flex flex-col items-start gap-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -114,14 +114,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
               onClick={() => setMobileOpen(false)}
               className={`flex items-center justify-between rounded-lg px-3.5 py-2.5 text-[13px] font-medium transition ${
                 active
-                  ? "bg-[var(--brand-bg)] text-brand-text ring-1 ring-[#C8A253]/30"
+                  ? "bg-brand-accent/15 text-brand-text ring-1 ring-brand-accent/45"
                   : "text-brand-text/75 hover:bg-white/[0.05] hover:text-brand-text"
               }`}
             >
               <span className="flex items-center gap-3">
                 <Icon
                   className={`h-4 w-4 ${
-                    active ? "text-brand-text" : "text-brand-text/55"
+                    active ? "text-brand-accent" : "text-brand-text/55"
                   }`}
                   strokeWidth={1.75}
                 />
@@ -153,11 +153,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </nav>
 
       {/* Footer Actions */}
-      <div className="space-y-2 border-t border-[#C8A253]/15 p-3">
+      <div className="space-y-2 border-t border-brand-accent/15 p-3">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between rounded-lg border border-[#C8A253]/25 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-brand-text transition hover:border-[#D6B36A]"
+          className="flex items-center justify-between rounded-lg border border-brand-accent/25 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-brand-text transition hover:border-brand-accent"
         >
           <span>View Public Storefront</span>
           <ExternalLink className="h-3.5 w-3.5" />
@@ -181,14 +181,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F7F3EB] text-[#072E2B] md:flex">
+    <div className="min-h-screen bg-[#F7F3EB] text-brand-bg md:flex">
       {/* Desktop & Tablet Persistent Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-[#072E2B]/15 md:block lg:w-64">
+      <aside className="hidden w-60 shrink-0 border-r border-brand-bg/15 md:block lg:w-64">
         <div className="sticky top-0 h-screen">{SidebarContent}</div>
       </aside>
 
       {/* Mobile Top Header */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#C8A253]/20 bg-[var(--brand-bg)] px-4 text-brand-text md:hidden">
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-brand-accent/20 bg-brand-bg px-4 text-brand-text md:hidden">
         <button
           type="button"
           onClick={() => setMobileOpen(true)}

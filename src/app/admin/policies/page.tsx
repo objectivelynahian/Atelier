@@ -64,12 +64,12 @@ export default function AdminPoliciesPage() {
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#072E2B]/12 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-bg/[0.12] pb-5">
         <div>
-          <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
             Policies
           </h1>
-          <p className="mt-1 text-xs text-[#072E2B]/65">
+          <p className="mt-1 text-xs text-brand-bg/65">
             Edit the legal copy shown on the public{" "}
             <span className="font-mono">/policies</span> page. Changes go live
             immediately after saving.
@@ -79,15 +79,15 @@ export default function AdminPoliciesPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-bg)] px-5 text-xs font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-bg px-5 text-xs font-semibold text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{saving ? "Saving..." : "Save Policies"}</span>
         </button>
       </div>
 
-      <div className="rounded-xl border border-[#C8A253]/30 bg-[#F7F3EB]/60 px-4 py-3 text-xs leading-relaxed text-[#072E2B]/70">
-        <span className="font-semibold text-[#072E2B]">Formatting:</span> a blank
+      <div className="rounded-xl border border-brand-accent/30 bg-[#F7F3EB]/60 px-4 py-3 text-xs leading-relaxed text-brand-bg/70">
+        <span className="font-semibold text-brand-bg">Formatting:</span> a blank
         line starts a new paragraph, a line beginning with{" "}
         <span className="font-mono">## </span>
         becomes a subheading, and a line beginning with{" "}
@@ -98,24 +98,24 @@ export default function AdminPoliciesPage() {
       {FIELDS.map((field) => (
         <div
           key={field.key}
-          className="rounded-xl border border-[#072E2B]/12 bg-white p-6"
+          className="rounded-xl border border-brand-bg/[0.12] bg-white p-6"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-serif text-2xl text-[#072E2B]">
+            <h2 className="font-serif text-2xl text-brand-bg">
               {field.label}
             </h2>
-            <span className="text-[10px] tabular-nums text-[#072E2B]/45">
+            <span className="text-[10px] tabular-nums text-brand-bg/45">
               {values[field.key].length.toLocaleString()} characters
             </span>
           </div>
-          <p className="mt-1 text-xs text-[#072E2B]/60">{field.description}</p>
+          <p className="mt-1 text-xs text-brand-bg/60">{field.description}</p>
           <textarea
             value={values[field.key]}
             onChange={(e) =>
               setValues((prev) => ({ ...prev, [field.key]: e.target.value }))
             }
             spellCheck
-            className="mt-3 min-h-[340px] w-full resize-y rounded-lg border border-[#072E2B]/20 bg-white px-3.5 py-3 text-sm leading-relaxed text-[#072E2B] outline-none transition focus:border-[#8C6D2E] focus:ring-2 focus:ring-[#C8A253]/25"
+            className="mt-3 min-h-[340px] w-full resize-y rounded-lg border border-brand-bg/20 bg-white px-3.5 py-3 text-sm leading-relaxed text-brand-bg outline-none transition focus:border-brand-accent-dark focus:ring-2 focus:ring-brand-accent/25"
           />
         </div>
       ))}

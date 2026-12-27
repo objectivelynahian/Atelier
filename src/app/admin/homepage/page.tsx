@@ -395,12 +395,12 @@ export default function AdminHomepagePage() {
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#072E2B]/12 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-bg/[0.12] pb-5">
         <div>
-          <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
             Homepage Control
           </h1>
-          <p className="mt-1 text-xs text-[#072E2B]/65">
+          <p className="mt-1 text-xs text-brand-bg/65">
             Edit hero copy, video/image media, editorial quote, call-to-action,
             section visibility, featured picks, and manual best sellers.
             Testimonial cards are managed from Admin → Testimonials.
@@ -410,7 +410,7 @@ export default function AdminHomepagePage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-bg)] px-5 text-xs font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-bg px-5 text-xs font-semibold text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{saving ? "Saving..." : "Save Homepage"}</span>
@@ -418,14 +418,14 @@ export default function AdminHomepagePage() {
       </div>
 
       {/* 0. Brand Logo */}
-      <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl text-[#072E2B]">Brand Logo</h2>
-            <p className="mt-0.5 text-xs text-[#072E2B]/65">
+            <h2 className="font-serif text-2xl text-brand-bg">Brand Logo</h2>
+            <p className="mt-0.5 text-xs text-brand-bg/65">
               Displayed in the header, footer, admin sidebar, and login screen • Transparent PNG Logo
             </p>
-            <p className="mt-1 font-mono text-[11px] text-[#072E2B]/50">
+            <p className="mt-1 font-mono text-[11px] text-brand-bg/50">
               {logoSrc.startsWith("/api/images/")
                 ? logoSrc.slice("/api/images/".length)
                 : logoSrc}
@@ -443,7 +443,7 @@ export default function AdminHomepagePage() {
               type="button"
               disabled={uploadingLogo}
               onClick={() => logoInputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#072E2B]/20 bg-white px-4 text-xs font-semibold text-[#072E2B] transition hover:bg-[#072E2B]/5 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-brand-bg/20 bg-white px-4 text-xs font-semibold text-brand-bg transition hover:bg-brand-bg/5 disabled:opacity-50"
             >
               {uploadingLogo ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -454,7 +454,7 @@ export default function AdminHomepagePage() {
             </button>
           </div>
         </div>
-        <div className="flex items-center justify-center rounded-lg bg-[var(--brand-bg)] p-6">
+        <div className="flex items-center justify-center rounded-lg bg-brand-bg p-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={logoSrc}
@@ -465,8 +465,8 @@ export default function AdminHomepagePage() {
       </div>
 
       {/* 1. Hero Configuration */}
-      <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-5">
-        <h2 className="font-serif text-2xl text-[#072E2B]">Hero Section</h2>
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-5">
+        <h2 className="font-serif text-2xl text-brand-bg">Hero Section</h2>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
@@ -474,7 +474,7 @@ export default function AdminHomepagePage() {
             <select
               value={mediaType}
               onChange={(e) => setMediaType(e.target.value as HeroMediaType)}
-              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm"
+              className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
             >
               <option value="video">Looping Video (Default)</option>
               <option value="image">Static Fallback Image</option>
@@ -486,7 +486,7 @@ export default function AdminHomepagePage() {
               type="text"
               value={ctaText}
               onChange={(e) => setCtaText(e.target.value)}
-              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+              className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm"
             />
           </div>
           <div>
@@ -495,7 +495,7 @@ export default function AdminHomepagePage() {
               type="text"
               value={ctaLink}
               onChange={(e) => setCtaLink(e.target.value)}
-              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+              className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm"
             />
           </div>
         </div>
@@ -503,12 +503,12 @@ export default function AdminHomepagePage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-xs font-semibold">Hero Video</label>
-            <div className="mt-1 space-y-2 rounded-lg border border-[#072E2B]/20 bg-white p-3">
+            <div className="mt-1 space-y-2 rounded-lg border border-brand-bg/20 bg-white p-3">
               <div className="flex items-start gap-3">
                 <video
                   key={videoSrc}
                   src={videoSrc || undefined}
-                  className="h-16 w-28 shrink-0 rounded-md bg-[var(--brand-bg)] object-cover"
+                  className="h-16 w-28 shrink-0 rounded-md bg-brand-bg object-cover"
                   muted
                   loop
                   playsInline
@@ -530,7 +530,7 @@ export default function AdminHomepagePage() {
                       type="button"
                       onClick={() => videoInputRef.current?.click()}
                       disabled={videoUploading}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--brand-bg)] px-3 text-[11px] font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-bg px-3 text-[11px] font-semibold text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
                     >
                       {videoUploading ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -543,20 +543,20 @@ export default function AdminHomepagePage() {
                           : "Upload video"}
                       </span>
                     </button>
-                    <span className="text-[10px] text-[#072E2B]/50">
+                    <span className="text-[10px] text-brand-bg/50">
                       MP4, WebM, MOV, M4V · max 50 MB
                     </span>
                   </div>
                   <p
-                    className="truncate font-mono text-[10px] text-[#072E2B]/50"
+                    className="truncate font-mono text-[10px] text-brand-bg/50"
                     title={videoSrc}
                   >
                     {videoSrc || "No video set"}
                   </p>
                   {videoUploading && (
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-[#072E2B]/10">
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-brand-bg/10">
                       <div
-                        className="h-full rounded-full bg-[var(--brand-bg)] transition-all"
+                        className="h-full rounded-full bg-brand-bg transition-all"
                         style={{ width: `${videoProgress}%` }}
                       />
                     </div>
@@ -564,7 +564,7 @@ export default function AdminHomepagePage() {
                 </div>
               </div>
             </div>
-            <p className="mt-1 text-[10px] text-[#072E2B]/50">
+            <p className="mt-1 text-[10px] text-brand-bg/50">
               Uploading replaces the current video and deletes the previous file
               from S3.
             </p>
@@ -573,7 +573,7 @@ export default function AdminHomepagePage() {
             <label className="block text-xs font-semibold">
               Poster / Fallback Image
             </label>
-            <div className="mt-1 space-y-2 rounded-lg border border-[#072E2B]/20 bg-white p-3">
+            <div className="mt-1 space-y-2 rounded-lg border border-brand-bg/20 bg-white p-3">
               <div className="flex items-start gap-3">
                 {imageSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -581,10 +581,10 @@ export default function AdminHomepagePage() {
                     key={imageSrc}
                     src={imageSrc}
                     alt="Hero poster preview"
-                    className="h-16 w-28 shrink-0 rounded-md bg-[var(--brand-bg)] object-cover"
+                    className="h-16 w-28 shrink-0 rounded-md bg-brand-bg object-cover"
                   />
                 ) : (
-                  <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-md bg-[var(--brand-bg)] text-[10px] text-white/50">
+                  <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-md bg-brand-bg text-[10px] text-white/50">
                     No poster
                   </div>
                 )}
@@ -604,7 +604,7 @@ export default function AdminHomepagePage() {
                       type="button"
                       onClick={() => imageInputRef.current?.click()}
                       disabled={imageUploading}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--brand-bg)] px-3 text-[11px] font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-bg px-3 text-[11px] font-semibold text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
                     >
                       {imageUploading ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -617,20 +617,20 @@ export default function AdminHomepagePage() {
                           : "Upload poster"}
                       </span>
                     </button>
-                    <span className="text-[10px] text-[#072E2B]/50">
+                    <span className="text-[10px] text-brand-bg/50">
                       JPG, PNG, WebP, AVIF · max 8 MB
                     </span>
                   </div>
                   <p
-                    className="truncate font-mono text-[10px] text-[#072E2B]/50"
+                    className="truncate font-mono text-[10px] text-brand-bg/50"
                     title={imageSrc}
                   >
                     {imageSrc || "No poster set"}
                   </p>
                   {imageUploading && (
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-[#072E2B]/10">
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-brand-bg/10">
                       <div
-                        className="h-full rounded-full bg-[var(--brand-bg)] transition-all"
+                        className="h-full rounded-full bg-brand-bg transition-all"
                         style={{ width: `${imageProgress}%` }}
                       />
                     </div>
@@ -638,7 +638,7 @@ export default function AdminHomepagePage() {
                 </div>
               </div>
             </div>
-            <p className="mt-1 text-[10px] text-[#072E2B]/50">
+            <p className="mt-1 text-[10px] text-brand-bg/50">
               Uploading replaces the current poster and deletes the previous
               image from S3.
             </p>
@@ -646,14 +646,14 @@ export default function AdminHomepagePage() {
         </div>
 
         {/* Hero Headline Slides */}
-        <div className="space-y-3 border-t border-[#072E2B]/10 pt-4">
+        <div className="space-y-3 border-t border-brand-bg/10 pt-4">
           <p className="text-xs font-semibold">
             Hero Headlines &amp; Subtexts (Synced with Hero Video)
           </p>
           {slides.map((slide, idx) => (
             <div
               key={idx}
-              className="grid gap-3 rounded-lg border border-[#072E2B]/10 bg-[#F7F3EB]/60 p-3.5 sm:grid-cols-3"
+              className="grid gap-3 rounded-lg border border-brand-bg/10 bg-[#F7F3EB]/60 p-3.5 sm:grid-cols-3"
             >
               <div>
                 <label className="block text-[11px] font-semibold">
@@ -669,7 +669,7 @@ export default function AdminHomepagePage() {
                       )
                     )
                   }
-                  className="mt-1 h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                  className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
                 />
               </div>
               <div>
@@ -686,7 +686,7 @@ export default function AdminHomepagePage() {
                       )
                     )
                   }
-                  className="mt-1 h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                  className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
                 />
               </div>
               <div>
@@ -701,22 +701,22 @@ export default function AdminHomepagePage() {
                       )
                     )
                   }
-                  className="mt-1 h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                  className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
                 />
               </div>
             </div>
           ))}
 
-          <div className="border-t border-[#072E2B]/10 pt-3">
+          <div className="border-t border-brand-bg/10 pt-3">
             <label className="block text-xs font-semibold">Hero Quote</label>
             <input
               type="text"
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
               placeholder="Perfume is the art that makes memory speak."
-              className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm"
+              className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
             />
-            <p className="mt-1 text-[10px] text-[#072E2B]/50">
+            <p className="mt-1 text-[10px] text-brand-bg/50">
               Shown at the bottom of the hero film. Quotation marks are added
               automatically. Leave blank to show the default quote.
             </p>
@@ -725,11 +725,11 @@ export default function AdminHomepagePage() {
       </div>
 
       {/* 2. Section Show/Hide & Custom Titles */}
-      <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6">
-        <h2 className="font-serif text-2xl text-[#072E2B]">
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
+        <h2 className="font-serif text-2xl text-brand-bg">
           Homepage Sections
         </h2>
-        <p className="mt-0.5 text-xs text-[#072E2B]/60">
+        <p className="mt-0.5 text-xs text-brand-bg/60">
           Toggle visibility and rename the heading or subtitle of each section.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -744,7 +744,7 @@ export default function AdminHomepagePage() {
           ).map((item) => (
             <div
               key={item.key}
-              className="space-y-2.5 rounded-lg border border-[#072E2B]/15 bg-[#F7F3EB]/40 p-4"
+              className="space-y-2.5 rounded-lg border border-brand-bg/15 bg-[#F7F3EB]/40 p-4"
             >
               <label className="flex cursor-pointer items-center justify-between text-xs font-semibold">
                 <span>{item.label}</span>
@@ -757,7 +757,7 @@ export default function AdminHomepagePage() {
                       [item.key]: e.target.checked,
                     }))
                   }
-                  className="h-4 w-4 accent-[#072E2B]"
+                  className="h-4 w-4 accent-brand-bg"
                 />
               </label>
               <input
@@ -770,7 +770,7 @@ export default function AdminHomepagePage() {
                   }))
                 }
                 placeholder="Section title"
-                className="h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                className="h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
               <input
                 type="text"
@@ -782,7 +782,7 @@ export default function AdminHomepagePage() {
                   }))
                 }
                 placeholder="Section subtitle"
-                className="h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                className="h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
             </div>
           ))}
@@ -791,11 +791,11 @@ export default function AdminHomepagePage() {
 
       {/* 3. Featured Picks & Manual Best Sellers */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6">
-          <h2 className="font-serif text-2xl text-[#072E2B]">
+        <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
+          <h2 className="font-serif text-2xl text-brand-bg">
             Featured Picks ({featuredIds.length})
           </h2>
-          <p className="mt-0.5 text-xs text-[#072E2B]/60">
+          <p className="mt-0.5 text-xs text-brand-bg/60">
             Hand-picked perfumes featured on the homepage.
           </p>
           <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto pr-1">
@@ -808,30 +808,30 @@ export default function AdminHomepagePage() {
                   onClick={() => toggleId(p.id, setFeaturedIds)}
                   className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition ${
                     selected
-                      ? "border-[#072E2B] bg-[#072E2B]/6"
-                      : "border-[#072E2B]/12 hover:border-[#C8A253]"
+                      ? "border-brand-bg bg-brand-bg/[0.06]"
+                      : "border-brand-bg/[0.12] hover:border-brand-accent"
                   }`}
                 >
                   <span>
-                    <strong className="text-[#072E2B]">{p.name}</strong>{" "}
-                    <span className="text-[#8C6D2E]">· {p.brand}</span>
+                    <strong className="text-brand-bg">{p.name}</strong>{" "}
+                    <span className="text-brand-accent-dark">· {p.brand}</span>
                   </span>
-                  {selected && <Check className="h-4 w-4 text-[#072E2B]" />}
+                  {selected && <Check className="h-4 w-4 text-brand-bg" />}
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6">
+        <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="font-serif text-2xl text-[#072E2B]">
+              <h2 className="font-serif text-2xl text-brand-bg">
                 Manual Best Sellers ({manualBestIds.length})
               </h2>
-              <p className="mt-0.5 text-xs text-[#072E2B]/60">
+              <p className="mt-0.5 text-xs text-brand-bg/60">
                 Active mode:{" "}
-                <strong className="text-[#072E2B]">
+                <strong className="text-brand-bg">
                   {bestSellerMode === "auto"
                     ? "Automatic (from Delivered orders)"
                     : "Manual (picked below)"}
@@ -839,7 +839,7 @@ export default function AdminHomepagePage() {
                 .{" "}
                 <Link
                   href="/admin/settings"
-                  className="font-semibold text-[#8C6D2E] underline"
+                  className="font-semibold text-brand-accent-dark underline"
                 >
                   Switch in Settings
                 </Link>
@@ -857,15 +857,15 @@ export default function AdminHomepagePage() {
                   onClick={() => toggleId(p.id, setManualBestIds)}
                   className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition ${
                     selected
-                      ? "border-[#072E2B] bg-[#072E2B]/6"
-                      : "border-[#072E2B]/12 hover:border-[#C8A253]"
+                      ? "border-brand-bg bg-brand-bg/[0.06]"
+                      : "border-brand-bg/[0.12] hover:border-brand-accent"
                   }`}
                 >
                   <span>
-                    <strong className="text-[#072E2B]">{p.name}</strong>{" "}
-                    <span className="text-[#8C6D2E]">· {p.brand}</span>
+                    <strong className="text-brand-bg">{p.name}</strong>{" "}
+                    <span className="text-brand-accent-dark">· {p.brand}</span>
                   </span>
-                  {selected && <Check className="h-4 w-4 text-[#072E2B]" />}
+                  {selected && <Check className="h-4 w-4 text-brand-bg" />}
                 </button>
               );
             })}

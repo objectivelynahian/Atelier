@@ -137,11 +137,11 @@ export default function AdminCollectionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#072E2B]/12 pb-5">
-        <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+      <div className="border-b border-brand-bg/[0.12] pb-5">
+        <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
           Collections
         </h1>
-        <p className="mt-1 text-xs text-[#072E2B]/65">
+        <p className="mt-1 text-xs text-brand-bg/65">
           Create, rename, reorder, delete collections, and assign perfumes
           directly. Changes reflect live in the storefront navigation and
           collection pages.
@@ -151,11 +151,11 @@ export default function AdminCollectionsPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Collection List + Create Form */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-5">
-            <h2 className="font-serif text-xl text-[#072E2B]">
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-5">
+            <h2 className="font-serif text-xl text-brand-bg">
               All Collections ({collections.length})
             </h2>
-            <ul className="mt-4 divide-y divide-[#072E2B]/10">
+            <ul className="mt-4 divide-y divide-brand-bg/10">
               {collections.map((col, idx) => {
                 const count = productCollections.filter(
                   (pc) => pc.collectionId === col.id
@@ -173,10 +173,10 @@ export default function AdminCollectionsPage() {
                       onClick={() => selectCollection(col)}
                       className="flex-1 text-left"
                     >
-                      <p className="text-sm font-semibold text-[#072E2B]">
+                      <p className="text-sm font-semibold text-brand-bg">
                         {col.name}
                       </p>
-                      <p className="text-[11px] text-[#072E2B]/55">
+                      <p className="text-[11px] text-brand-bg/55">
                         /collections/{col.slug} · {count} perfume
                         {count === 1 ? "" : "s"}
                       </p>
@@ -188,7 +188,7 @@ export default function AdminCollectionsPage() {
                         disabled={idx === 0}
                         onClick={() => handleReorder(idx, -1)}
                         aria-label="Move up"
-                        className="rounded p-1 text-[#072E2B]/65 hover:bg-white disabled:opacity-30"
+                        className="rounded p-1 text-brand-bg/65 hover:bg-white disabled:opacity-30"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -197,7 +197,7 @@ export default function AdminCollectionsPage() {
                         disabled={idx === collections.length - 1}
                         onClick={() => handleReorder(idx, 1)}
                         aria-label="Move down"
-                        className="rounded p-1 text-[#072E2B]/65 hover:bg-white disabled:opacity-30"
+                        className="rounded p-1 text-brand-bg/65 hover:bg-white disabled:opacity-30"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -205,7 +205,7 @@ export default function AdminCollectionsPage() {
                         type="button"
                         onClick={() => handleDelete(col)}
                         aria-label={`Delete ${col.name}`}
-                        className="rounded p-1 text-[#072E2B]/45 hover:bg-red-50 hover:text-red-700"
+                        className="rounded p-1 text-brand-bg/45 hover:bg-red-50 hover:text-red-700"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -218,9 +218,9 @@ export default function AdminCollectionsPage() {
 
           <form
             onSubmit={handleCreate}
-            className="rounded-xl border border-[#072E2B]/12 bg-white p-5 space-y-3"
+            className="rounded-xl border border-brand-bg/[0.12] bg-white p-5 space-y-3"
           >
-            <h3 className="font-serif text-xl text-[#072E2B]">
+            <h3 className="font-serif text-xl text-brand-bg">
               Create New Collection
             </h3>
             <div>
@@ -231,7 +231,7 @@ export default function AdminCollectionsPage() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. Exclusive Niche"
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 px-3 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 px-3 text-xs"
               />
             </div>
             <div>
@@ -241,13 +241,13 @@ export default function AdminCollectionsPage() {
                 value={newTagline}
                 onChange={(e) => setNewTagline(e.target.value)}
                 placeholder="e.g. Rare · Extrait · Reserve"
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 px-3 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 px-3 text-xs"
               />
             </div>
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--brand-bg)] px-4 text-xs font-semibold text-brand-text hover:bg-[var(--brand-bg)]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-bg px-4 text-xs font-semibold text-brand-text hover:bg-brand-bg"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{creating ? "Creating..." : "Add Collection"}</span>
@@ -260,16 +260,16 @@ export default function AdminCollectionsPage() {
           {activeCol ? (
             <form
               onSubmit={handleSaveCollection}
-              className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-5"
+              className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-5"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-2xl text-[#072E2B]">
+                <h2 className="font-serif text-2xl text-brand-bg">
                   Edit &ldquo;{activeCol.name}&rdquo;
                 </h2>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--brand-bg)] px-4 text-xs font-semibold text-brand-text hover:bg-[var(--brand-bg)]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-bg px-4 text-xs font-semibold text-brand-text hover:bg-brand-bg"
                 >
                   <Check className="h-3.5 w-3.5" />
                   <span>{saving ? "Saving..." : "Save Collection"}</span>
@@ -286,7 +286,7 @@ export default function AdminCollectionsPage() {
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm"
                   />
                 </div>
                 <div>
@@ -295,7 +295,7 @@ export default function AdminCollectionsPage() {
                     type="text"
                     value={editTagline}
                     onChange={(e) => setEditTagline(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm"
+                    className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm"
                   />
                 </div>
               </div>
@@ -308,13 +308,13 @@ export default function AdminCollectionsPage() {
                   rows={2}
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#072E2B]/20 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-brand-bg/20 px-3 py-2 text-xs"
                 />
               </div>
 
               {/* Product Assignments (PRD §4.4) */}
-              <div className="border-t border-[#072E2B]/10 pt-4">
-                <p className="text-xs font-semibold text-[#072E2B]">
+              <div className="border-t border-brand-bg/10 pt-4">
+                <p className="text-xs font-semibold text-brand-bg">
                   Assigned Perfumes ({assignedIds.length} of {products.length})
                 </p>
                 <div className="mt-3 grid max-h-96 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
@@ -325,8 +325,8 @@ export default function AdminCollectionsPage() {
                         key={p.id}
                         className={`flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-xs transition ${
                           checked
-                            ? "border-[#072E2B] bg-[#072E2B]/5"
-                            : "border-[#072E2B]/12 bg-white hover:border-[#C8A253]"
+                            ? "border-brand-bg bg-brand-bg/5"
+                            : "border-brand-bg/[0.12] bg-white hover:border-brand-accent"
                         }`}
                       >
                         <input
@@ -339,13 +339,13 @@ export default function AdminCollectionsPage() {
                                 : [...prev, p.id]
                             )
                           }
-                          className="h-4 w-4 accent-[#072E2B]"
+                          className="h-4 w-4 accent-brand-bg"
                         />
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-[#072E2B]">
+                          <p className="truncate font-semibold text-brand-bg">
                             {p.name}
                           </p>
-                          <p className="text-[11px] text-[#8C6D2E]">{p.brand}</p>
+                          <p className="text-[11px] text-brand-accent-dark">{p.brand}</p>
                         </div>
                       </label>
                     );
@@ -354,7 +354,7 @@ export default function AdminCollectionsPage() {
               </div>
             </form>
           ) : (
-            <div className="rounded-xl border border-[#072E2B]/12 bg-white p-8 text-center text-sm text-[#072E2B]/60">
+            <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-8 text-center text-sm text-brand-bg/60">
               Select a collection on the left to edit.
             </div>
           )}

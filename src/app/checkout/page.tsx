@@ -354,15 +354,15 @@ function CheckoutInner() {
 
   if (!cartHydrated || (!isBuyNow && checkoutLines.length === 0)) {
     return (
-      <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-[#072E2B]">
+      <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-brand-bg">
         Preparing checkout...
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-hidden bg-[#F7F3EB] text-[#072E2B]">
-      <section className="border-b border-[#C8A253]/20 bg-[var(--brand-bg)] text-brand-text">
+    <div className="overflow-x-hidden bg-[#F7F3EB] text-brand-bg">
+      <section className="border-b border-brand-accent/20 bg-brand-bg text-brand-text">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-8 sm:px-8 lg:px-10 lg:py-10">
           <div>
             <h1 className="font-serif text-3xl font-light sm:text-5xl">
@@ -435,8 +435,8 @@ function CheckoutInner() {
             )}
 
             {/* 1. Delivery Information */}
-            <div className="rounded-2xl border border-[#072E2B]/12 bg-white p-5 sm:p-8">
-              <h2 className="font-serif text-2xl text-[#072E2B]">
+            <div className="rounded-2xl border border-brand-bg/[0.12] bg-white p-5 sm:p-8">
+              <h2 className="font-serif text-2xl text-brand-bg">
                 1. Delivery Details
               </h2>
 
@@ -444,7 +444,7 @@ function CheckoutInner() {
                 <div>
                   <label
                     htmlFor="full-name"
-                    className="block text-xs font-semibold text-[#072E2B]"
+                    className="block text-xs font-semibold text-brand-bg"
                   >
                     Full Name *
                   </label>
@@ -458,10 +458,10 @@ function CheckoutInner() {
                     }
                     placeholder="e.g. Rafiqul Islam"
                     {...register("fullName")}
-                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-[#072E2B] focus:bg-white focus:outline-none ${
+                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-brand-bg focus:bg-white focus:outline-none ${
                       errors.fullName
                         ? "border-red-600 focus:border-red-700"
-                        : "border-[#072E2B]/20 focus:border-[#072E2B]"
+                        : "border-brand-bg/20 focus:border-brand-bg"
                     }`}
                   />
                   {errors.fullName && (
@@ -478,7 +478,7 @@ function CheckoutInner() {
                 <div>
                   <label
                     htmlFor="phone"
-                    className="block text-xs font-semibold text-[#072E2B]"
+                    className="block text-xs font-semibold text-brand-bg"
                   >
                     Phone Number (Bangladesh) *
                   </label>
@@ -491,10 +491,10 @@ function CheckoutInner() {
                     aria-describedby={errors.phone ? "phone-error" : undefined}
                     placeholder="017XXXXXXXX or +88017XXXXXXXX"
                     {...register("phone")}
-                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-[#072E2B] focus:bg-white focus:outline-none ${
+                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-brand-bg focus:bg-white focus:outline-none ${
                       errors.phone
                         ? "border-red-600 focus:border-red-700"
-                        : "border-[#072E2B]/20 focus:border-[#072E2B]"
+                        : "border-brand-bg/20 focus:border-brand-bg"
                     }`}
                   />
                   {errors.phone && (
@@ -511,7 +511,7 @@ function CheckoutInner() {
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-xs font-semibold text-[#072E2B]"
+                    className="block text-xs font-semibold text-brand-bg"
                   >
                     Email Address (Optional)
                   </label>
@@ -524,10 +524,10 @@ function CheckoutInner() {
                     aria-describedby={errors.email ? "email-error" : undefined}
                     placeholder="you@example.com"
                     {...register("email")}
-                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-[#072E2B] focus:bg-white focus:outline-none ${
+                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-brand-bg focus:bg-white focus:outline-none ${
                       errors.email
                         ? "border-red-600 focus:border-red-700"
-                        : "border-[#072E2B]/20 focus:border-[#072E2B]"
+                        : "border-brand-bg/20 focus:border-brand-bg"
                     }`}
                   />
                   {errors.email && (
@@ -544,7 +544,7 @@ function CheckoutInner() {
                 <div>
                   <label
                     htmlFor="area-district"
-                    className="block text-xs font-semibold text-[#072E2B]"
+                    className="block text-xs font-semibold text-brand-bg"
                   >
                     Area / District *
                   </label>
@@ -558,10 +558,10 @@ function CheckoutInner() {
                     }
                     placeholder="e.g. Banani, Dhaka or Chattogram"
                     {...register("areaDistrict")}
-                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-[#072E2B] focus:bg-white focus:outline-none ${
+                    className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 text-sm text-brand-bg focus:bg-white focus:outline-none ${
                       errors.areaDistrict
                         ? "border-red-600 focus:border-red-700"
-                        : "border-[#072E2B]/20 focus:border-[#072E2B]"
+                        : "border-brand-bg/20 focus:border-brand-bg"
                     }`}
                   />
                   {errors.areaDistrict && (
@@ -577,15 +577,15 @@ function CheckoutInner() {
               </div>
 
               <div className="mt-5">
-                <p className="text-xs font-semibold text-[#072E2B]">
+                <p className="text-xs font-semibold text-brand-bg">
                   Delivery Zone *
                 </p>
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   <label
                     className={`flex min-h-[56px] cursor-pointer items-center justify-between rounded-xl border p-4 transition ${
                       deliveryArea === "inside_dhaka"
-                        ? "border-[#072E2B] bg-[#072E2B]/5 ring-1 ring-[#072E2B]"
-                        : "border-[#072E2B]/18 bg-white hover:border-[#C8A253]"
+                        ? "border-brand-bg bg-brand-bg/5 ring-1 ring-brand-bg"
+                        : "border-brand-bg/[0.18] bg-white hover:border-brand-accent"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -597,18 +597,18 @@ function CheckoutInner() {
                           setDeliveryArea("inside_dhaka");
                           setValue("deliveryArea", "inside_dhaka");
                         }}
-                        className="h-4 w-4 accent-[#072E2B]"
+                        className="h-4 w-4 accent-brand-bg"
                       />
                       <div>
-                        <p className="text-sm font-semibold text-[#072E2B]">
+                        <p className="text-sm font-semibold text-brand-bg">
                           Inside Dhaka
                         </p>
-                        <p className="text-[11px] text-[#072E2B]/60">
+                        <p className="text-[11px] text-brand-bg/60">
                           24 – 48 hours delivery
                         </p>
                       </div>
                     </div>
-                    <span className="text-sm font-semibold tabular-nums text-[#072E2B]">
+                    <span className="text-sm font-semibold tabular-nums text-brand-bg">
                       {formatBDT(settings.deliveryInsideDhaka)}
                     </span>
                   </label>
@@ -616,8 +616,8 @@ function CheckoutInner() {
                   <label
                     className={`flex min-h-[56px] cursor-pointer items-center justify-between rounded-xl border p-4 transition ${
                       deliveryArea === "outside_dhaka"
-                        ? "border-[#072E2B] bg-[#072E2B]/5 ring-1 ring-[#072E2B]"
-                        : "border-[#072E2B]/18 bg-white hover:border-[#C8A253]"
+                        ? "border-brand-bg bg-brand-bg/5 ring-1 ring-brand-bg"
+                        : "border-brand-bg/[0.18] bg-white hover:border-brand-accent"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -629,18 +629,18 @@ function CheckoutInner() {
                           setDeliveryArea("outside_dhaka");
                           setValue("deliveryArea", "outside_dhaka");
                         }}
-                        className="h-4 w-4 accent-[#072E2B]"
+                        className="h-4 w-4 accent-brand-bg"
                       />
                       <div>
-                        <p className="text-sm font-semibold text-[#072E2B]">
+                        <p className="text-sm font-semibold text-brand-bg">
                           Outside Dhaka
                         </p>
-                        <p className="text-[11px] text-[#072E2B]/60">
+                        <p className="text-[11px] text-brand-bg/60">
                           2 – 4 days nationwide
                         </p>
                       </div>
                     </div>
-                    <span className="text-sm font-semibold tabular-nums text-[#072E2B]">
+                    <span className="text-sm font-semibold tabular-nums text-brand-bg">
                       {formatBDT(settings.deliveryOutsideDhaka)}
                     </span>
                   </label>
@@ -650,7 +650,7 @@ function CheckoutInner() {
               <div className="mt-5">
                 <label
                   htmlFor="address"
-                  className="block text-xs font-semibold text-[#072E2B]"
+                  className="block text-xs font-semibold text-brand-bg"
                 >
                   Street / Full Delivery Address *
                 </label>
@@ -662,10 +662,10 @@ function CheckoutInner() {
                   aria-describedby={errors.address ? "address-error" : undefined}
                   placeholder="House, Road, Block/Sector, Landmark..."
                   {...register("address")}
-                  className={`mt-1.5 w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 py-2.5 text-sm text-[#072E2B] focus:bg-white focus:outline-none ${
+                  className={`mt-1.5 w-full rounded-lg border bg-[#F7F3EB]/40 px-3.5 py-2.5 text-sm text-brand-bg focus:bg-white focus:outline-none ${
                     errors.address
                       ? "border-red-600 focus:border-red-700"
-                      : "border-[#072E2B]/20 focus:border-[#072E2B]"
+                      : "border-brand-bg/20 focus:border-brand-bg"
                   }`}
                 />
                 {errors.address && (
@@ -682,7 +682,7 @@ function CheckoutInner() {
               <div className="mt-4">
                 <label
                   htmlFor="order-note"
-                  className="block text-xs font-semibold text-[#072E2B]"
+                  className="block text-xs font-semibold text-brand-bg"
                 >
                   Order Note (Optional)
                 </label>
@@ -691,14 +691,14 @@ function CheckoutInner() {
                   type="text"
                   placeholder="Preferred delivery window or gift note..."
                   {...register("note")}
-                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/40 px-3.5 text-sm text-[#072E2B] focus:border-[#072E2B] focus:bg-white focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/40 px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             {/* 2. Payment Method */}
-            <div className="rounded-2xl border border-[#072E2B]/12 bg-white p-5 sm:p-8">
-              <h2 className="font-serif text-2xl text-[#072E2B]">
+            <div className="rounded-2xl border border-brand-bg/[0.12] bg-white p-5 sm:p-8">
+              <h2 className="font-serif text-2xl text-brand-bg">
                 2. Payment Method
               </h2>
 
@@ -706,8 +706,8 @@ function CheckoutInner() {
                 <label
                   className={`flex min-h-[56px] cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
                     paymentMethod === "cod"
-                      ? "border-[#072E2B] bg-[#072E2B]/5 ring-1 ring-[#072E2B]"
-                      : "border-[#072E2B]/18 bg-white hover:border-[#C8A253]"
+                      ? "border-brand-bg bg-brand-bg/5 ring-1 ring-brand-bg"
+                      : "border-brand-bg/[0.18] bg-white hover:border-brand-accent"
                   }`}
                 >
                   <input
@@ -715,16 +715,16 @@ function CheckoutInner() {
                     name="paymentMethodRadio"
                     checked={paymentMethod === "cod"}
                     onChange={() => setValue("paymentMethod", "cod")}
-                    className="mt-1 h-4 w-4 accent-[#072E2B]"
+                    className="mt-1 h-4 w-4 accent-brand-bg"
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <Banknote className="h-4 w-4 text-[#8C6D2E]" />
-                      <span className="text-sm font-semibold text-[#072E2B]">
+                      <Banknote className="h-4 w-4 text-brand-accent-dark" />
+                      <span className="text-sm font-semibold text-brand-bg">
                         Cash on Delivery (COD)
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#072E2B]/65">
+                    <p className="mt-1 text-xs text-brand-bg/65">
                       Pay in cash when your {settings.storeName} decants arrive.
                     </p>
                   </div>
@@ -733,8 +733,8 @@ function CheckoutInner() {
                 <div
                   className={`rounded-xl border transition ${
                     paymentMethod === "bkash"
-                      ? "border-[#072E2B] bg-[#072E2B]/[0.03] ring-1 ring-[#072E2B]"
-                      : "border-[#072E2B]/18 bg-white hover:border-[#C8A253]"
+                      ? "border-brand-bg bg-brand-bg/[0.03] ring-1 ring-brand-bg"
+                      : "border-brand-bg/[0.18] bg-white hover:border-brand-accent"
                   }`}
                 >
                   <label className="flex min-h-[56px] cursor-pointer items-start gap-3.5 p-4">
@@ -743,12 +743,12 @@ function CheckoutInner() {
                       name="paymentMethodRadio"
                       checked={paymentMethod === "bkash"}
                       onChange={() => setValue("paymentMethod", "bkash")}
-                      className="mt-1 h-4 w-4 accent-[#072E2B]"
+                      className="mt-1 h-4 w-4 accent-brand-bg"
                     />
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <Smartphone className="h-4 w-4 text-[#D12053]" />
-                        <span className="text-sm font-semibold text-[#072E2B]">
+                        <span className="text-sm font-semibold text-brand-bg">
                           bKash (Manual Transfer)
                         </span>
                       </div>
@@ -764,8 +764,8 @@ function CheckoutInner() {
                         transition={{ duration: 0.25 }}
                         className="overflow-hidden"
                       >
-                        <div className="border-t border-[#072E2B]/12 px-4 pb-5 pt-4 sm:px-5">
-                          <div className="rounded-xl bg-[var(--brand-bg)] p-4 text-brand-text">
+                        <div className="border-t border-brand-bg/[0.12] px-4 pb-5 pt-4 sm:px-5">
+                          <div className="rounded-xl bg-brand-bg p-4 text-brand-text">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <div>
                                 <p className="text-[11px] text-brand-text/80">
@@ -779,7 +779,7 @@ function CheckoutInner() {
                               <button
                                 type="button"
                                 onClick={handleCopyBkash}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#C8A253]/40 bg-white/10 px-4 text-xs font-medium text-brand-text transition hover:bg-white/15"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-brand-accent/40 bg-white/10 px-4 text-xs font-medium text-brand-text transition hover:bg-white/15"
                               >
                                 {copiedBkash ? (
                                   <>
@@ -795,7 +795,7 @@ function CheckoutInner() {
                               </button>
                             </div>
 
-                            <div className="mt-3 flex items-center justify-between border-t border-[#C8A253]/20 pt-3 text-xs">
+                            <div className="mt-3 flex items-center justify-between border-t border-brand-accent/20 pt-3 text-xs">
                               <span className="text-brand-text/75">
                                 Exact Amount to Send:
                               </span>
@@ -834,7 +834,7 @@ function CheckoutInner() {
                             <div>
                               <label
                                 htmlFor="bkash-sender"
-                                className="block text-xs font-semibold text-[#072E2B]"
+                                className="block text-xs font-semibold text-brand-bg"
                               >
                                 Your bKash Phone Number *
                               </label>
@@ -850,10 +850,10 @@ function CheckoutInner() {
                                 }
                                 placeholder="01XXXXXXXXX"
                                 {...register("bkashSenderNumber")}
-                                className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-white px-3.5 text-sm text-[#072E2B] focus:outline-none ${
+                                className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-white px-3.5 text-sm text-brand-bg focus:outline-none ${
                                   errors.bkashSenderNumber
                                     ? "border-red-600 focus:border-red-700"
-                                    : "border-[#072E2B]/22 focus:border-[#072E2B]"
+                                    : "border-brand-bg/[0.22] focus:border-brand-bg"
                                 }`}
                               />
                               {errors.bkashSenderNumber && (
@@ -870,7 +870,7 @@ function CheckoutInner() {
                             <div>
                               <label
                                 htmlFor="bkash-trx"
-                                className="block text-xs font-semibold text-[#072E2B]"
+                                className="block text-xs font-semibold text-brand-bg"
                               >
                                 bKash Transaction ID (TrxID) *
                               </label>
@@ -886,10 +886,10 @@ function CheckoutInner() {
                                 }
                                 placeholder="e.g. BKX9A42LM1"
                                 {...register("bkashTxnId")}
-                                className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-white px-3.5 font-mono text-sm uppercase text-[#072E2B] focus:outline-none ${
+                                className={`mt-1.5 min-h-[44px] w-full rounded-lg border bg-white px-3.5 font-mono text-sm uppercase text-brand-bg focus:outline-none ${
                                   errors.bkashTxnId
                                     ? "border-red-600 focus:border-red-700"
-                                    : "border-[#072E2B]/22 focus:border-[#072E2B]"
+                                    : "border-brand-bg/[0.22] focus:border-brand-bg"
                                 }`}
                               />
                               {errors.bkashTxnId && (
@@ -904,7 +904,7 @@ function CheckoutInner() {
                             </div>
                           </div>
 
-                          <p className="mt-3 text-[11px] text-[#072E2B]/60">
+                          <p className="mt-3 text-[11px] text-brand-bg/60">
                             Your order will be saved as{" "}
                             <strong>
                               &ldquo;Payment pending verification&rdquo;
@@ -918,25 +918,25 @@ function CheckoutInner() {
                 </div>
               </div>
 
-              <p className="mt-6 border-t border-[#072E2B]/10 pt-4 text-[11px] leading-relaxed text-[#072E2B]/60 sm:text-xs">
+              <p className="mt-6 border-t border-brand-bg/10 pt-4 text-[11px] leading-relaxed text-brand-bg/60 sm:text-xs">
                 By placing your order, you agree to our{" "}
                 <Link
                   href="/policies#returns-refunds"
-                  className="font-medium text-[#7A5B1F] underline decoration-[#C8A253]/60 underline-offset-2 transition hover:text-[#072E2B]"
+                  className="font-medium text-brand-accent-dark underline decoration-brand-accent/60 underline-offset-2 transition hover:text-brand-bg"
                 >
                   Returns &amp; Refunds
                 </Link>
                 ,{" "}
                 <Link
                   href="/policies#privacy-policy"
-                  className="font-medium text-[#7A5B1F] underline decoration-[#C8A253]/60 underline-offset-2 transition hover:text-[#072E2B]"
+                  className="font-medium text-brand-accent-dark underline decoration-brand-accent/60 underline-offset-2 transition hover:text-brand-bg"
                 >
                   Privacy Policy
                 </Link>
                 , and{" "}
                 <Link
                   href="/policies#terms-of-service"
-                  className="font-medium text-[#7A5B1F] underline decoration-[#C8A253]/60 underline-offset-2 transition hover:text-[#072E2B]"
+                  className="font-medium text-brand-accent-dark underline decoration-brand-accent/60 underline-offset-2 transition hover:text-brand-bg"
                 >
                   Terms of Service
                 </Link>
@@ -947,19 +947,19 @@ function CheckoutInner() {
 
           {/* Right: Summary (sticky on desktop only so mobile never hides content) */}
           <aside className="min-w-0 lg:col-span-5">
-            <div className="rounded-2xl border border-[#072E2B]/12 bg-white p-5 shadow-sm sm:p-7 lg:sticky lg:top-24">
+            <div className="rounded-2xl border border-brand-bg/[0.12] bg-white p-5 shadow-sm sm:p-7 lg:sticky lg:top-24">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-2xl text-[#072E2B]">
+                <h2 className="font-serif text-2xl text-brand-bg">
                   Order Summary
                 </h2>
                 {isBuyNow && (
-                  <span className="rounded-full bg-[#C8A253]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#7A5B1F]">
+                  <span className="rounded-full bg-brand-accent/20 px-2.5 py-0.5 text-[10px] font-semibold text-brand-accent-dark">
                     Express Buy Now
                   </span>
                 )}
               </div>
 
-              <ul className="mt-4 max-h-72 divide-y divide-[#072E2B]/10 overflow-y-auto pr-1">
+              <ul className="mt-4 max-h-72 divide-y divide-brand-bg/10 overflow-y-auto pr-1">
                 {checkoutLines.map((row) => (
                   <li
                     key={`${row.product.id}-${row.size}`}
@@ -972,13 +972,13 @@ function CheckoutInner() {
                       className="h-16 w-14 shrink-0 rounded-lg object-cover"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] text-[#8C6D2E]">
+                      <p className="truncate text-[11px] text-brand-accent-dark">
                         {row.product.brand}
                       </p>
-                      <p className="truncate font-serif text-lg text-[#072E2B]">
+                      <p className="truncate font-serif text-lg text-brand-bg">
                         {row.product.name}
                       </p>
-                      <p className="text-xs text-[#072E2B]/60">
+                      <p className="text-xs text-brand-bg/60">
                         {row.size} ml × {row.quantity}
                       </p>
                     </div>
@@ -989,12 +989,12 @@ function CheckoutInner() {
                 ))}
               </ul>
 
-              <div className="mt-5 space-y-2 border-t border-[#072E2B]/10 pt-4 text-sm tabular-nums">
-                <div className="flex justify-between text-[#072E2B]/75">
+              <div className="mt-5 space-y-2 border-t border-brand-bg/10 pt-4 text-sm tabular-nums">
+                <div className="flex justify-between text-brand-bg/75">
                   <span>Subtotal</span>
                   <span>{formatBDT(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-[#072E2B]/75">
+                <div className="flex justify-between text-brand-bg/75">
                   <span>
                     Delivery (
                     {deliveryArea === "inside_dhaka"
@@ -1005,12 +1005,12 @@ function CheckoutInner() {
                   <span>{formatBDT(deliveryFee)}</span>
                 </div>
                 {totalSavings > 0 && (
-                  <div className="flex justify-between text-xs font-semibold text-[#8C6D2E]">
+                  <div className="flex justify-between text-xs font-semibold text-brand-accent-dark">
                     <span>Total Savings</span>
                     <span>{formatBDT(totalSavings)}</span>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-[#072E2B]/15 pt-3 text-xl font-semibold text-[#072E2B]">
+                <div className="flex justify-between border-t border-brand-bg/15 pt-3 text-xl font-semibold text-brand-bg">
                   <span>Grand Total</span>
                   <span>{formatBDT(grandTotal)}</span>
                 </div>
@@ -1022,8 +1022,8 @@ function CheckoutInner() {
                 aria-busy={submitting}
                 className={`gold-shimmer-btn mt-6 min-h-[48px] w-full rounded-full px-4 text-xs font-semibold tracking-[0.16em] transition ${
                   hasOutOfStock || submitting
-                    ? "cursor-not-allowed bg-[#072E2B]/25 text-white"
-                    : "bg-[var(--brand-bg)] text-brand-text hover:bg-[var(--brand-bg)]"
+                    ? "cursor-not-allowed bg-brand-bg/25 text-white"
+                    : "bg-brand-bg text-brand-text hover:bg-brand-bg"
                 }`}
               >
                 {submitting
@@ -1044,7 +1044,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-[#072E2B]">
+        <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-brand-bg">
           Loading checkout...
         </div>
       }

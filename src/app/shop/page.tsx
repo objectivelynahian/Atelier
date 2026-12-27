@@ -12,7 +12,7 @@ export default function ShopPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-[#072E2B]">
+        <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-brand-bg">
           Loading fragrance catalog...
         </div>
       }

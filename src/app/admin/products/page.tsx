@@ -127,12 +127,12 @@ export default function AdminProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#072E2B]/12 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-bg/[0.12] pb-5">
         <div>
-          <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
             Products ({products.length})
           </h1>
-          <p className="mt-1 text-xs text-[#072E2B]/65">
+          <p className="mt-1 text-xs text-brand-bg/65">
             Manage perfumes, 4 decant size prices, admin-only cost prices,
             discounts, images, and quick in-stock toggles.
           </p>
@@ -142,7 +142,7 @@ export default function AdminProductsPage() {
           <button
             type="button"
             onClick={() => setCsvOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#072E2B] bg-white px-4 text-xs font-semibold text-[#072E2B] transition hover:bg-[var(--brand-bg)] hover:text-brand-text"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-brand-bg bg-white px-4 text-xs font-semibold text-brand-bg transition hover:bg-brand-bg hover:text-brand-text"
           >
             <FileSpreadsheet className="h-4 w-4" />
             <span>Bulk CSV Import</span>
@@ -154,7 +154,7 @@ export default function AdminProductsPage() {
               setEditingProduct(null);
               setEditorOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-bg)] px-4 text-xs font-semibold text-brand-text transition hover:bg-[var(--brand-bg)]"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-bg px-4 text-xs font-semibold text-brand-text transition hover:bg-brand-bg"
           >
             <Plus className="h-4 w-4" />
             <span>Add Perfume</span>
@@ -163,15 +163,15 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Filters */}
-      <div className="grid gap-3 rounded-xl border border-[#072E2B]/12 bg-white p-4 sm:grid-cols-3">
+      <div className="grid gap-3 rounded-xl border border-brand-bg/[0.12] bg-white p-4 sm:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#072E2B]/45" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-bg/45" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search perfume or brand..."
-            className="h-9 w-full rounded-lg border border-[#072E2B]/18 bg-[#F7F3EB]/40 pl-9 pr-3 text-xs focus:border-[#072E2B] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-brand-bg/[0.18] bg-[#F7F3EB]/40 pl-9 pr-3 text-xs focus:border-brand-bg focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -179,7 +179,7 @@ export default function AdminProductsPage() {
           aria-label="Filter by collection"
           value={collectionFilter}
           onChange={(e) => setCollectionFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#072E2B]/18 bg-white px-3 text-xs"
+          className="h-9 rounded-lg border border-brand-bg/[0.18] bg-white px-3 text-xs"
         >
           <option value="all">All Collections</option>
           {collections.map((c) => (
@@ -195,7 +195,7 @@ export default function AdminProductsPage() {
           onChange={(e) =>
             setStockFilter(e.target.value as "all" | "in" | "out")
           }
-          className="h-9 rounded-lg border border-[#072E2B]/18 bg-white px-3 text-xs"
+          className="h-9 rounded-lg border border-brand-bg/[0.18] bg-white px-3 text-xs"
         >
           <option value="all">All Stock Statuses</option>
           <option value="in">In Stock Only</option>
@@ -205,7 +205,7 @@ export default function AdminProductsPage() {
 
       {/* Bulk Actions Bar (PRD §4.3) */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C8A253]/50 bg-[var(--brand-bg)] px-4 py-3 text-xs text-brand-text">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-accent/50 bg-brand-bg px-4 py-3 text-xs text-brand-text">
           <span className="font-semibold text-brand-text">
             {selectedIds.length} selected
           </span>
@@ -213,7 +213,7 @@ export default function AdminProductsPage() {
             <select
               value={bulkCollectionId}
               onChange={(e) => setBulkCollectionId(e.target.value)}
-              className="h-8 rounded border border-white/20 bg-[var(--brand-bg)] px-2.5 text-xs text-brand-text"
+              className="h-8 rounded border border-white/20 bg-brand-bg px-2.5 text-xs text-brand-text"
             >
               <option value="">Assign collection...</option>
               {collections.map((c) => (
@@ -230,7 +230,7 @@ export default function AdminProductsPage() {
                     collectionId: bulkCollectionId,
                   })
                 }
-                className="h-8 rounded bg-[#C8A253] px-3 font-semibold text-[#04211E]"
+                className="h-8 rounded bg-brand-accent px-3 font-semibold text-brand-bg"
               >
                 Assign
               </button>
@@ -261,11 +261,11 @@ export default function AdminProductsPage() {
       )}
 
       {/* Product Table */}
-      <div className="overflow-hidden rounded-xl border border-[#072E2B]/12 bg-white">
+      <div className="overflow-hidden rounded-xl border border-brand-bg/[0.12] bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#072E2B]/12 bg-[#F7F3EB]/70 text-[#072E2B]/65">
+              <tr className="border-b border-brand-bg/[0.12] bg-[#F7F3EB]/70 text-brand-bg/65">
                 <th className="w-10 px-4 py-3">
                   <input
                     type="checkbox"
@@ -275,7 +275,7 @@ export default function AdminProductsPage() {
                     }
                     onChange={toggleSelectAll}
                     aria-label="Select all products"
-                    className="h-4 w-4 accent-[#072E2B]"
+                    className="h-4 w-4 accent-brand-bg"
                   />
                 </th>
                 <th className="px-3 py-3 font-semibold">Perfume</th>
@@ -288,7 +288,7 @@ export default function AdminProductsPage() {
                 <th className="px-4 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#072E2B]/8">
+            <tbody className="divide-y divide-brand-bg/[0.08]">
               {filtered.map((p) => {
                 const productCollectionIds = productCollections
                   .filter((pc) => pc.productId === p.id)
@@ -317,7 +317,7 @@ export default function AdminProductsPage() {
                         checked={selectedIds.includes(p.id)}
                         onChange={() => toggleSelect(p.id)}
                         aria-label={`Select ${p.name}`}
-                        className="h-4 w-4 accent-[#072E2B]"
+                        className="h-4 w-4 accent-brand-bg"
                       />
                     </td>
                     <td className="px-3 py-3">
@@ -329,20 +329,20 @@ export default function AdminProductsPage() {
                           className="h-12 w-10 shrink-0 rounded object-cover"
                         />
                         <div>
-                          <p className="font-medium text-[#072E2B]">{p.name}</p>
-                          <p className="text-[11px] text-[#8C6D2E]">{p.brand}</p>
+                          <p className="font-medium text-brand-bg">{p.name}</p>
+                          <p className="text-[11px] text-brand-accent-dark">{p.brand}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap gap-1">
                         {colNames.length === 0 ? (
-                          <span className="text-[#072E2B]/40">—</span>
+                          <span className="text-brand-bg/40">—</span>
                         ) : (
                           colNames.map((n) => (
                             <span
                               key={n}
-                              className="rounded bg-[#072E2B]/8 px-2 py-0.5 text-[10px] font-medium text-[#072E2B]"
+                              className="rounded bg-brand-bg/[0.08] px-2 py-0.5 text-[10px] font-medium text-brand-bg"
                             >
                               {n}
                             </span>
@@ -351,18 +351,18 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap">
-                      <span className="font-semibold text-[#072E2B]">
+                      <span className="font-semibold text-brand-bg">
                         {formatBDT(getEffectivePrice(startVar, offer))}
                       </span>{" "}
                       –{" "}
-                      <span className="text-[#072E2B]/70">
+                      <span className="text-brand-bg/70">
                         {formatBDT(getEffectivePrice(maxVar, offer))}
                       </span>
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap gap-1">
                         {p.isFeatured && (
-                          <span className="rounded bg-[#C8A253]/25 px-1.5 py-0.5 text-[10px] font-semibold text-[#7A5B1F]">
+                          <span className="rounded bg-brand-accent/25 px-1.5 py-0.5 text-[10px] font-semibold text-brand-accent-dark">
                             Featured
                           </span>
                         )}
@@ -405,7 +405,7 @@ export default function AdminProductsPage() {
                           setEditingProduct(p);
                           setEditorOpen(true);
                         }}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#072E2B]/20 px-2.5 py-1 text-[11px] font-semibold text-[#072E2B] hover:border-[#072E2B]"
+                        className="inline-flex items-center gap-1 rounded-md border border-brand-bg/20 px-2.5 py-1 text-[11px] font-semibold text-brand-bg hover:border-brand-bg"
                       >
                         <Pencil className="h-3 w-3" />
                         Edit
@@ -414,7 +414,7 @@ export default function AdminProductsPage() {
                         type="button"
                         onClick={() => handleDelete(p)}
                         aria-label={`Delete ${p.name}`}
-                        className="ml-1.5 rounded-md p-1.5 text-[#072E2B]/50 hover:bg-red-50 hover:text-red-700"
+                        className="ml-1.5 rounded-md p-1.5 text-brand-bg/50 hover:bg-red-50 hover:text-red-700"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -15,7 +15,7 @@ export function AnnouncementRibbon() {
         backgroundColor: settings.ribbonBackground,
         color: settings.ribbonTextColor,
       }}
-      className="relative z-50 h-9 w-full overflow-hidden border-b border-[#C8A253]/20 text-[11px] font-medium tracking-[0.14em]"
+      className="relative z-50 h-9 w-full overflow-hidden border-b border-brand-accent/20 text-[11px] font-medium tracking-[0.14em]"
     >
       {/* Marquee for standard motion */}
       <div className="flex h-full items-center motion-reduce:hidden">

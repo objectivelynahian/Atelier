@@ -83,8 +83,8 @@ export function Navbar() {
 
   const headerBg =
     scrolled || mobileMenuOpen || searchOpen
-      ? "bg-[var(--brand-bg)] border-[#C8A253]/25 backdrop-blur-md shadow-[0_10px_30px_rgba(3,20,18,0.22)] text-brand-text"
-      : "bg-[var(--brand-bg)] border-[#C8A253]/15 text-brand-text";
+      ? "bg-brand-bg border-brand-accent/25 backdrop-blur-md shadow-[0_10px_30px_rgba(3,20,18,0.22)] text-brand-text"
+      : "bg-brand-bg border-brand-accent/15 text-brand-text";
 
   return (
     <header
@@ -144,7 +144,7 @@ export function Navbar() {
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-0.5 h-[1px] bg-[#D6B36A]"
+                    className="absolute inset-x-0 -bottom-0.5 h-[1px] bg-brand-accent"
                   />
                 )}
               </Link>
@@ -158,7 +158,7 @@ export function Navbar() {
             onClick={() => setSearchOpen((v) => !v)}
             aria-label="Search fragrances"
             aria-expanded={searchOpen}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#C8A253]/25 bg-white/[0.04] px-3 text-xs text-brand-text/85 transition hover:border-[#C8A253]/60 hover:text-brand-text"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-brand-accent/25 bg-white/[0.04] px-3 text-xs text-brand-text/85 transition hover:border-brand-accent/60 hover:text-brand-text"
           >
             <Search className="h-4 w-4" strokeWidth={1.6} />
             <span className="hidden text-[12px] text-brand-text/65 sm:inline">
@@ -170,11 +170,11 @@ export function Navbar() {
             type="button"
             onClick={openDrawer}
             aria-label={`Open shopping bag with ${itemCount} items`}
-            className="relative inline-flex h-10 items-center gap-2 rounded-full border border-[#C8A253]/35 bg-[#072E2B]/70 px-3.5 text-xs font-medium tracking-[0.12em] text-brand-text transition hover:border-[#D6B36A] hover:bg-[var(--brand-bg)]"
+            className="relative inline-flex h-10 items-center gap-2 rounded-full border border-brand-accent/35 bg-brand-bg/70 px-3.5 text-xs font-medium tracking-[0.12em] text-brand-text transition hover:border-brand-accent hover:bg-brand-bg"
           >
             <ShoppingBag className="h-4 w-4" strokeWidth={1.6} />
             <span className="hidden sm:inline">Bag</span>
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C8A253] px-1.5 text-[11px] font-semibold tabular-nums text-[#04211E]">
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-accent px-1.5 text-[11px] font-semibold tabular-nums text-brand-bg">
               {itemCount}
             </span>
           </button>
@@ -185,7 +185,7 @@ export function Navbar() {
       {searchOpen && (
         <div
           ref={searchBoxRef}
-          className="border-t border-[#C8A253]/20 bg-[#041F1C]/98 px-4 py-4 backdrop-blur-xl sm:px-6"
+          className="border-t border-brand-accent/20 bg-brand-bg/[0.98] px-4 py-4 backdrop-blur-xl sm:px-6"
         >
           <div className="mx-auto max-w-3xl">
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-3">
@@ -195,7 +195,7 @@ export function Navbar() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by perfume or brand (Creed Aventus, Baccarat Rouge, Dior, Oud Wood...)"
-                className="w-full bg-transparent text-sm text-brand-text placeholder-[#F7F3EB]/45 focus:outline-none"
+                className="w-full bg-transparent text-sm text-brand-text placeholder-brand-text/45 focus:outline-none"
                 autoFocus
               />
               {query && (
@@ -209,7 +209,7 @@ export function Navbar() {
               )}
               <button
                 type="submit"
-                className="rounded-full bg-[#C8A253] px-4 py-1.5 text-xs font-semibold text-[#04211E] transition hover:bg-[#D6B36A]"
+                className="rounded-full bg-brand-accent px-4 py-1.5 text-xs font-semibold text-brand-bg transition hover:bg-brand-accent"
               >
                 Search
               </button>
@@ -235,7 +235,7 @@ export function Navbar() {
                         key={p.id}
                         href={`/product/${p.slug}`}
                         onClick={() => setSearchOpen(false)}
-                        className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/[0.03] p-2 transition hover:border-[#C8A253]/40 hover:bg-white/[0.06]"
+                        className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/[0.03] p-2 transition hover:border-brand-accent/40 hover:bg-white/[0.06]"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -273,7 +273,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-[#C8A253]/20 bg-[#041F1C]/98 px-6 py-6 backdrop-blur-xl lg:hidden"
+          className="border-t border-brand-accent/20 bg-brand-bg/[0.98] px-6 py-6 backdrop-blur-xl lg:hidden"
         >
           <div className="grid grid-cols-2 gap-x-6 gap-y-4">
             {navItems.map((item) => (

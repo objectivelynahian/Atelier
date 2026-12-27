@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 function PolicyBlocks({ blocks }: { blocks: PolicyBlock[] }) {
   if (blocks.length === 0) {
     return (
-      <p className="text-sm leading-relaxed text-[#072E2B]/70">
+      <p className="text-sm leading-relaxed text-brand-bg/70">
         This policy is being updated. Please contact the Atelier concierge for
         the latest details.
       </p>
@@ -31,7 +31,7 @@ function PolicyBlocks({ blocks }: { blocks: PolicyBlock[] }) {
           return (
             <h3
               key={index}
-              className="pt-2 font-serif text-xl text-[#072E2B] sm:text-[22px]"
+              className="pt-2 font-serif text-xl text-brand-bg sm:text-[22px]"
             >
               {block.text}
             </h3>
@@ -42,7 +42,7 @@ function PolicyBlocks({ blocks }: { blocks: PolicyBlock[] }) {
           return (
             <ul
               key={index}
-              className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#072E2B]/75 marker:text-brand-text sm:text-[15px]"
+              className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-brand-bg/75 marker:text-brand-text sm:text-[15px]"
             >
               {block.items.map((item, itemIndex) => (
                 <li key={itemIndex}>{item}</li>
@@ -54,7 +54,7 @@ function PolicyBlocks({ blocks }: { blocks: PolicyBlock[] }) {
         return (
           <p
             key={index}
-            className="text-sm leading-relaxed text-[#072E2B]/75 sm:text-[15px]"
+            className="text-sm leading-relaxed text-brand-bg/75 sm:text-[15px]"
           >
             {block.text}
           </p>
@@ -68,8 +68,8 @@ export default async function PoliciesPage() {
   const { policies } = await readDb();
 
   return (
-    <div className="bg-[#F7F3EB] text-[#072E2B]">
-      <section className="border-b border-[#C8A253]/20 bg-[var(--brand-bg)] text-brand-text">
+    <div className="bg-[#F7F3EB] text-brand-bg">
+      <section className="border-b border-brand-accent/20 bg-brand-bg text-brand-text">
         <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
           <p className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-brand-text">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
@@ -89,7 +89,7 @@ export default async function PoliciesPage() {
       <div className="mx-auto grid max-w-[1400px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:py-20">
         <aside className="lg:col-span-4 xl:col-span-3">
           <div className="lg:sticky lg:top-28">
-            <p className="text-xs font-semibold tracking-[0.16em] text-[#8C6D2E]">
+            <p className="text-xs font-semibold tracking-[0.16em] text-brand-accent-dark">
               On This Page
             </p>
             <nav aria-label="Policies sections" className="mt-4 space-y-1.5">
@@ -97,15 +97,15 @@ export default async function PoliciesPage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className="flex items-center justify-between rounded-lg border border-[#072E2B]/10 bg-white/70 px-3.5 py-2.5 text-sm text-[#072E2B]/75 transition hover:border-[#C8A253]/50 hover:text-[#072E2B]"
+                  className="flex items-center justify-between rounded-lg border border-brand-bg/10 bg-white/70 px-3.5 py-2.5 text-sm text-brand-bg/75 transition hover:border-brand-accent/50 hover:text-brand-bg"
                 >
                   <span>{section.title}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#8C6D2E]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-brand-accent-dark" />
                 </a>
               ))}
             </nav>
 
-            <div className="mt-6 rounded-xl border border-[#C8A253]/25 bg-[var(--brand-bg)] p-5 text-brand-text">
+            <div className="mt-6 rounded-xl border border-brand-accent/25 bg-brand-bg p-5 text-brand-text">
               <p className="font-serif text-xl">Need a hand?</p>
               <p className="mt-1 text-xs leading-relaxed text-brand-text/65">
                 Our concierge can help with an order, a return, or a privacy
@@ -127,15 +127,15 @@ export default async function PoliciesPage() {
             <section
               key={section.id}
               id={section.id}
-              className="scroll-mt-32 border-b border-[#072E2B]/10 pb-14 last:border-b-0 last:pb-0"
+              className="scroll-mt-32 border-b border-brand-bg/10 pb-14 last:border-b-0 last:pb-0"
             >
-              <p className="font-serif text-sm italic tracking-[0.18em] text-[#8C6D2E]">
+              <p className="font-serif text-sm italic tracking-[0.18em] text-brand-accent-dark">
                 {String(index + 1).padStart(2, "0")}
               </p>
-              <h2 className="mt-1 font-serif text-3xl font-light leading-tight text-[#072E2B] sm:text-4xl">
+              <h2 className="mt-1 font-serif text-3xl font-light leading-tight text-brand-bg sm:text-4xl">
                 {section.title}
               </h2>
-              <div className="mt-3 h-px w-16 bg-[#C8A253]" aria-hidden="true" />
+              <div className="mt-3 h-px w-16 bg-brand-accent" aria-hidden="true" />
               <div className="mt-6">
                 <PolicyBlocks
                   blocks={parsePolicyText(policies[section.key])}
@@ -144,7 +144,7 @@ export default async function PoliciesPage() {
             </section>
           ))}
 
-          <p className="text-xs leading-relaxed text-[#072E2B]/50">
+          <p className="text-xs leading-relaxed text-brand-bg/50">
             These policies apply to orders placed through atelier.example and
             our official concierge channels. Last reviewed by the Atelier
             maison in Dhaka, Bangladesh.

@@ -59,7 +59,7 @@ export default async function HomePage() {
   );
 
   return (
-    <div className="bg-[#F7F3EB] text-[#072E2B]">
+    <div className="bg-[#F7F3EB] text-brand-bg">
       {/* 1. Hero Section */}
       <HeroSequence />
 
@@ -68,17 +68,17 @@ export default async function HomePage() {
         <section className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h2 className="font-serif text-4xl font-light text-[#072E2B] sm:text-5xl">
+              <h2 className="font-serif text-4xl font-light text-brand-bg sm:text-5xl">
                 {homepage.sectionMeta?.collections?.title || "Collections"}
               </h2>
-              <p className="mt-2 max-w-lg text-sm text-[#072E2B]/68">
+              <p className="mt-2 max-w-lg text-sm text-brand-bg/[0.68]">
                 {homepage.sectionMeta?.collections?.subtitle ||
                   "Curated fragrance wardrobes tailored for Bangladesh's climate and every occasion."}
               </p>
             </div>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#072E2B] underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-brand-bg underline-offset-4 hover:underline"
             >
               <span>Shop All {products.length} Fragrances</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -90,7 +90,7 @@ export default async function HomePage() {
               <Link
                 key={col.id}
                 href={`/collections/${col.slug}`}
-                className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-[var(--brand-bg)]"
+                className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-bg"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -101,7 +101,7 @@ export default async function HomePage() {
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#041E1B]/90 via-[#041E1B]/25 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-brand-bg/90 via-brand-bg/25 to-transparent"
                 />
 
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5 text-brand-text">
@@ -113,7 +113,7 @@ export default async function HomePage() {
                       {col.name}
                     </h3>
                   </div>
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A253]/45 bg-[#04211E]/55 text-brand-text backdrop-blur-sm transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-accent/45 bg-brand-bg/55 text-brand-text backdrop-blur-sm transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
@@ -125,21 +125,21 @@ export default async function HomePage() {
 
       {/* 3. Featured Perfumes (PRD §3.2) */}
       {homepage.sections.featured && featuredList.length > 0 && (
-        <section className="border-t border-[#072E2B]/10 bg-white/55 py-20">
+        <section className="border-t border-brand-bg/10 bg-white/55 py-20">
           <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="font-serif text-4xl font-light text-[#072E2B]">
+                <h2 className="font-serif text-4xl font-light text-brand-bg">
                   {homepage.sectionMeta?.featured?.title || "Featured Picks"}
                 </h2>
-                <p className="mt-1.5 text-sm text-[#072E2B]/65">
+                <p className="mt-1.5 text-sm text-brand-bg/65">
                   {homepage.sectionMeta?.featured?.subtitle ||
                     "Hand-picked signature scents curated by Atelier."}
                 </p>
               </div>
               <Link
                 href="/shop"
-                className="hidden items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-[#072E2B] hover:underline sm:inline-flex"
+                className="hidden items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-brand-bg hover:underline sm:inline-flex"
               >
                 <span>Shop All</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -160,17 +160,17 @@ export default async function HomePage() {
         <section className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 lg:px-10">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-serif text-4xl font-light text-[#072E2B]">
+              <h2 className="font-serif text-4xl font-light text-brand-bg">
                 {homepage.sectionMeta?.newArrivals?.title || "New Arrivals"}
               </h2>
-              <p className="mt-1.5 text-sm text-[#072E2B]/65">
+              <p className="mt-1.5 text-sm text-brand-bg/65">
                 {homepage.sectionMeta?.newArrivals?.subtitle ||
                   "Freshly arrived designer and niche flacons ready to decant."}
               </p>
             </div>
             <Link
               href="/shop?sort=newest"
-              className="hidden items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-[#072E2B] hover:underline sm:inline-flex"
+              className="hidden items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-brand-bg hover:underline sm:inline-flex"
             >
               <span>Explore Newest</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -187,21 +187,21 @@ export default async function HomePage() {
 
       {/* 5. Best Sellers (PRD §3.2 — auto from Delivered orders or manual picks) */}
       {homepage.sections.bestSellers && bestSellers.length > 0 && (
-        <section className="border-t border-[#072E2B]/10 bg-white/55 py-20">
+        <section className="border-t border-brand-bg/10 bg-white/55 py-20">
           <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="font-serif text-4xl font-light text-[#072E2B]">
+                <h2 className="font-serif text-4xl font-light text-brand-bg">
                   {homepage.sectionMeta?.bestSellers?.title || "Best Sellers"}
                 </h2>
-                <p className="mt-1.5 text-sm text-[#072E2B]/65">
+                <p className="mt-1.5 text-sm text-brand-bg/65">
                   {homepage.sectionMeta?.bestSellers?.subtitle ||
                     "Bangladesh's most-requested luxury fragrance decants."}
                 </p>
               </div>
               <Link
                 href="/shop?sort=best-selling"
-                className="hidden items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-[#072E2B] hover:underline sm:inline-flex"
+                className="hidden items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-brand-bg hover:underline sm:inline-flex"
               >
                 <span>View Best Sellers</span>
                 <ArrowRight className="h-3.5 w-3.5" />

@@ -91,8 +91,8 @@ function OrderConfirmedInner() {
 
   if (loading) {
     return (
-      <div className="bg-[#F7F3EB] py-20 text-center text-[#072E2B]">
-        <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#8C6D2E]" />
+      <div className="bg-[#F7F3EB] py-20 text-center text-brand-bg">
+        <Loader2 className="mx-auto h-7 w-7 animate-spin text-brand-accent-dark" />
         <p className="mt-3 font-serif text-2xl">Creating your receipt...</p>
       </div>
     );
@@ -100,26 +100,26 @@ function OrderConfirmedInner() {
 
   if (notFound || !order) {
     return (
-      <div className="bg-[#F7F3EB] py-16 text-[#072E2B] sm:py-24">
+      <div className="bg-[#F7F3EB] py-16 text-brand-bg sm:py-24">
         <div className="mx-auto max-w-md px-5 text-center">
-          <ShoppingBag className="mx-auto h-9 w-9 text-[#072E2B]/50" />
-          <h1 className="mt-4 font-serif text-3xl text-[#072E2B]">
+          <ShoppingBag className="mx-auto h-9 w-9 text-brand-bg/50" />
+          <h1 className="mt-4 font-serif text-3xl text-brand-bg">
             Order receipt not found
           </h1>
-          <p className="mt-2 text-sm text-[#072E2B]/65">
+          <p className="mt-2 text-sm text-brand-bg/65">
             We couldn&apos;t locate that order number. You can continue browsing
             our fragrances below.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/shop"
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--brand-bg)] px-7 text-xs font-semibold tracking-[0.14em] text-brand-text"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-brand-bg px-7 text-xs font-semibold tracking-[0.14em] text-brand-text"
             >
               Continue shopping
             </Link>
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-[#072E2B]/25 px-6 text-xs font-medium text-[#072E2B]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-brand-bg/25 px-6 text-xs font-medium text-brand-bg"
             >
               Back to Home
             </Link>
@@ -130,22 +130,22 @@ function OrderConfirmedInner() {
   }
 
   return (
-    <div className="bg-[#F7F3EB] py-12 text-[#072E2B] sm:py-20">
+    <div className="bg-[#F7F3EB] py-12 text-brand-bg sm:py-20">
       <div className="mx-auto max-w-2xl px-4 sm:px-8">
-        <div className="rounded-2xl border border-[#072E2B]/12 bg-white p-6 shadow-sm sm:p-10">
+        <div className="rounded-2xl border border-brand-bg/[0.12] bg-white p-6 shadow-sm sm:p-10">
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand-bg)] text-brand-text">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-bg text-brand-text">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <p className="mt-4 text-xs font-semibold tracking-[0.16em] text-[#8C6D2E]">
+            <p className="mt-4 text-xs font-semibold tracking-[0.16em] text-brand-accent-dark">
               Order Confirmed
             </p>
-            <h1 className="mt-1 font-serif text-3xl font-light text-[#072E2B] sm:text-4xl">
+            <h1 className="mt-1 font-serif text-3xl font-light text-brand-bg sm:text-4xl">
               Thank You, {order.customerName}
             </h1>
-            <p className="mt-2 text-sm text-[#072E2B]/70">
+            <p className="mt-2 text-sm text-brand-bg/70">
               Your order number is{" "}
-              <span className="font-mono font-semibold text-[#072E2B]">
+              <span className="font-mono font-semibold text-brand-bg">
                 {order.orderNumber}
               </span>
               .
@@ -154,7 +154,7 @@ function OrderConfirmedInner() {
               className={`mt-4 inline-flex rounded-full px-4 py-1 text-xs font-semibold ${
                 order.paymentMethod === "bkash"
                   ? "bg-amber-100 text-amber-900"
-                  : "bg-[#072E2B]/10 text-[#072E2B]"
+                  : "bg-brand-bg/10 text-brand-bg"
               }`}
             >
               {order.paymentMethod === "bkash"
@@ -163,53 +163,53 @@ function OrderConfirmedInner() {
             </span>
           </div>
 
-          <div className="mt-8 grid gap-4 border-y border-[#072E2B]/12 py-6 text-xs sm:grid-cols-2">
+          <div className="mt-8 grid gap-4 border-y border-brand-bg/[0.12] py-6 text-xs sm:grid-cols-2">
             <div>
-              <p className="font-semibold text-[#8C6D2E]">Delivery Details</p>
-              <p className="mt-1.5 font-medium text-[#072E2B]">
+              <p className="font-semibold text-brand-accent-dark">Delivery Details</p>
+              <p className="mt-1.5 font-medium text-brand-bg">
                 {order.customerName} · {order.phone}
               </p>
               {order.email && (
-                <p className="mt-0.5 text-[#072E2B]/70">{order.email}</p>
+                <p className="mt-0.5 text-brand-bg/70">{order.email}</p>
               )}
-              <p className="mt-1 text-[#072E2B]/70">{order.address}</p>
-              <p className="mt-1 text-[#072E2B]/60">
+              <p className="mt-1 text-brand-bg/70">{order.address}</p>
+              <p className="mt-1 text-brand-bg/60">
                 {order.deliveryArea === "inside_dhaka"
                   ? "Inside Dhaka"
                   : "Outside Dhaka"}
               </p>
             </div>
             <div>
-              <p className="font-semibold text-[#8C6D2E]">Payment</p>
-              <p className="mt-1.5 font-medium text-[#072E2B]">
+              <p className="font-semibold text-brand-accent-dark">Payment</p>
+              <p className="mt-1.5 font-medium text-brand-bg">
                 {order.paymentMethod === "bkash"
                   ? "bKash (Manual Transfer)"
                   : "Cash on Delivery"}
               </p>
               {order.bkashTxnId && (
-                <p className="mt-1 font-mono text-[#072E2B]/75">
+                <p className="mt-1 font-mono text-brand-bg/75">
                   TrxID: {order.bkashTxnId}
                 </p>
               )}
               {order.bkashSenderNumber && (
-                <p className="mt-0.5 text-[#072E2B]/65">
+                <p className="mt-0.5 text-brand-bg/65">
                   Sender: {order.bkashSenderNumber}
                 </p>
               )}
             </div>
           </div>
 
-          <ul className="mt-6 divide-y divide-[#072E2B]/10">
+          <ul className="mt-6 divide-y divide-brand-bg/10">
             {order.items.map((item) => (
               <li
                 key={item.id}
                 className="flex items-center justify-between gap-3 py-3 text-sm"
               >
                 <div className="min-w-0">
-                  <p className="font-medium text-[#072E2B]">
+                  <p className="font-medium text-brand-bg">
                     {item.brand} {item.productName}
                   </p>
-                  <p className="text-xs text-[#072E2B]/60">
+                  <p className="text-xs text-brand-bg/60">
                     {item.size} ml × {item.quantity}
                   </p>
                 </div>
@@ -220,16 +220,16 @@ function OrderConfirmedInner() {
             ))}
           </ul>
 
-          <div className="mt-4 space-y-1.5 border-t border-[#072E2B]/12 pt-4 text-sm tabular-nums">
-            <div className="flex justify-between text-[#072E2B]/70">
+          <div className="mt-4 space-y-1.5 border-t border-brand-bg/[0.12] pt-4 text-sm tabular-nums">
+            <div className="flex justify-between text-brand-bg/70">
               <span>Subtotal</span>
               <span>{formatBDT(order.subtotal)}</span>
             </div>
-            <div className="flex justify-between text-[#072E2B]/70">
+            <div className="flex justify-between text-brand-bg/70">
               <span>Delivery</span>
               <span>{formatBDT(order.deliveryCharge)}</span>
             </div>
-            <div className="flex justify-between pt-2 text-lg font-semibold text-[#072E2B]">
+            <div className="flex justify-between pt-2 text-lg font-semibold text-brand-bg">
               <span>Total</span>
               <span>{formatBDT(order.total)}</span>
             </div>
@@ -237,8 +237,8 @@ function OrderConfirmedInner() {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {receiptState === "creating" && (
-              <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#072E2B]/15 bg-[#F7F3EB] px-6 text-xs font-medium text-[#072E2B]/70">
-                <Loader2 className="h-4 w-4 animate-spin text-[#8C6D2E]" />
+              <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-brand-bg/15 bg-[#F7F3EB] px-6 text-xs font-medium text-brand-bg/70">
+                <Loader2 className="h-4 w-4 animate-spin text-brand-accent-dark" />
                 Creating Receipt...
               </span>
             )}
@@ -250,7 +250,7 @@ function OrderConfirmedInner() {
                   /[^A-Za-z0-9-]/g,
                   ""
                 )}.pdf`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--brand-bg)] px-7 text-xs font-semibold tracking-[0.14em] text-brand-text transition hover:bg-[var(--brand-bg)]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand-bg px-7 text-xs font-semibold tracking-[0.14em] text-brand-text transition hover:bg-brand-bg"
               >
                 <Download className="h-4 w-4" />
                 Download Receipt
@@ -261,7 +261,7 @@ function OrderConfirmedInner() {
               <button
                 type="button"
                 onClick={() => setReceiptAttempt((attempt) => attempt + 1)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#072E2B]/25 px-6 text-xs font-medium text-[#072E2B] transition hover:bg-white"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-brand-bg/25 px-6 text-xs font-medium text-brand-bg transition hover:bg-white"
               >
                 <RefreshCw className="h-4 w-4" />
                 Retry Receipt
@@ -270,13 +270,13 @@ function OrderConfirmedInner() {
 
             <Link
               href="/shop"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-[#072E2B]/25 px-7 text-xs font-semibold tracking-[0.14em] text-[#072E2B] transition hover:bg-white"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-brand-bg/25 px-7 text-xs font-semibold tracking-[0.14em] text-brand-bg transition hover:bg-white"
             >
               Keep Exploring
             </Link>
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-[#072E2B]/15 px-6 text-xs font-medium text-[#072E2B]/70 transition hover:bg-white"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-brand-bg/15 px-6 text-xs font-medium text-brand-bg/70 transition hover:bg-white"
             >
               Back to Home
             </Link>
@@ -291,7 +291,7 @@ export default function OrderConfirmedPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-[#072E2B]">
+        <div className="mx-auto max-w-[1400px] px-5 py-24 text-center font-serif text-2xl text-brand-bg">
           Loading confirmation...
         </div>
       }

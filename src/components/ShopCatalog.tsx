@@ -193,7 +193,7 @@ export function ShopCatalog({
   const FilterControls = (
     <div className="space-y-7">
       <div>
-        <label className="block text-xs font-semibold tracking-[0.12em] text-[#072E2B]">
+        <label className="block text-xs font-semibold tracking-[0.12em] text-brand-bg">
           Search
         </label>
         <input
@@ -201,16 +201,16 @@ export function ShopCatalog({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Perfume, brand, or note..."
-          className="mt-2 h-10 w-full rounded-lg border border-[#072E2B]/18 bg-white px-3 text-sm text-[#072E2B] placeholder-[#072E2B]/40 focus:border-[#072E2B] focus:outline-none"
+          className="mt-2 h-10 w-full rounded-lg border border-brand-bg/[0.18] bg-white px-3 text-sm text-brand-bg placeholder-brand-bg/40 focus:border-brand-bg focus:outline-none"
         />
       </div>
 
       <div>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold tracking-[0.12em] text-[#072E2B]">
+          <span className="text-xs font-semibold tracking-[0.12em] text-brand-bg">
             Price Range
           </span>
-          <span className="text-xs font-medium tabular-nums text-[#8C6D2E]">
+          <span className="text-xs font-medium tabular-nums text-brand-accent-dark">
             {formatBDT(priceRange[0])} – {formatBDT(priceRange[1])}
           </span>
         </div>
@@ -228,7 +228,7 @@ export function ShopCatalog({
 
       {!lockedCollectionId && (
         <div>
-          <p className="text-xs font-semibold tracking-[0.12em] text-[#072E2B]">
+          <p className="text-xs font-semibold tracking-[0.12em] text-brand-bg">
             Collection
           </p>
           <div className="mt-2.5 flex flex-wrap gap-2">
@@ -237,8 +237,8 @@ export function ShopCatalog({
               onClick={() => setSelectedCollectionId("all")}
               className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 selectedCollectionId === "all"
-                  ? "bg-[var(--brand-bg)] text-brand-text"
-                  : "border border-[#072E2B]/15 bg-white text-[#072E2B]/80 hover:border-[#072E2B]"
+                  ? "bg-brand-bg text-brand-text"
+                  : "border border-brand-bg/15 bg-white text-brand-bg/80 hover:border-brand-bg"
               }`}
             >
               All
@@ -250,8 +250,8 @@ export function ShopCatalog({
                 onClick={() => setSelectedCollectionId(col.id)}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   selectedCollectionId === col.id
-                    ? "bg-[var(--brand-bg)] text-brand-text"
-                    : "border border-[#072E2B]/15 bg-white text-[#072E2B]/80 hover:border-[#072E2B]"
+                    ? "bg-brand-bg text-brand-text"
+                    : "border border-brand-bg/15 bg-white text-brand-bg/80 hover:border-brand-bg"
                 }`}
               >
                 {col.name}
@@ -264,7 +264,7 @@ export function ShopCatalog({
       <div>
         <label
           htmlFor="brand-filter"
-          className="block text-xs font-semibold tracking-[0.12em] text-[#072E2B]"
+          className="block text-xs font-semibold tracking-[0.12em] text-brand-bg"
         >
           Brand
         </label>
@@ -272,7 +272,7 @@ export function ShopCatalog({
           id="brand-filter"
           value={selectedBrand}
           onChange={(e) => setSelectedBrand(e.target.value)}
-          className="mt-2 h-10 w-full rounded-lg border border-[#072E2B]/18 bg-white px-3 text-sm text-[#072E2B] focus:border-[#072E2B] focus:outline-none"
+          className="mt-2 h-10 w-full rounded-lg border border-brand-bg/[0.18] bg-white px-3 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
         >
           <option value="all">All Brands ({brands.length})</option>
           {brands.map((b) => (
@@ -283,23 +283,23 @@ export function ShopCatalog({
         </select>
       </div>
 
-      <div className="space-y-3 border-t border-[#072E2B]/10 pt-5">
-        <label className="flex cursor-pointer items-center justify-between text-sm text-[#072E2B]">
+      <div className="space-y-3 border-t border-brand-bg/10 pt-5">
+        <label className="flex cursor-pointer items-center justify-between text-sm text-brand-bg">
           <span>In Stock Only</span>
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(e) => setInStockOnly(e.target.checked)}
-            className="h-4 w-4 accent-[#072E2B]"
+            className="h-4 w-4 accent-brand-bg"
           />
         </label>
-        <label className="flex cursor-pointer items-center justify-between text-sm text-[#072E2B]">
+        <label className="flex cursor-pointer items-center justify-between text-sm text-brand-bg">
           <span>On Sale Only</span>
           <input
             type="checkbox"
             checked={onSaleOnly}
             onChange={(e) => setOnSaleOnly(e.target.checked)}
-            className="h-4 w-4 accent-[#072E2B]"
+            className="h-4 w-4 accent-brand-bg"
           />
         </label>
       </div>
@@ -308,7 +308,7 @@ export function ShopCatalog({
         <button
           type="button"
           onClick={resetFilters}
-          className="w-full rounded-full border border-[#072E2B]/25 py-2.5 text-xs font-semibold text-[#072E2B] transition hover:border-[#072E2B]"
+          className="w-full rounded-full border border-brand-bg/25 py-2.5 text-xs font-semibold text-brand-bg transition hover:border-brand-bg"
         >
           Reset All Filters ({activeFilterCount})
         </button>
@@ -317,8 +317,8 @@ export function ShopCatalog({
   );
 
   return (
-    <div className="bg-[#F7F3EB] text-[#072E2B]">
-      <section className="relative overflow-hidden border-b border-[#C8A253]/20 bg-[var(--brand-bg)] text-brand-text">
+    <div className="bg-[#F7F3EB] text-brand-bg">
+      <section className="relative overflow-hidden border-b border-brand-accent/20 bg-brand-bg text-brand-text">
         {bannerImage && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -330,7 +330,7 @@ export function ShopCatalog({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#052623] via-[#052623]/85 to-[#052623]/45"
+              className="absolute inset-0 bg-gradient-to-r from-brand-bg via-brand-bg/85 to-brand-bg/45"
             />
           </>
         )}
@@ -345,7 +345,7 @@ export function ShopCatalog({
       </section>
 
       <div className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#072E2B]/12 pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-bg/[0.12] pb-6">
           <div className="flex flex-wrap items-center gap-2">
             {BUDGET_PILLS.map((pill) => {
               const active = budget === pill.key;
@@ -356,8 +356,8 @@ export function ShopCatalog({
                   onClick={() => handleBudgetSelect(pill.key)}
                   className={`rounded-full px-4 py-2 text-xs font-medium transition ${
                     active
-                      ? "bg-[var(--brand-bg)] text-brand-text shadow-sm"
-                      : "border border-[#072E2B]/15 bg-white text-[#072E2B] hover:border-[#C8A253]"
+                      ? "bg-brand-bg text-brand-text shadow-sm"
+                      : "border border-brand-bg/15 bg-white text-brand-bg hover:border-brand-accent"
                   }`}
                 >
                   {pill.label}
@@ -370,7 +370,7 @@ export function ShopCatalog({
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-[#072E2B]/20 bg-white px-4 text-xs font-semibold text-[#072E2B] lg:hidden"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-brand-bg/20 bg-white px-4 text-xs font-semibold text-brand-bg lg:hidden"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>
@@ -381,7 +381,7 @@ export function ShopCatalog({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="sort-select"
-                className="hidden text-xs text-[#072E2B]/60 sm:inline"
+                className="hidden text-xs text-brand-bg/60 sm:inline"
               >
                 Sort
               </label>
@@ -389,7 +389,7 @@ export function ShopCatalog({
                 id="sort-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortKey)}
-                className="h-10 rounded-full border border-[#072E2B]/20 bg-white px-4 py-0 text-xs font-medium leading-none text-[#072E2B] focus:border-[#072E2B] focus:outline-none"
+                className="h-10 rounded-full border border-brand-bg/20 bg-white px-4 py-0 text-xs font-medium leading-none text-brand-bg focus:border-brand-bg focus:outline-none"
               >
                 <option value="featured">Featured</option>
                 <option value="newest">Newest</option>
@@ -403,36 +403,36 @@ export function ShopCatalog({
 
         <div className="mt-8 grid gap-10 lg:grid-cols-12">
           <aside className="hidden lg:col-span-3 lg:block">
-            <div className="sticky top-24 rounded-2xl border border-[#072E2B]/10 bg-white/70 p-6">
+            <div className="sticky top-24 rounded-2xl border border-brand-bg/10 bg-white/70 p-6">
               {FilterControls}
             </div>
           </aside>
 
           <div className="lg:col-span-9">
-            <p className="mb-5 text-xs text-[#072E2B]/60">
+            <p className="mb-5 text-xs text-brand-bg/60">
               Showing{" "}
-              <span className="font-semibold text-[#072E2B]">
+              <span className="font-semibold text-brand-bg">
                 {Math.min(visibleCount, filtered.length)}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-[#072E2B]">
+              <span className="font-semibold text-brand-bg">
                 {filtered.length}
               </span>{" "}
               fragrances
             </p>
 
             {filtered.length === 0 ? (
-              <div className="rounded-2xl border border-[#072E2B]/12 bg-white/75 px-6 py-16 text-center">
-                <p className="font-serif text-3xl text-[#072E2B]">
+              <div className="rounded-2xl border border-brand-bg/[0.12] bg-white/75 px-6 py-16 text-center">
+                <p className="font-serif text-3xl text-brand-bg">
                   No fragrances match those filters
                 </p>
-                <p className="mt-2 text-sm text-[#072E2B]/65">
+                <p className="mt-2 text-sm text-brand-bg/65">
                   Try widening your budget range or clearing a brand or size filter.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-6 rounded-full bg-[var(--brand-bg)] px-6 py-2.5 text-xs font-semibold text-brand-text"
+                  className="mt-6 rounded-full bg-brand-bg px-6 py-2.5 text-xs font-semibold text-brand-text"
                 >
                   Reset Filters
                 </button>
@@ -450,7 +450,7 @@ export function ShopCatalog({
                     <button
                       type="button"
                       onClick={() => setVisibleCount((c) => c + 9)}
-                      className="rounded-full border border-[#072E2B] px-8 py-3 text-xs font-semibold tracking-[0.14em] text-[#072E2B] transition hover:bg-[var(--brand-bg)] hover:text-brand-text"
+                      className="rounded-full border border-brand-bg px-8 py-3 text-xs font-semibold tracking-[0.14em] text-brand-bg transition hover:bg-brand-bg hover:text-brand-text"
                     >
                       Load More Fragrances
                     </button>
@@ -466,16 +466,16 @@ export function ShopCatalog({
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
             onClick={() => setMobileFiltersOpen(false)}
-            className="fixed inset-0 bg-[#031412]/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-brand-bg/65 backdrop-blur-sm"
           />
           <div className="relative z-10 flex h-full w-full max-w-sm flex-col bg-[#F7F3EB] p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#072E2B]/12 pb-4">
-              <h2 className="font-serif text-2xl text-[#072E2B]">Filters</h2>
+            <div className="flex items-center justify-between border-b border-brand-bg/[0.12] pb-4">
+              <h2 className="font-serif text-2xl text-brand-bg">Filters</h2>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Close filters"
-                className="p-1.5 text-[#072E2B]"
+                className="p-1.5 text-brand-bg"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -484,7 +484,7 @@ export function ShopCatalog({
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
-              className="mt-4 h-11 w-full rounded-full bg-[var(--brand-bg)] text-xs font-semibold text-brand-text"
+              className="mt-4 h-11 w-full rounded-full bg-brand-bg text-xs font-semibold text-brand-text"
             >
               Show {filtered.length} Fragrances
             </button>

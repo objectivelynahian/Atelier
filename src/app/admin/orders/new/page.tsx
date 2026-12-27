@@ -224,11 +224,11 @@ export default function AdminCreateOrderPage() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="border-b border-[#072E2B]/12 pb-5">
-        <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+      <div className="border-b border-brand-bg/[0.12] pb-5">
+        <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
           Create Order
         </h1>
-        <p className="mt-1 text-xs text-[#072E2B]/65">
+        <p className="mt-1 text-xs text-brand-bg/65">
           Log Facebook, Messenger, WhatsApp, or Phone orders directly into the
           single source of truth with chat-adjusted pricing and automatic cost
           snapshots.
@@ -239,19 +239,19 @@ export default function AdminCreateOrderPage() {
         {/* Left: Product Lines & Customer Info */}
         <div className="space-y-6 lg:col-span-8">
           {/* 1. Product Picker */}
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6">
-            <h2 className="font-serif text-2xl text-[#072E2B]">
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
+            <h2 className="font-serif text-2xl text-brand-bg">
               1. Perfumes &amp; Decant Sizes
             </h2>
 
             <div className="relative mt-4">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#072E2B]/45" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-bg/45" />
               <input
                 type="search"
                 value={perfumeQuery}
                 onChange={(e) => setPerfumeQuery(e.target.value)}
                 placeholder="Search perfume or brand to add..."
-                className="h-10 w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/40 pl-9 pr-3 text-sm focus:border-[#072E2B] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/40 pl-9 pr-3 text-sm focus:border-brand-bg focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -261,23 +261,23 @@ export default function AdminCreateOrderPage() {
                   key={p.id}
                   type="button"
                   onClick={() => addProductLine(p.id, 10)}
-                  className="flex items-center justify-between rounded-lg border border-[#072E2B]/10 bg-[#F7F3EB]/50 px-3 py-2 text-left text-xs transition hover:border-[#C8A253] hover:bg-white"
+                  className="flex items-center justify-between rounded-lg border border-brand-bg/10 bg-[#F7F3EB]/50 px-3 py-2 text-left text-xs transition hover:border-brand-accent hover:bg-white"
                 >
                   <span className="truncate">
-                    <strong className="text-[#072E2B]">{p.name}</strong>{" "}
-                    <span className="text-[#072E2B]/55">· {p.brand}</span>
+                    <strong className="text-brand-bg">{p.name}</strong>{" "}
+                    <span className="text-brand-bg/55">· {p.brand}</span>
                   </span>
-                  <Plus className="h-3.5 w-3.5 shrink-0 text-[#8C6D2E]" />
+                  <Plus className="h-3.5 w-3.5 shrink-0 text-brand-accent-dark" />
                 </button>
               ))}
             </div>
 
             {/* Added Lines Table */}
             {lines.length > 0 && (
-              <div className="mt-5 overflow-x-auto border-t border-[#072E2B]/12 pt-4">
+              <div className="mt-5 overflow-x-auto border-t border-brand-bg/[0.12] pt-4">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#072E2B]/10 text-[#072E2B]/55">
+                    <tr className="border-b border-brand-bg/10 text-brand-bg/55">
                       <th className="py-2">Perfume</th>
                       <th className="py-2">Size</th>
                       <th className="py-2">Qty</th>
@@ -286,14 +286,14 @@ export default function AdminCreateOrderPage() {
                       <th className="py-2" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#072E2B]/8">
+                  <tbody className="divide-y divide-brand-bg/[0.08]">
                     {lines.map((line, idx) => (
                       <tr key={`${line.productId}-${idx}`}>
                         <td className="py-2.5 pr-2">
-                          <p className="font-medium text-[#072E2B]">
+                          <p className="font-medium text-brand-bg">
                             {line.productName}
                           </p>
-                          <p className="text-[10px] text-[#072E2B]/55">
+                          <p className="text-[10px] text-brand-bg/55">
                             {line.brand} · Cost snapshot {formatBDT(line.costPrice)}
                           </p>
                         </td>
@@ -306,7 +306,7 @@ export default function AdminCreateOrderPage() {
                                 Number(e.target.value) as DecantSize
                               )
                             }
-                            className="h-8 rounded border border-[#072E2B]/20 bg-white px-2 text-xs"
+                            className="h-8 rounded border border-brand-bg/20 bg-white px-2 text-xs"
                           >
                             {DECANT_SIZES.map((s) => (
                               <option key={s} value={s}>
@@ -336,7 +336,7 @@ export default function AdminCreateOrderPage() {
                                 )
                               )
                             }
-                            className="h-8 w-16 rounded border border-[#072E2B]/20 px-2 text-xs tabular-nums"
+                            className="h-8 w-16 rounded border border-brand-bg/20 px-2 text-xs tabular-nums"
                           />
                         </td>
                         <td className="py-2.5 pr-2">
@@ -359,7 +359,7 @@ export default function AdminCreateOrderPage() {
                                 )
                               )
                             }
-                            className="h-8 w-24 rounded border border-[#072E2B]/20 px-2 text-xs tabular-nums"
+                            className="h-8 w-24 rounded border border-brand-bg/20 px-2 text-xs tabular-nums"
                           />
                         </td>
                         <td className="py-2.5 text-right font-semibold tabular-nums">
@@ -371,7 +371,7 @@ export default function AdminCreateOrderPage() {
                             onClick={() =>
                               setLines((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="p-1 text-[#072E2B]/45 hover:text-red-700"
+                            className="p-1 text-brand-bg/45 hover:text-red-700"
                             aria-label="Remove line"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -386,22 +386,22 @@ export default function AdminCreateOrderPage() {
           </div>
 
           {/* 2. Customer Details + Returning Customer Autofill */}
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-serif text-2xl text-[#072E2B]">
+              <h2 className="font-serif text-2xl text-brand-bg">
                 2. Customer Details
               </h2>
               <div className="relative w-full sm:w-64">
-                <UserCheck className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C6D2E]" />
+                <UserCheck className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-brand-accent-dark" />
                 <input
                   type="search"
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
                   placeholder="Auto-fill returning customer..."
-                  className="h-9 w-full rounded-lg border border-[#C8A253]/50 bg-[#F7F3EB]/50 pl-8 pr-3 text-xs focus:border-[#072E2B] focus:bg-white focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-brand-accent/50 bg-[#F7F3EB]/50 pl-8 pr-3 text-xs focus:border-brand-bg focus:bg-white focus:outline-none"
                 />
                 {returningCustomers.length > 0 && (
-                  <div className="absolute right-0 top-10 z-20 w-full rounded-lg border border-[#072E2B]/15 bg-white shadow-xl">
+                  <div className="absolute right-0 top-10 z-20 w-full rounded-lg border border-brand-bg/15 bg-white shadow-xl">
                     {returningCustomers.map((c) => (
                       <button
                         key={c.phone}
@@ -414,12 +414,12 @@ export default function AdminCreateOrderPage() {
                           setCustomerSearch("");
                           toast.success(`Filled returning customer: ${c.customerName}`);
                         }}
-                        className="block w-full border-b border-[#072E2B]/8 px-3 py-2 text-left text-xs last:border-0 hover:bg-[#F7F3EB]"
+                        className="block w-full border-b border-brand-bg/[0.08] px-3 py-2 text-left text-xs last:border-0 hover:bg-[#F7F3EB]"
                       >
-                        <p className="font-semibold text-[#072E2B]">
+                        <p className="font-semibold text-brand-bg">
                           {c.customerName}
                         </p>
-                        <p className="text-[11px] text-[#072E2B]/60">
+                        <p className="text-[11px] text-brand-bg/60">
                           {c.phone} · {c.address}
                         </p>
                       </button>
@@ -439,7 +439,7 @@ export default function AdminCreateOrderPage() {
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm focus:border-[#072E2B] focus:outline-none"
+                  className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm focus:border-brand-bg focus:outline-none"
                 />
               </div>
               <div>
@@ -452,7 +452,7 @@ export default function AdminCreateOrderPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="01XXXXXXXXX"
-                  className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm focus:border-[#072E2B] focus:outline-none"
+                  className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm focus:border-brand-bg focus:outline-none"
                 />
               </div>
             </div>
@@ -467,7 +467,7 @@ export default function AdminCreateOrderPage() {
                   onChange={(e) =>
                     setDeliveryArea(e.target.value as DeliveryArea)
                   }
-                  className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm"
+                  className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
                 >
                   <option value="inside_dhaka">
                     Inside Dhaka ({formatBDT(settings?.deliveryInsideDhaka ?? 80)})
@@ -486,7 +486,7 @@ export default function AdminCreateOrderPage() {
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm focus:border-[#072E2B] focus:outline-none"
+                  className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm focus:border-brand-bg focus:outline-none"
                 />
               </div>
             </div>
@@ -500,7 +500,7 @@ export default function AdminCreateOrderPage() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Chat reference or delivery instructions..."
-                className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 px-3 text-sm focus:border-[#072E2B] focus:outline-none"
+                className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 px-3 text-sm focus:border-brand-bg focus:outline-none"
               />
             </div>
           </div>
@@ -508,8 +508,8 @@ export default function AdminCreateOrderPage() {
 
         {/* Right: Channel, Payment & Pricing Overrides */}
         <div className="space-y-6 lg:col-span-4">
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
-            <h2 className="font-serif text-2xl text-[#072E2B]">
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
+            <h2 className="font-serif text-2xl text-brand-bg">
               3. Channel &amp; Payment
             </h2>
 
@@ -518,7 +518,7 @@ export default function AdminCreateOrderPage() {
               <select
                 value={source}
                 onChange={(e) => setSource(e.target.value as OrderSource)}
-                className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
               >
                 <option value="facebook">Facebook</option>
                 <option value="messenger">Messenger</option>
@@ -537,7 +537,7 @@ export default function AdminCreateOrderPage() {
                   onChange={(e) =>
                     setPaymentMethod(e.target.value as PaymentMethod)
                   }
-                  className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-2.5 text-sm"
+                  className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-sm"
                 >
                   <option value="cod">Cash on Delivery</option>
                   <option value="bkash">bKash</option>
@@ -553,7 +553,7 @@ export default function AdminCreateOrderPage() {
                   onChange={(e) =>
                     setPaymentStatus(e.target.value as PaymentStatus)
                   }
-                  className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-2.5 text-sm"
+                  className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-sm"
                 >
                   <option value="unpaid">Unpaid</option>
                   <option value="awaiting_verification">Awaiting</option>
@@ -573,7 +573,7 @@ export default function AdminCreateOrderPage() {
                     value={bkashSenderNumber}
                     onChange={(e) => setBkashSenderNumber(e.target.value)}
                     placeholder="01XXXXXXXXX"
-                    className="mt-1 h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                    className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
                   />
                 </div>
                 <div>
@@ -585,7 +585,7 @@ export default function AdminCreateOrderPage() {
                     value={bkashTxnId}
                     onChange={(e) => setBkashTxnId(e.target.value.toUpperCase())}
                     placeholder="e.g. BK9X22LM1"
-                    className="mt-1 h-9 w-full rounded border border-[#072E2B]/20 bg-white px-2.5 font-mono text-xs uppercase"
+                    className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 font-mono text-xs uppercase"
                   />
                 </div>
               </div>
@@ -596,7 +596,7 @@ export default function AdminCreateOrderPage() {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as OrderStatus)}
-                className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
               >
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed</option>
@@ -607,8 +607,8 @@ export default function AdminCreateOrderPage() {
           </div>
 
           {/* Pricing Overrides & Total */}
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
-            <h2 className="font-serif text-2xl text-[#072E2B]">4. Pricing</h2>
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
+            <h2 className="font-serif text-2xl text-brand-bg">4. Pricing</h2>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -620,7 +620,7 @@ export default function AdminCreateOrderPage() {
                   min={0}
                   value={discount}
                   onChange={(e) => setDiscount(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 px-2.5 text-xs tabular-nums"
+                  className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 px-2.5 text-xs tabular-nums"
                 />
               </div>
               <div>
@@ -633,14 +633,14 @@ export default function AdminCreateOrderPage() {
                   value={deliveryOverride}
                   onChange={(e) => setDeliveryOverride(e.target.value)}
                   placeholder={`Auto (${defaultDelivery})`}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 px-2.5 text-xs tabular-nums"
+                  className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 px-2.5 text-xs tabular-nums"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-[#072E2B]/12 pt-3 text-xs tabular-nums">
+            <div className="space-y-1.5 border-t border-brand-bg/[0.12] pt-3 text-xs tabular-nums">
               <div className="flex justify-between">
-                <span className="text-[#072E2B]/70">Subtotal</span>
+                <span className="text-brand-bg/70">Subtotal</span>
                 <span>{formatBDT(subtotal)}</span>
               </div>
               {discountNum > 0 && (
@@ -650,10 +650,10 @@ export default function AdminCreateOrderPage() {
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-[#072E2B]/70">Delivery</span>
+                <span className="text-brand-bg/70">Delivery</span>
                 <span>{formatBDT(effectiveDelivery)}</span>
               </div>
-              <div className="flex justify-between border-t border-[#072E2B]/12 pt-2 text-base font-semibold">
+              <div className="flex justify-between border-t border-brand-bg/[0.12] pt-2 text-base font-semibold">
                 <span>Grand Total</span>
                 <span>{formatBDT(total)}</span>
               </div>
@@ -666,7 +666,7 @@ export default function AdminCreateOrderPage() {
             <button
               type="submit"
               disabled={submitting || lines.length === 0}
-              className="h-11 w-full rounded-lg bg-[var(--brand-bg)] text-xs font-semibold tracking-[0.14em] text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+              className="h-11 w-full rounded-lg bg-brand-bg text-xs font-semibold tracking-[0.14em] text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
             >
               {submitting ? "Saving Order..." : "SAVE ORDER"}
             </button>

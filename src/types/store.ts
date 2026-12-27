@@ -221,6 +221,7 @@ export interface Settings {
   ribbonTextColor: string;
   brandBackground?: string;
   brandTextColor?: string;
+  brandAccentColor?: string;
 }
 
 export interface HeroSlide {

@@ -12,20 +12,24 @@
   --atelier-ivory: #f6f2e9;
   --brand-bg: #052623;
   --brand-text: #f7f3eb;
+  --brand-accent: #c8a253;
+  --brand-accent-dark: #8c6d2e;
   --brand-bg-rgb: 5 38 35;
   --brand-text-rgb: 247 243 235;
+  --brand-accent-rgb: 200 162 83;
+  --brand-accent-dark-rgb: 140 109 46;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--atelier-teal-deep);
-  color: #f6f2e9;
+  background-color: var(--brand-bg);
+  color: var(--brand-text);
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--atelier-teal-deep);
-  color: #f6f2e9;
+  background-color: var(--brand-bg);
+  color: var(--brand-text);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

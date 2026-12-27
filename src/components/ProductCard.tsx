@@ -41,11 +41,11 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Sale & Out-of-Stock Badges (PRD §3.4 & §3.7) */}
         <div className="pointer-events-none absolute left-3 top-3 flex flex-col gap-1.5">
           {!product.inStock ? (
-            <span className="rounded-full bg-[#052623]/92 px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-brand-text">
+            <span className="rounded-full bg-brand-bg/[0.92] px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-brand-text">
               Out of Stock
             </span>
           ) : hasDiscount ? (
-            <span className="rounded-full bg-[#C8A253] px-2.5 py-1 text-[10px] font-semibold tracking-[0.1em] text-[#04211E]">
+            <span className="rounded-full bg-brand-accent px-2.5 py-1 text-[10px] font-semibold tracking-[0.1em] text-brand-bg">
               {discountPct}% OFF
             </span>
           ) : null}
@@ -54,34 +54,34 @@ export function ProductCard({ product }: ProductCardProps) {
 
       <div className="mt-3.5 flex flex-1 flex-col justify-between">
         <div>
-          <p className="text-[11px] font-medium tracking-[0.12em] text-[#8C6D2E]">
+          <p className="text-[11px] font-medium tracking-[0.12em] text-brand-accent-dark">
             {product.brand}
           </p>
           <Link
             href={`/product/${product.slug}`}
-            className="mt-0.5 block font-serif text-[21px] font-normal leading-snug text-[#072E2B] transition-colors hover:text-[#0B3F3A]"
+            className="mt-0.5 block font-serif text-[21px] font-normal leading-snug text-brand-bg transition-colors hover:text-brand-bg"
           >
             {product.name}
           </Link>
           {product.tagline && (
-            <p className="mt-0.5 line-clamp-1 text-xs text-[#072E2B]/55">
+            <p className="mt-0.5 line-clamp-1 text-xs text-brand-bg/55">
               {product.tagline}
             </p>
           )}
         </div>
 
-        <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-[#072E2B]/10 pt-2.5 tabular-nums">
+        <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-brand-bg/10 pt-2.5 tabular-nums">
           <div className="flex items-baseline gap-2">
-            <span className="text-sm font-semibold text-[#072E2B]">
+            <span className="text-sm font-semibold text-brand-bg">
               {formatBDT(effectivePrice)}
             </span>
             {hasDiscount && (
-              <span className="text-xs text-[#072E2B]/40 line-through">
+              <span className="text-xs text-brand-bg/40 line-through">
                 {formatBDT(startingVariant.price)}
               </span>
             )}
           </div>
-          <span className="text-[11px] text-[#072E2B]/50">5 – 30 ml</span>
+          <span className="text-[11px] text-brand-bg/50">5 – 30 ml</span>
         </div>
       </div>
     </article>

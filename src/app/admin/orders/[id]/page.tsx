@@ -62,13 +62,13 @@ export default function AdminOrderDetailPage() {
       <div className="space-y-4">
         <Link
           href="/admin/orders"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#072E2B] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-bg hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Orders
         </Link>
-        <div className="rounded-xl border border-[#072E2B]/12 bg-white p-10 text-center">
-          <p className="font-serif text-2xl text-[#072E2B]">Order not found</p>
+        <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-10 text-center">
+          <p className="font-serif text-2xl text-brand-bg">Order not found</p>
         </div>
       </div>
     );
@@ -105,23 +105,23 @@ export default function AdminOrderDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#072E2B]/12 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-bg/[0.12] pb-5">
         <div>
           <Link
             href="/admin/orders"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#072E2B]/65 hover:text-[#072E2B]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-bg/65 hover:text-brand-bg"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Orders</span>
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="font-serif text-3xl font-normal text-[#072E2B]">
+            <h1 className="font-serif text-3xl font-normal text-brand-bg">
               {order.orderNumber}
             </h1>
             <OrderStatusBadge status={order.status} />
             <PaymentStatusBadge status={order.paymentStatus} />
           </div>
-          <p className="mt-1 text-xs text-[#072E2B]/60">
+          <p className="mt-1 text-xs text-brand-bg/60">
             Placed{" "}
             {new Date(order.createdAt).toLocaleString("en-GB", {
               dateStyle: "medium",
@@ -137,7 +137,7 @@ export default function AdminOrderDetailPage() {
             href={`/api/admin/orders/${order.id}/receipt`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#072E2B]/20 bg-white px-4 text-xs font-semibold text-[#072E2B] transition hover:border-[#C8A253] hover:bg-[#F7F3EB]"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-brand-bg/20 bg-white px-4 text-xs font-semibold text-brand-bg transition hover:border-brand-accent hover:bg-[#F7F3EB]"
           >
             <Printer className="h-4 w-4" />
             <span>Print Receipt</span>
@@ -167,12 +167,12 @@ export default function AdminOrderDetailPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Items & Pricing */}
         <div className="space-y-6 lg:col-span-8">
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6">
-            <h2 className="font-serif text-2xl text-[#072E2B]">Order Items</h2>
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
+            <h2 className="font-serif text-2xl text-brand-bg">Order Items</h2>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#072E2B]/12 text-[#072E2B]/55">
+                  <tr className="border-b border-brand-bg/[0.12] text-brand-bg/55">
                     <th className="py-2.5">Perfume</th>
                     <th className="py-2.5">Size</th>
                     <th className="py-2.5 text-right">Qty</th>
@@ -181,24 +181,24 @@ export default function AdminOrderDetailPage() {
                     <th className="py-2.5 text-right">Line Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#072E2B]/8 tabular-nums">
+                <tbody className="divide-y divide-brand-bg/[0.08] tabular-nums">
                   {order.items.map((item) => (
                     <tr key={item.id}>
                       <td className="py-3">
-                        <p className="font-medium text-[#072E2B]">
+                        <p className="font-medium text-brand-bg">
                           {item.productName}
                         </p>
-                        <p className="text-[11px] text-[#8C6D2E]">{item.brand}</p>
+                        <p className="text-[11px] text-brand-accent-dark">{item.brand}</p>
                       </td>
                       <td className="py-3 font-medium">{item.size} ml</td>
                       <td className="py-3 text-right">{item.quantity}</td>
                       <td className="py-3 text-right">
                         {formatBDT(item.unitPrice)}
                       </td>
-                      <td className="py-3 text-right text-[#072E2B]/60">
+                      <td className="py-3 text-right text-brand-bg/60">
                         {formatBDT(item.costPrice)}
                       </td>
-                      <td className="py-3 text-right font-semibold text-[#072E2B]">
+                      <td className="py-3 text-right font-semibold text-brand-bg">
                         {formatBDT(item.unitPrice * item.quantity)}
                       </td>
                     </tr>
@@ -207,8 +207,8 @@ export default function AdminOrderDetailPage() {
               </table>
             </div>
 
-            <div className="mt-5 ml-auto max-w-xs space-y-2 border-t border-[#072E2B]/12 pt-4 text-xs tabular-nums">
-              <div className="flex justify-between text-[#072E2B]/75">
+            <div className="mt-5 ml-auto max-w-xs space-y-2 border-t border-brand-bg/[0.12] pt-4 text-xs tabular-nums">
+              <div className="flex justify-between text-brand-bg/75">
                 <span>Product Subtotal</span>
                 <span>{formatBDT(order.subtotal)}</span>
               </div>
@@ -218,11 +218,11 @@ export default function AdminOrderDetailPage() {
                   <span>-{formatBDT(order.discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-[#072E2B]/75">
+              <div className="flex justify-between text-brand-bg/75">
                 <span>Delivery Charge</span>
                 <span>{formatBDT(order.deliveryCharge)}</span>
               </div>
-              <div className="flex justify-between border-t border-[#072E2B]/12 pt-2 text-base font-semibold text-[#072E2B]">
+              <div className="flex justify-between border-t border-brand-bg/[0.12] pt-2 text-base font-semibold text-brand-bg">
                 <span>Customer Total</span>
                 <span>{formatBDT(order.total)}</span>
               </div>
@@ -235,7 +235,7 @@ export default function AdminOrderDetailPage() {
 
           {/* bKash Verification Details */}
           {order.paymentMethod === "bkash" && (
-            <div className="rounded-xl border border-[#C8A253]/40 bg-[var(--brand-bg)] p-6 text-brand-text">
+            <div className="rounded-xl border border-brand-accent/40 bg-brand-bg p-6 text-brand-text">
               <div className="flex items-center gap-2 text-brand-text">
                 <Smartphone className="h-4 w-4" />
                 <h2 className="font-serif text-xl">
@@ -268,15 +268,15 @@ export default function AdminOrderDetailPage() {
 
         {/* Right: Workflow Controls & Customer Info */}
         <div className="space-y-6 lg:col-span-4">
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-4">
-            <h2 className="font-serif text-2xl text-[#072E2B]">
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
+            <h2 className="font-serif text-2xl text-brand-bg">
               Workflow Controls
             </h2>
 
             <div>
               <label
                 htmlFor="order-status-select"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Order Status
               </label>
@@ -287,7 +287,7 @@ export default function AdminOrderDetailPage() {
                 onChange={(e) =>
                   updateOrder({ status: e.target.value as OrderStatus })
                 }
-                className="mt-1.5 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/50 px-3 text-sm font-medium text-[#072E2B] focus:border-[#072E2B] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/50 px-3 text-sm font-medium text-brand-bg focus:border-brand-bg focus:outline-none"
               >
                 {ALL_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -295,7 +295,7 @@ export default function AdminOrderDetailPage() {
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-[11px] text-[#072E2B]/55">
+              <p className="mt-1 text-[11px] text-brand-bg/55">
                 Only orders marked <strong>Delivered</strong> count toward
                 revenue and profit analytics.
               </p>
@@ -304,7 +304,7 @@ export default function AdminOrderDetailPage() {
             <div>
               <label
                 htmlFor="payment-status-select"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Payment Status ({PAYMENT_LABELS[order.paymentMethod]})
               </label>
@@ -317,7 +317,7 @@ export default function AdminOrderDetailPage() {
                     paymentStatus: e.target.value as PaymentStatus,
                   })
                 }
-                className="mt-1.5 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/50 px-3 text-sm font-medium text-[#072E2B] focus:border-[#072E2B] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/50 px-3 text-sm font-medium text-brand-bg focus:border-brand-bg focus:outline-none"
               >
                 {ALL_PAYMENT_STATUSES.map((ps) => (
                   <option key={ps} value={ps}>
@@ -330,21 +330,21 @@ export default function AdminOrderDetailPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-6 space-y-3 text-sm">
-            <h2 className="font-serif text-2xl text-[#072E2B]">Customer</h2>
-            <div className="flex items-center gap-2.5 text-[#072E2B]">
-              <User className="h-4 w-4 text-[#8C6D2E]" />
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-3 text-sm">
+            <h2 className="font-serif text-2xl text-brand-bg">Customer</h2>
+            <div className="flex items-center gap-2.5 text-brand-bg">
+              <User className="h-4 w-4 text-brand-accent-dark" />
               <span className="font-medium">{order.customerName}</span>
             </div>
-            <div className="flex items-center gap-2.5 text-[#072E2B]/80">
-              <Phone className="h-4 w-4 text-[#8C6D2E]" />
+            <div className="flex items-center gap-2.5 text-brand-bg/80">
+              <Phone className="h-4 w-4 text-brand-accent-dark" />
               <span>{order.phone}</span>
             </div>
-            <div className="flex items-start gap-2.5 text-[#072E2B]/80">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8C6D2E]" />
+            <div className="flex items-start gap-2.5 text-brand-bg/80">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent-dark" />
               <div>
                 <p>{order.address}</p>
-                <p className="mt-0.5 text-xs text-[#8C6D2E]">
+                <p className="mt-0.5 text-xs text-brand-accent-dark">
                   {order.deliveryArea === "inside_dhaka"
                     ? "Inside Dhaka"
                     : "Outside Dhaka"}
@@ -352,7 +352,7 @@ export default function AdminOrderDetailPage() {
               </div>
             </div>
             {order.note && (
-              <div className="rounded-lg bg-[#F7F3EB] p-3 text-xs text-[#072E2B]/80">
+              <div className="rounded-lg bg-[#F7F3EB] p-3 text-xs text-brand-bg/80">
                 <span className="font-semibold">Note:</span> {order.note}
               </div>
             )}

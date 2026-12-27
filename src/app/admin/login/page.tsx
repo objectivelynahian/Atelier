@@ -55,7 +55,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--brand-bg)] px-4 py-12 text-brand-text">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-brand-bg px-4 py-12 text-brand-text">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Link href="/" aria-label="Atelier storefront">
@@ -70,10 +70,10 @@ function LoginForm() {
           </Link>
         </div>
 
-        <div className="rounded-xl border border-[#C8A253]/25 bg-[#F7F3EB] p-7 text-[#072E2B] shadow-2xl sm:p-8">
+        <div className="rounded-xl border border-brand-accent/25 bg-[#F7F3EB] p-7 text-brand-bg shadow-2xl sm:p-8">
           <div className="flex items-center gap-2.5">
-            <Lock className="h-4 w-4 text-[#8C6D2E]" />
-            <h1 className="font-serif text-2xl font-medium text-[#072E2B]">
+            <Lock className="h-4 w-4 text-brand-accent-dark" />
+            <h1 className="font-serif text-2xl font-medium text-brand-bg">
               Admin Sign In
             </h1>
           </div>
@@ -94,7 +94,7 @@ function LoginForm() {
             <div>
               <label
                 htmlFor="admin-id"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Email or Username
               </label>
@@ -106,14 +106,14 @@ function LoginForm() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="admin@atelier.example or admin"
-                className="mt-1.5 h-11 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3.5 text-sm text-[#072E2B] focus:border-[#072E2B] focus:outline-none"
+                className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-pw"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Password
               </label>
@@ -125,14 +125,14 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="mt-1.5 h-11 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3.5 text-sm text-[#072E2B] focus:border-[#072E2B] focus:outline-none"
+                className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="h-11 w-full rounded-lg bg-[var(--brand-bg)] text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-60"
+              className="h-11 w-full rounded-lg bg-brand-bg text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-brand-bg disabled:opacity-60"
             >
               {submitting ? "Signing In..." : "SIGN IN TO CONSOLE"}
             </button>
@@ -155,7 +155,7 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[var(--brand-bg)]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-brand-bg" />}>
       <LoginForm />
     </Suspense>
   );

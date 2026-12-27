@@ -12,7 +12,7 @@ interface RestockRequestModalProps {
 }
 
 const INPUT_CLASS =
-  "mt-1.5 h-11 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3.5 text-sm text-[#072E2B] outline-none transition focus:border-[#8C6D2E] focus:ring-2 focus:ring-[#C8A253]/25";
+  "mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg outline-none transition focus:border-brand-accent-dark focus:ring-2 focus:ring-brand-accent/25";
 
 export function RestockRequestModal({
   product,
@@ -88,10 +88,10 @@ export function RestockRequestModal({
       }}
     >
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[#F7F3EB] text-[#072E2B] shadow-2xl"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[#F7F3EB] text-brand-bg shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 bg-[var(--brand-bg)] px-6 py-5 text-brand-text">
+        <div className="flex items-start justify-between gap-4 bg-brand-bg px-6 py-5 text-brand-text">
           <div>
             <p className="text-[11px] font-medium tracking-[0.16em] text-brand-text">
               Restock Request
@@ -114,7 +114,7 @@ export function RestockRequestModal({
           <div className="px-6 py-8 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" />
             <h3 className="mt-4 font-serif text-2xl">Request Submitted</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#072E2B]/70">
+            <p className="mt-2 text-sm leading-relaxed text-brand-bg/70">
               Thank you, {customerName.trim()}. Our concierge has your request
               for <strong>{productLabel}</strong> and will restock it as soon as
               possible.
@@ -122,7 +122,7 @@ export function RestockRequestModal({
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[var(--brand-bg)] px-7 text-xs font-semibold tracking-[0.14em] text-brand-text transition hover:bg-[var(--brand-bg)]"
+              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand-bg px-7 text-xs font-semibold tracking-[0.14em] text-brand-text transition hover:bg-brand-bg"
             >
               Close
             </button>
@@ -132,7 +132,7 @@ export function RestockRequestModal({
             <div>
               <label
                 htmlFor="restock-product"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Product
               </label>
@@ -142,14 +142,14 @@ export function RestockRequestModal({
                 value={productLabel}
                 readOnly
                 aria-readonly="true"
-                className="mt-1.5 h-11 w-full cursor-not-allowed rounded-lg border border-[#072E2B]/15 bg-[#072E2B]/5 px-3.5 text-sm text-[#072E2B]/75 outline-none"
+                className="mt-1.5 h-11 w-full cursor-not-allowed rounded-lg border border-brand-bg/15 bg-brand-bg/5 px-3.5 text-sm text-brand-bg/75 outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="restock-name"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Your Name *
               </label>
@@ -168,7 +168,7 @@ export function RestockRequestModal({
             <div>
               <label
                 htmlFor="restock-phone"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Phone Number *
               </label>
@@ -188,7 +188,7 @@ export function RestockRequestModal({
             <div>
               <label
                 htmlFor="restock-email"
-                className="block text-xs font-semibold text-[#072E2B]"
+                className="block text-xs font-semibold text-brand-bg"
               >
                 Email (Optional)
               </label>
@@ -212,7 +212,7 @@ export function RestockRequestModal({
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C8A253] px-6 text-xs font-semibold tracking-[0.16em] text-[#04211E] transition hover:bg-[#D6B36A] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-accent px-6 text-xs font-semibold tracking-[0.16em] text-brand-bg transition hover:bg-brand-accent disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Send className="h-4 w-4" />
               <span>{submitting ? "Submitting..." : "Submit Request"}</span>

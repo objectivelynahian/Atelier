@@ -180,12 +180,12 @@ export default function AdminOffersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#072E2B]/12 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-bg/[0.12] pb-5">
         <div>
-          <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
             Offers
           </h1>
-          <p className="mt-1 text-xs text-[#072E2B]/65">
+          <p className="mt-1 text-xs text-brand-bg/65">
             Control store discounts. Perfume offers override collection offers,
             which override store-wide offers. Within each section, higher rows
             win ties.
@@ -195,7 +195,7 @@ export default function AdminOffersPage() {
         <button
           type="button"
           onClick={() => openCreate("product")}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-bg)] px-5 text-xs font-semibold text-brand-text transition hover:bg-[var(--brand-bg)]"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-bg px-5 text-xs font-semibold text-brand-text transition hover:bg-brand-bg"
         >
           <Plus className="h-4 w-4" />
           <span>New Offer</span>
@@ -209,27 +209,27 @@ export default function AdminOffersPage() {
         return (
           <div
             key={section.scope}
-            className="rounded-xl border border-[#072E2B]/12 bg-white p-6"
+            className="rounded-xl border border-brand-bg/[0.12] bg-white p-6"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <BadgePercent className="h-4 w-4 text-[#8C6D2E]" />
-                  <h2 className="font-serif text-2xl text-[#072E2B]">
+                  <BadgePercent className="h-4 w-4 text-brand-accent-dark" />
+                  <h2 className="font-serif text-2xl text-brand-bg">
                     {section.title}
                   </h2>
-                  <span className="rounded-full bg-[#F7F3EB] px-2 py-0.5 text-[10px] font-semibold text-[#072E2B]/60">
+                  <span className="rounded-full bg-[#F7F3EB] px-2 py-0.5 text-[10px] font-semibold text-brand-bg/60">
                     {scoped.length}
                   </span>
                 </div>
-                <p className="mt-1 max-w-2xl text-xs text-[#072E2B]/60">
+                <p className="mt-1 max-w-2xl text-xs text-brand-bg/60">
                   {section.description}
                 </p>
               </div>
             </div>
 
             {scoped.length === 0 ? (
-              <p className="mt-5 rounded-lg border border-dashed border-[#072E2B]/15 bg-[#F7F3EB]/60 px-4 py-5 text-center text-xs text-[#072E2B]/50">
+              <p className="mt-5 rounded-lg border border-dashed border-brand-bg/15 bg-[#F7F3EB]/60 px-4 py-5 text-center text-xs text-brand-bg/50">
                 No {section.title.toLowerCase()} yet.
               </p>
             ) : (
@@ -246,13 +246,13 @@ export default function AdminOffersPage() {
                     onDrop={() => handleDrop(section.scope, offer.id)}
                     className={`flex flex-col gap-3 rounded-xl border p-4 transition sm:flex-row sm:items-center ${
                       drag?.id === offer.id
-                        ? "border-[#C8A253] bg-[#F7F3EB] opacity-60"
-                        : "border-[#072E2B]/10 bg-[#F7F3EB]/45"
+                        ? "border-brand-accent bg-[#F7F3EB] opacity-60"
+                        : "border-brand-bg/10 bg-[#F7F3EB]/45"
                     } ${busy ? "pointer-events-none opacity-60" : ""}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <GripVertical className="h-4 w-4 cursor-grab text-[#072E2B]/30" />
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--brand-bg)] text-[10px] font-bold text-brand-text">
+                      <GripVertical className="h-4 w-4 cursor-grab text-brand-bg/30" />
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-bg text-[10px] font-bold text-brand-text">
                         {index + 1}
                       </span>
                       <div className="flex flex-col gap-1">
@@ -261,7 +261,7 @@ export default function AdminOffersPage() {
                           onClick={() => move(section.scope, index, -1)}
                           disabled={index === 0 || busy}
                           aria-label="Move offer up"
-                          className="rounded p-0.5 text-[#072E2B]/40 transition hover:bg-[#072E2B]/10 hover:text-[#072E2B] disabled:opacity-20"
+                          className="rounded p-0.5 text-brand-bg/40 transition hover:bg-brand-bg/10 hover:text-brand-bg disabled:opacity-20"
                         >
                           <ArrowUp className="h-3.5 w-3.5" />
                         </button>
@@ -270,7 +270,7 @@ export default function AdminOffersPage() {
                           onClick={() => move(section.scope, index, 1)}
                           disabled={index === scoped.length - 1 || busy}
                           aria-label="Move offer down"
-                          className="rounded p-0.5 text-[#072E2B]/40 transition hover:bg-[#072E2B]/10 hover:text-[#072E2B] disabled:opacity-20"
+                          className="rounded p-0.5 text-brand-bg/40 transition hover:bg-brand-bg/10 hover:text-brand-bg disabled:opacity-20"
                         >
                           <ArrowDown className="h-3.5 w-3.5" />
                         </button>
@@ -278,10 +278,10 @@ export default function AdminOffersPage() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-[#072E2B]">
+                      <p className="font-medium text-brand-bg">
                         {targetLabel(offer)}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#8C6D2E]">
+                      <p className="mt-0.5 text-xs text-brand-accent-dark">
                         {discountLabel(offer)}
                       </p>
                     </div>
@@ -291,7 +291,7 @@ export default function AdminOffersPage() {
                         type="button"
                         onClick={() => openEdit(offer)}
                         aria-label="Edit offer"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#072E2B]/15 text-[#072E2B]/70 transition hover:border-[#072E2B]/35 hover:text-[#072E2B]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-bg/15 text-brand-bg/70 transition hover:border-brand-bg/35 hover:text-brand-bg"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -300,7 +300,7 @@ export default function AdminOffersPage() {
                         onClick={() => void remove(offer)}
                         disabled={busy}
                         aria-label="Delete offer"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#072E2B]/15 text-[#072E2B]/60 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand-bg/15 text-brand-bg/60 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -313,8 +313,8 @@ export default function AdminOffersPage() {
         );
       })}
 
-      <div className="rounded-xl border border-[#C8A253]/30 bg-[#F7F3EB]/70 px-4 py-3 text-xs leading-relaxed text-[#072E2B]/70">
-        <span className="font-semibold text-[#072E2B]">How pricing works:</span>{" "}
+      <div className="rounded-xl border border-brand-accent/30 bg-[#F7F3EB]/70 px-4 py-3 text-xs leading-relaxed text-brand-bg/70">
+        <span className="font-semibold text-brand-bg">How pricing works:</span>{" "}
         a product-level offer always overrides collection and store offers, even
         if it leaves some sizes at their normal price. Within one section, the
         first matching row wins. Set 0% (or a sale price equal to the normal

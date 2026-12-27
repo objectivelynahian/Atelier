@@ -16,6 +16,8 @@ const config: Config = {
         brand: {
           bg: "rgb(var(--brand-bg-rgb) / <alpha-value>)",
           text: "rgb(var(--brand-text-rgb) / <alpha-value>)",
+          accent: "rgb(var(--brand-accent-rgb) / <alpha-value>)",
+          "accent-dark": "rgb(var(--brand-accent-dark-rgb) / <alpha-value>)",
         },
         atelier: {
           deep: "#04211e",

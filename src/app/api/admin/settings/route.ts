@@ -40,11 +40,14 @@ export async function PUT(req: Request) {
     if (typeof body.facebookUrl === "string") s.facebookUrl = body.facebookUrl.trim();
     if (typeof body.instagramUrl === "string") s.instagramUrl = body.instagramUrl.trim();
     if (typeof body.whatsappNumber === "string") s.whatsappNumber = body.whatsappNumber.trim();
-    if (typeof body.brandBackground === "string" && body.brandBackground.trim()) {
+    if (typeof body.brandBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(body.brandBackground.trim())) {
       s.brandBackground = body.brandBackground.trim();
     }
-    if (typeof body.brandTextColor === "string" && body.brandTextColor.trim()) {
+    if (typeof body.brandTextColor === "string" && /^#[0-9a-fA-F]{6}$/.test(body.brandTextColor.trim())) {
       s.brandTextColor = body.brandTextColor.trim();
+    }
+    if (typeof body.brandAccentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(body.brandAccentColor.trim())) {
+      s.brandAccentColor = body.brandAccentColor.trim();
     }
     return s;
   });

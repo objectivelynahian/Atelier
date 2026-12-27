@@ -278,16 +278,16 @@ export function ProductEditorModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-[#F7F3EB] text-[#072E2B] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#072E2B]/12 bg-white px-6 py-4">
-          <h2 className="font-serif text-2xl text-[#072E2B]">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-[#F7F3EB] text-brand-bg shadow-2xl">
+        <div className="flex items-center justify-between border-b border-brand-bg/[0.12] bg-white px-6 py-4">
+          <h2 className="font-serif text-2xl text-brand-bg">
             {isEdit ? `Edit ${product!.brand} ${product!.name}` : "Add New Perfume"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#072E2B]/60 hover:bg-[#072E2B]/8"
+            className="rounded-lg p-1.5 text-brand-bg/60 hover:bg-brand-bg/[0.08]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -304,7 +304,7 @@ export function ProductEditorModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Aventus"
-                className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
               />
             </div>
             <div>
@@ -315,7 +315,7 @@ export function ProductEditorModal({
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 placeholder="e.g. Creed"
-                className="mt-1 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
               />
             </div>
           </div>
@@ -328,7 +328,7 @@ export function ProductEditorModal({
                 value={concentration}
                 onChange={(e) => setConcentration(e.target.value)}
                 placeholder="Eau de Parfum"
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-xs"
               />
             </div>
             <div>
@@ -336,7 +336,7 @@ export function ProductEditorModal({
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender | "")}
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               >
                 <option value="">None</option>
                 <option value="Men">Men</option>
@@ -349,7 +349,7 @@ export function ProductEditorModal({
               <select
                 value={season}
                 onChange={(e) => setSeason(e.target.value as Season | "")}
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               >
                 <option value="">None</option>
                 <option value="Summer">Summer</option>
@@ -366,7 +366,7 @@ export function ProductEditorModal({
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
               placeholder="e.g. Smoked pineapple, birch & royal ambergris"
-              className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-xs"
+              className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-xs"
             />
           </div>
 
@@ -376,7 +376,7 @@ export function ProductEditorModal({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 py-2 text-xs"
+              className="mt-1 w-full rounded-lg border border-brand-bg/20 bg-white px-3 py-2 text-xs"
             />
           </div>
 
@@ -391,7 +391,7 @@ export function ProductEditorModal({
                 value={topNotes}
                 onChange={(e) => setTopNotes(e.target.value)}
                 placeholder="Bergamot, Pineapple"
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
             </div>
             <div>
@@ -401,7 +401,7 @@ export function ProductEditorModal({
                 value={heartNotes}
                 onChange={(e) => setHeartNotes(e.target.value)}
                 placeholder="Birch, Jasmine"
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
             </div>
             <div>
@@ -411,7 +411,7 @@ export function ProductEditorModal({
                 value={baseNotes}
                 onChange={(e) => setBaseNotes(e.target.value)}
                 placeholder="Oakmoss, Ambergris"
-                className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
             </div>
           </div>
@@ -419,10 +419,10 @@ export function ProductEditorModal({
           {/* Automatic Decant Pricing Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#072E2B]">
+              <p className="text-xs font-semibold text-brand-bg">
                 Automatic Decant Pricing
               </p>
-              <p className="mt-0.5 text-[11px] text-[#072E2B]/55">
+              <p className="mt-0.5 text-[11px] text-brand-bg/55">
                 Enter the original bottle cost and volume to fill every size
                 price at +20% profit. You can still override any size manually.
               </p>
@@ -433,8 +433,8 @@ export function ProductEditorModal({
               aria-pressed={autoPricing}
               className={`h-9 shrink-0 rounded-lg px-4 text-xs font-semibold transition ${
                 autoPricing
-                  ? "bg-[var(--brand-bg)] text-brand-text shadow-md"
-                  : "border border-[#072E2B]/25 bg-white text-[#072E2B] hover:border-[#072E2B]"
+                  ? "bg-brand-bg text-brand-text shadow-md"
+                  : "border border-brand-bg/25 bg-white text-brand-bg hover:border-brand-bg"
               }`}
             >
               Full Bottle
@@ -442,21 +442,21 @@ export function ProductEditorModal({
           </div>
 
           {/* Four Fixed Decant Size Prices + Admin-Only Cost + Discounts (PRD §4.3) */}
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-4">
-            <h3 className="text-xs font-semibold text-[#072E2B]">
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-4">
+            <h3 className="text-xs font-semibold text-brand-bg">
               Decant Variants (5 ml, 10 ml, 15 ml, 30 ml)
             </h3>
-            <p className="mt-0.5 text-[11px] text-[#072E2B]/55">
+            <p className="mt-0.5 text-[11px] text-brand-bg/55">
               Cost price is admin-only for profit analytics and is never sent to
               the public storefront. Sale prices are managed on the Offers page.
             </p>
 
             {autoPricing && (
-              <div className="mt-3 grid gap-3 rounded-lg border border-[#C8A253]/40 bg-[#F7F3EB]/60 p-3 sm:grid-cols-2">
+              <div className="mt-3 grid gap-3 rounded-lg border border-brand-accent/40 bg-[#F7F3EB]/60 p-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="bottle-cost"
-                    className="block text-[11px] font-semibold text-[#072E2B]"
+                    className="block text-[11px] font-semibold text-brand-bg"
                   >
                     Original Bottle Cost (৳)
                   </label>
@@ -468,13 +468,13 @@ export function ProductEditorModal({
                     value={bottleCost}
                     onChange={(e) => handleBottleCostChange(e.target.value)}
                     placeholder="e.g. 1000"
-                    className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-xs tabular-nums"
+                    className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-xs tabular-nums"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="bottle-volume"
-                    className="block text-[11px] font-semibold text-[#072E2B]"
+                    className="block text-[11px] font-semibold text-brand-bg"
                   >
                     Original Bottle Volume (mL)
                   </label>
@@ -486,10 +486,10 @@ export function ProductEditorModal({
                     value={bottleVolume}
                     onChange={(e) => handleBottleVolumeChange(e.target.value)}
                     placeholder="e.g. 100"
-                    className="mt-1 h-9 w-full rounded-lg border border-[#072E2B]/20 bg-white px-3 text-xs tabular-nums"
+                    className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-xs tabular-nums"
                   />
                 </div>
-                <p className="text-[10px] text-[#072E2B]/55 sm:col-span-2">
+                <p className="text-[10px] text-brand-bg/55 sm:col-span-2">
                   Size price = (bottle cost ÷ bottle volume) × size × 1.20. Admin
                   cost price = (bottle cost ÷ bottle volume) × size. Both are
                   rounded up to the next whole taka.
@@ -500,13 +500,13 @@ export function ProductEditorModal({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#072E2B]/10 text-[#072E2B]/60">
+                  <tr className="border-b border-brand-bg/10 text-brand-bg/60">
                     <th className="py-2 pr-2">Size</th>
                     <th className="py-2 pr-2">Price (৳) *</th>
                     <th className="py-2">Cost Price (৳, Admin)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#072E2B]/8">
+                <tbody className="divide-y divide-brand-bg/[0.08]">
                   {variants.map((v, idx) => (
                     <tr key={v.size}>
                       <td className="py-2 pr-2 font-semibold">{v.size} ml</td>
@@ -523,7 +523,7 @@ export function ProductEditorModal({
                               )
                             )
                           }
-                          className="h-8 w-24 rounded border border-[#072E2B]/20 px-2 text-xs tabular-nums"
+                          className="h-8 w-24 rounded border border-brand-bg/20 px-2 text-xs tabular-nums"
                         />
                       </td>
                       <td className="py-2">
@@ -541,7 +541,7 @@ export function ProductEditorModal({
                             )
                           }
                           placeholder="Admin only"
-                          className="h-8 w-24 rounded border border-[#C8A253]/50 bg-[#F7F3EB]/40 px-2 text-xs tabular-nums"
+                          className="h-8 w-24 rounded border border-brand-accent/50 bg-[#F7F3EB]/40 px-2 text-xs tabular-nums"
                         />
                       </td>
                     </tr>
@@ -553,7 +553,7 @@ export function ProductEditorModal({
 
           {/* Collections & Flags */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-[#072E2B]/12 bg-white p-4">
+            <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-4">
               <p className="text-xs font-semibold">Collections</p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {collections.map((c) => {
@@ -565,8 +565,8 @@ export function ProductEditorModal({
                       onClick={() => toggleCollection(c.id)}
                       className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                         active
-                          ? "bg-[var(--brand-bg)] text-brand-text"
-                          : "border border-[#072E2B]/20 bg-[#F7F3EB]/50 text-[#072E2B]"
+                          ? "bg-brand-bg text-brand-text"
+                          : "border border-brand-bg/20 bg-[#F7F3EB]/50 text-brand-bg"
                       }`}
                     >
                       {c.name}
@@ -576,7 +576,7 @@ export function ProductEditorModal({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#072E2B]/12 bg-white p-4 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-4 space-y-2.5 text-xs">
               <p className="font-semibold">Visibility &amp; Stock</p>
               <label className="flex cursor-pointer items-center justify-between">
                 <span>In Stock</span>
@@ -584,7 +584,7 @@ export function ProductEditorModal({
                   type="checkbox"
                   checked={inStock}
                   onChange={(e) => setInStock(e.target.checked)}
-                  className="h-4 w-4 accent-[#072E2B]"
+                  className="h-4 w-4 accent-brand-bg"
                 />
               </label>
               <label className="flex cursor-pointer items-center justify-between">
@@ -593,7 +593,7 @@ export function ProductEditorModal({
                   type="checkbox"
                   checked={isFeatured}
                   onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="h-4 w-4 accent-[#072E2B]"
+                  className="h-4 w-4 accent-brand-bg"
                 />
               </label>
               <label className="flex cursor-pointer items-center justify-between">
@@ -602,19 +602,19 @@ export function ProductEditorModal({
                   type="checkbox"
                   checked={isBestSeller}
                   onChange={(e) => setIsBestSeller(e.target.checked)}
-                  className="h-4 w-4 accent-[#072E2B]"
+                  className="h-4 w-4 accent-brand-bg"
                 />
               </label>
             </div>
           </div>
 
           {/* Multi-Image Manager (Device Upload + URL + Reorder + Primary) */}
-          <div className="rounded-xl border border-[#072E2B]/12 bg-white p-4 space-y-3">
+          <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold">
                 Product Images (Index #1 is Primary)
               </p>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#072E2B] px-3 py-1.5 text-xs font-semibold text-[#072E2B] transition hover:bg-[var(--brand-bg)] hover:text-brand-text">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-bg px-3 py-1.5 text-xs font-semibold text-brand-bg transition hover:bg-brand-bg hover:text-brand-text">
                 <ImagePlus className="h-3.5 w-3.5" />
                 <span>{uploading ? "Uploading..." : "Upload From Device"}</span>
                 <input
@@ -630,19 +630,19 @@ export function ProductEditorModal({
 
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Link2 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#072E2B]/45" />
+                <Link2 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-brand-bg/45" />
                 <input
                   type="url"
                   value={imageUrlInput}
                   onChange={(e) => setImageUrlInput(e.target.value)}
                   placeholder="Or paste an accessible image URL (https://... or /images/...)"
-                  className="h-9 w-full rounded-lg border border-[#072E2B]/20 pl-8 pr-3 text-xs"
+                  className="h-9 w-full rounded-lg border border-brand-bg/20 pl-8 pr-3 text-xs"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleAddImageUrl}
-                className="h-9 rounded-lg border border-[#072E2B]/25 px-3 text-xs font-semibold text-[#072E2B] hover:border-[#072E2B]"
+                className="h-9 rounded-lg border border-brand-bg/25 px-3 text-xs font-semibold text-brand-bg hover:border-brand-bg"
               >
                 Add URL
               </button>
@@ -653,7 +653,7 @@ export function ProductEditorModal({
                 {images.map((url, idx) => (
                   <div
                     key={`${url}-${idx}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-[#072E2B]/10 bg-[#F7F3EB]/50 p-2"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-brand-bg/10 bg-[#F7F3EB]/50 p-2"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -664,11 +664,11 @@ export function ProductEditorModal({
                       />
                       <div className="min-w-0">
                         {idx === 0 && (
-                          <span className="inline-block rounded bg-[var(--brand-bg)] px-1.5 py-0.5 text-[9px] font-semibold text-brand-text">
+                          <span className="inline-block rounded bg-brand-bg px-1.5 py-0.5 text-[9px] font-semibold text-brand-text">
                             Primary
                           </span>
                         )}
-                        <p className="truncate text-[11px] text-[#072E2B]/70">
+                        <p className="truncate text-[11px] text-brand-bg/70">
                           {url}
                         </p>
                       </div>
@@ -680,7 +680,7 @@ export function ProductEditorModal({
                           type="button"
                           onClick={() => setPrimaryImage(idx)}
                           title="Set as Primary"
-                          className="rounded p-1.5 text-[#8C6D2E] hover:bg-white"
+                          className="rounded p-1.5 text-brand-accent-dark hover:bg-white"
                         >
                           <Star className="h-3.5 w-3.5" />
                         </button>
@@ -690,7 +690,7 @@ export function ProductEditorModal({
                         disabled={idx === 0}
                         onClick={() => moveImage(idx, -1)}
                         aria-label="Move image up"
-                        className="rounded p-1.5 text-[#072E2B]/70 hover:bg-white disabled:opacity-30"
+                        className="rounded p-1.5 text-brand-bg/70 hover:bg-white disabled:opacity-30"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -699,7 +699,7 @@ export function ProductEditorModal({
                         disabled={idx === images.length - 1}
                         onClick={() => moveImage(idx, 1)}
                         aria-label="Move image down"
-                        className="rounded p-1.5 text-[#072E2B]/70 hover:bg-white disabled:opacity-30"
+                        className="rounded p-1.5 text-brand-bg/70 hover:bg-white disabled:opacity-30"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -720,18 +720,18 @@ export function ProductEditorModal({
             )}
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-[#072E2B]/12 pt-4">
+          <div className="flex justify-end gap-3 border-t border-brand-bg/[0.12] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="h-10 rounded-lg border border-[#072E2B]/25 px-5 text-xs font-semibold text-[#072E2B]"
+              className="h-10 rounded-lg border border-brand-bg/25 px-5 text-xs font-semibold text-brand-bg"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="h-10 rounded-lg bg-[var(--brand-bg)] px-6 text-xs font-semibold text-brand-text transition hover:bg-[var(--brand-bg)] disabled:opacity-50"
+              className="h-10 rounded-lg bg-brand-bg px-6 text-xs font-semibold text-brand-text transition hover:bg-brand-bg disabled:opacity-50"
             >
               {saving ? "Saving..." : isEdit ? "Save Changes" : "Create Perfume"}
             </button>

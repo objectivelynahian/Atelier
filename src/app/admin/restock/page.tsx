@@ -113,22 +113,22 @@ export default function AdminRestockPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#072E2B]/12 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-bg/[0.12] pb-5">
         <div>
-          <h1 className="font-serif text-3xl font-normal text-[#072E2B] sm:text-4xl">
+          <h1 className="font-serif text-3xl font-normal text-brand-bg sm:text-4xl">
             Restock Requests
           </h1>
-          <p className="mt-1 text-xs text-[#072E2B]/65">
+          <p className="mt-1 text-xs text-brand-bg/65">
             Customers asking to be notified when an out-of-stock fragrance
             returns.
           </p>
         </div>
 
         <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span className="rounded-full border border-[#072E2B]/15 bg-white px-3 py-1.5 text-[#072E2B]/70">
+          <span className="rounded-full border border-brand-bg/15 bg-white px-3 py-1.5 text-brand-bg/70">
             {requests.length} total
           </span>
-          <span className="rounded-full border border-[#C8A253]/40 bg-[#F7F3EB] px-3 py-1.5 text-[#7A5B1F]">
+          <span className="rounded-full border border-brand-accent/40 bg-[#F7F3EB] px-3 py-1.5 text-brand-accent-dark">
             {pendingCount} pending
           </span>
           <span className="rounded-full border border-emerald-700/20 bg-emerald-50 px-3 py-1.5 text-emerald-800">
@@ -151,12 +151,12 @@ export default function AdminRestockPage() {
       </div>
 
       {requests.length === 0 ? (
-        <div className="rounded-xl border border-[#072E2B]/12 bg-white p-10 text-center">
-          <Inbox className="mx-auto h-8 w-8 text-[#072E2B]/30" />
-          <p className="mt-3 font-serif text-2xl text-[#072E2B]">
+        <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-10 text-center">
+          <Inbox className="mx-auto h-8 w-8 text-brand-bg/30" />
+          <p className="mt-3 font-serif text-2xl text-brand-bg">
             No restock requests yet
           </p>
-          <p className="mt-1 text-xs text-[#072E2B]/60">
+          <p className="mt-1 text-xs text-brand-bg/60">
             Requests submitted from out-of-stock product pages will appear here.
           </p>
         </div>
@@ -170,7 +170,7 @@ export default function AdminRestockPage() {
                 ? "border-emerald-700/25 bg-emerald-50/80"
                 : effectiveStatus === "not_restocked"
                   ? "border-red-700/25 bg-red-50/80"
-                  : "border-[#072E2B]/12 bg-white";
+                  : "border-brand-bg/[0.12] bg-white";
 
             return (
               <div
@@ -180,7 +180,7 @@ export default function AdminRestockPage() {
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 space-y-3">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8C6D2E]">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-accent-dark">
                         Requested fragrance
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -193,41 +193,41 @@ export default function AdminRestockPage() {
                           <Link
                             href={`/product/${product.slug}`}
                             target="_blank"
-                            className="inline-flex items-center gap-1.5 font-serif text-xl text-[#072E2B] transition hover:text-[#8C6D2E]"
+                            className="inline-flex items-center gap-1.5 font-serif text-xl text-brand-bg transition hover:text-brand-accent-dark"
                           >
                             {request.productName}
                           </Link>
                         ) : (
-                          <p className="font-serif text-xl text-[#072E2B]">
+                          <p className="font-serif text-xl text-brand-bg">
                             {request.productName}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#072E2B]/80">
-                      <span className="font-medium text-[#072E2B]">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-brand-bg/80">
+                      <span className="font-medium text-brand-bg">
                         {request.customerName}
                       </span>
                       <a
                         href={`tel:${request.phone}`}
-                        className="inline-flex items-center gap-1.5 transition hover:text-[#072E2B]"
+                        className="inline-flex items-center gap-1.5 transition hover:text-brand-bg"
                       >
-                        <Phone className="h-3.5 w-3.5 text-[#8C6D2E]" />
+                        <Phone className="h-3.5 w-3.5 text-brand-accent-dark" />
                         {request.phone}
                       </a>
                       {request.email && (
                         <a
                           href={`mailto:${request.email}`}
-                          className="inline-flex min-w-0 items-center gap-1.5 transition hover:text-[#072E2B]"
+                          className="inline-flex min-w-0 items-center gap-1.5 transition hover:text-brand-bg"
                         >
-                          <Mail className="h-3.5 w-3.5 shrink-0 text-[#8C6D2E]" />
+                          <Mail className="h-3.5 w-3.5 shrink-0 text-brand-accent-dark" />
                           <span className="truncate">{request.email}</span>
                         </a>
                       )}
                     </div>
 
-                    <p className="text-[11px] text-[#072E2B]/50">
+                    <p className="text-[11px] text-brand-bg/50">
                       Requested {formatRequestedAt(request.createdAt)}
                     </p>
                   </div>
@@ -235,7 +235,7 @@ export default function AdminRestockPage() {
                   <div className="w-full shrink-0 lg:w-52">
                     <label
                       htmlFor={`restock-status-${request.id}`}
-                      className="block text-xs font-semibold text-[#072E2B]"
+                      className="block text-xs font-semibold text-brand-bg"
                     >
                       Restock Status
                     </label>
@@ -258,7 +258,7 @@ export default function AdminRestockPage() {
                               : null
                         );
                       }}
-                      className="mt-1.5 h-10 w-full rounded-lg border border-[#072E2B]/20 bg-[#F7F3EB]/60 px-3 text-sm font-medium text-[#072E2B] focus:border-[#072E2B] focus:outline-none disabled:opacity-50"
+                      className="mt-1.5 h-10 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/60 px-3 text-sm font-medium text-brand-bg focus:border-brand-bg focus:outline-none disabled:opacity-50"
                     >
                       {STATUS_OPTIONS.map((option) => (
                         <option key={option.label} value={option.value ?? ""}>
@@ -266,7 +266,7 @@ export default function AdminRestockPage() {
                         </option>
                       ))}
                     </select>
-                    <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-[#072E2B]/50">
+                    <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-brand-bg/50">
                       <PackageCheck className="h-3 w-3" />
                       Mark restocked once it is back in stock.
                     </p>

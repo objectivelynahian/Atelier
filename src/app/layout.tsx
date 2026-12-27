@@ -4,6 +4,7 @@ import { getPublicStorefrontData } from "@/lib/db";
 import { StorefrontProvider } from "@/context/StorefrontContext";
 import { CartProvider } from "@/context/CartContext";
 import { AppShell } from "@/components/AppShell";
+import { buildBrandCssVars } from "@/lib/theme";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
@@ -37,26 +38,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const storefrontData = await getPublicStorefrontData();
-  const brandBg = storefrontData.settings.brandBackground || "#052623";
-  const brandText = storefrontData.settings.brandTextColor || "#F7F3EB";
-  const hexToRgb = (hex: string, fallback: string) => {
-    const m = hex.trim().match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
-    if (!m) return fallback;
-    return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`;
-  };
+  const brandVars = buildBrandCssVars(storefrontData.settings);
 
   return (
-    <html
-      lang="en"
-      style={
-        {
-          "--brand-bg": brandBg,
-          "--brand-text": brandText,
-          "--brand-bg-rgb": hexToRgb(brandBg, "5 38 35"),
-          "--brand-text-rgb": hexToRgb(brandText, "247 243 235"),
-        } as React.CSSProperties
-      }
-    >
+    <html lang="en" style={brandVars as React.CSSProperties}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -79,7 +64,7 @@ export default async function RootLayout({
       {/* Browser extensions (e.g. Grammarly) inject attributes into <body> before React hydrates. */}
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#F7F3EB] text-[#072E2B] antialiased selection:bg-[#C8A253]/25 selection:text-[#072E2B]"
+        className="min-h-screen bg-[#F7F3EB] text-brand-bg antialiased selection:bg-brand-accent/25 selection:text-brand-bg"
       >
         <StorefrontProvider initialData={storefrontData}>
           <CartProvider>
@@ -90,7 +75,7 @@ export default async function RootLayout({
                 style: {
                   background: "var(--brand-bg)",
                   color: "var(--brand-text)",
-                  border: "1px solid rgba(200, 162, 83, 0.35)",
+                  border: "1px solid rgb(var(--brand-accent-rgb) / 0.35)",
                   fontFamily: "var(--font-jakarta)",
                 },
               }}
