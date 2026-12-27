@@ -91,3 +91,15 @@ bun run images:migrate # Upload local product images to S3
 bun run hero:migrate   # Upload local hero video/poster to S3
 bun test               # Run tests
 ```
+## License
+
+Copyright (c) 2026 Nahian Al Nur
+
+All rights reserved.
+
+This repository is publicly available for viewing and
+educational evaluation purposes only.
+
+No permission is granted to copy, modify, distribute,
+or commercially exploit this software without prior
+written permission from the copyright holder.
