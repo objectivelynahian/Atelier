@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { mutateDb } from "@/lib/db";
+import { createRestockRequestForProduct } from "@/lib/db";
 import { consumeRateLimit, getClientIp } from "@/lib/rateLimit";
 import { validateBDPhone } from "@/lib/utils";
 import type { RestockRequest } from "@/types/store";
@@ -80,10 +80,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const created = await mutateDb((db) => {
-    const product = db.products.find((p) => p.id === productId);
-    if (!product) return null;
-
+  const created = await createRestockRequestForProduct(productId, (product) => {
     const now = new Date().toISOString();
     const request: RestockRequest = {
       id: `rst-${crypto.randomUUID()}`,
@@ -96,8 +93,6 @@ export async function POST(req: Request) {
       createdAt: now,
       updatedAt: now,
     };
-
-    db.restockRequests.unshift(request);
     return request;
   });
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { mutateDb } from "@/lib/db";
+import { updateRestockRequestStatus } from "@/lib/db";
 import type { RestockStatus } from "@/types/store";
 
 const ALLOWED_STATUSES: RestockStatus[] = [
@@ -37,14 +37,11 @@ export async function PATCH(
     );
   }
 
-  const request = await mutateDb((db) => {
-    const found = db.restockRequests.find((item) => item.id === id);
-    if (!found) return null;
-
-    found.status = body.status ?? null;
-    found.updatedAt = new Date().toISOString();
-    return found;
-  });
+  const request = await updateRestockRequestStatus(
+    id,
+    body.status ?? null,
+    new Date().toISOString()
+  );
 
   if (!request) {
     return NextResponse.json(

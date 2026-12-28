@@ -1,6 +1,13 @@
 import crypto from "node:crypto";
 import { checkoutFormSchema } from "@/lib/checkoutValidation";
-import { mutateDb } from "@/lib/db";
+import {
+  allocateOrderIdentity,
+  findOrderByIdempotencyKey,
+  insertOrderRow,
+  loadOrderPricingContext,
+  updateOrderAccessTokenHash,
+  withOrderTransaction,
+} from "@/lib/db";
 import { getEffectivePrice, resolveOfferForProduct } from "@/lib/offers";
 import { MAX_ITEM_QUANTITY } from "@/lib/utils";
 import type {
@@ -109,17 +116,26 @@ export async function createPublicOrder(
 
   const data = parsed.data;
 
-  const result = await mutateDb((db) => {
+  const productIds = rawItems
+    .map((line) => line?.productId)
+    .filter((id): id is string => typeof id === "string" && id.length > 0);
+
+  const result = await withOrderTransaction(async (client) => {
     if (idempotencyKey) {
-      const existing = db.orders.find(
-        (o) => o.idempotencyKey && o.idempotencyKey === idempotencyKey
-      );
+      const existing = await findOrderByIdempotencyKey(client, idempotencyKey);
       if (existing) {
         const accessToken = generateOrderAccessToken();
-        existing.accessTokenHash = hashOrderAccessToken(accessToken);
+        const accessTokenHash = hashOrderAccessToken(accessToken);
+        await updateOrderAccessTokenHash(client, existing.id, accessTokenHash);
+        existing.accessTokenHash = accessTokenHash;
         return { order: existing, accessToken, deduplicated: true };
       }
     }
+
+    const pricing = await loadOrderPricingContext(client, productIds);
+    const productsById = new Map(
+      pricing.products.map((product) => [product.id, product])
+    );
 
     const now = new Date();
     const nowIso = now.toISOString();
@@ -133,7 +149,7 @@ export async function createPublicOrder(
       }
       const qty = Math.min(MAX_ITEM_QUANTITY, Math.floor(rawQty));
 
-      const product = db.products.find((p) => p.id === line.productId);
+      const product = productsById.get(line.productId);
       if (!product) {
         throw new OrderValidationError(
           "One of the perfumes in your cart is no longer available.",
@@ -154,10 +170,14 @@ export async function createPublicOrder(
         );
       }
 
-      const collectionIds = db.productCollections
+      const collectionIds = pricing.productCollections
         .filter((pc) => pc.productId === product.id)
         .map((pc) => pc.collectionId);
-      const offer = resolveOfferForProduct(product.id, collectionIds, db.offers);
+      const offer = resolveOfferForProduct(
+        product.id,
+        collectionIds,
+        pricing.offers
+      );
       const unitPrice = getEffectivePrice(variant, offer);
       orderItems.push({
         id: `oi-${Date.now()}-${i + 1}`,
@@ -173,16 +193,15 @@ export async function createPublicOrder(
       });
     }
 
-    db.orderSequence += 1;
-    const orderNumber = `ATL-${now.getFullYear()}-${db.orderSequence}`;
+    const identity = await allocateOrderIdentity(client, now);
     const subtotal = orderItems.reduce(
       (sum, item) => sum + item.unitPrice * item.quantity,
       0
     );
     const deliveryCharge =
       data.deliveryArea === "inside_dhaka"
-        ? db.settings.deliveryInsideDhaka
-        : db.settings.deliveryOutsideDhaka;
+        ? pricing.settings.deliveryInsideDhaka
+        : pricing.settings.deliveryOutsideDhaka;
     const total = subtotal + deliveryCharge;
 
     const fullAddress = data.areaDistrict
@@ -191,8 +210,8 @@ export async function createPublicOrder(
 
     const accessToken = generateOrderAccessToken();
     const order: Order = {
-      id: `ord-${db.orderSequence}`,
-      orderNumber,
+      id: identity.id,
+      orderNumber: identity.orderNumber,
       idempotencyKey: idempotencyKey || null,
       accessTokenHash: hashOrderAccessToken(accessToken),
       customerName: data.fullName,
@@ -222,7 +241,7 @@ export async function createPublicOrder(
       statusHistory: [{ status: "pending", at: nowIso }],
     };
 
-    db.orders.unshift(order);
+    await insertOrderRow(client, order, 0);
     return { order, accessToken, deduplicated: false };
   });
 

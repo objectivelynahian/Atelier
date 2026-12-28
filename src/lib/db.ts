@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolClient } from "pg";
 import { computeDeliveredProductCounts } from "@/lib/analytics";
@@ -34,12 +35,14 @@ import type {
  * document is persisted across normalized tables (with JSONB for nested
  * value objects such as variants/order line snapshots).
  *
- * `mutateDb` takes a Postgres advisory lock so concurrent writes from multiple
- * server instances are serialized, then reads, mutates, and writes the full
- * state back inside one transaction.
+ * `mutateDb` is retained for low-traffic admin/content edits: it takes a
+ * Postgres advisory lock, loads the store snapshot, mutates it, and writes only
+ * the rows that actually changed. Hot paths (orders, restock requests) use
+ * targeted SQL transactions that never rewrite the catalogue.
  */
 
 const LOCK_KEY = 728394001;
+const ORDER_LOCK_KEY = 728394002;
 
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS products (
@@ -699,6 +702,637 @@ async function writeDatabase(client: PoolClient, db: Database): Promise<void> {
   ]);
 }
 
+/* ------------------------------------------------------------------ */
+/* Targeted write helpers                                              */
+/* ------------------------------------------------------------------ */
+
+async function upsertRow(
+  client: PoolClient,
+  table: string,
+  columns: string[],
+  values: unknown[],
+  conflictColumns: string[]
+): Promise<void> {
+  const placeholders = columns.map((_, index) => `$${index + 1}`).join(", ");
+  const conflictSet = new Set(conflictColumns);
+  const updates = columns
+    .filter((column) => !conflictSet.has(column))
+    .map((column) => `${column} = EXCLUDED.${column}`)
+    .join(", ");
+  await client.query(
+    `INSERT INTO ${table} (${columns.join(", ")})
+     VALUES (${placeholders})
+     ON CONFLICT (${conflictColumns.join(", ")}) DO UPDATE SET ${updates}`,
+    values
+  );
+}
+
+function productValues(product: Product, sortOrder: number): unknown[] {
+  return [
+    product.id,
+    product.slug,
+    product.name,
+    product.brand,
+    product.description,
+    JSON.stringify(product.images),
+    product.inStock,
+    product.isFeatured,
+    product.isBestSeller,
+    JSON.stringify(
+      product.variants.map(({ size, price, costPrice }) => ({
+        size,
+        price,
+        costPrice,
+      }))
+    ),
+    product.attributes === null ? null : JSON.stringify(product.attributes),
+    product.category,
+    product.edition,
+    product.material,
+    product.tagline,
+    product.createdAt,
+    product.updatedAt,
+    sortOrder,
+  ];
+}
+
+const PRODUCT_COLUMNS = [
+  "id",
+  "slug",
+  "name",
+  "brand",
+  "description",
+  "images",
+  "in_stock",
+  "is_featured",
+  "is_best_seller",
+  "variants",
+  "attributes",
+  "category",
+  "edition",
+  "material",
+  "tagline",
+  "created_at",
+  "updated_at",
+  "sort_order",
+];
+
+const COLLECTION_COLUMNS = [
+  "id",
+  "name",
+  "slug",
+  "sort_order",
+  "description",
+  "tagline",
+  "image",
+];
+
+function collectionValues(collection: Collection): unknown[] {
+  return [
+    collection.id,
+    collection.name,
+    collection.slug,
+    collection.sortOrder,
+    collection.description,
+    collection.tagline,
+    collection.image,
+  ];
+}
+
+const ORDER_COLUMNS = [
+  "id",
+  "order_number",
+  "idempotency_key",
+  "access_token_hash",
+  "customer_name",
+  "phone",
+  "email",
+  "area_district",
+  "delivery_area",
+  "address",
+  "note",
+  "payment_method",
+  "bkash_txn_id",
+  "bkash_sender_number",
+  "status",
+  "payment_status",
+  "source",
+  "created_by",
+  "items",
+  "subtotal",
+  "discount",
+  "delivery_charge",
+  "total",
+  "created_at",
+  "updated_at",
+  "seen_by_admin",
+  "status_history",
+  "sort_order",
+];
+
+function orderValues(order: Order, sortOrder: number): unknown[] {
+  return [
+    order.id,
+    order.orderNumber,
+    order.idempotencyKey ?? null,
+    order.accessTokenHash ?? null,
+    order.customerName,
+    order.phone,
+    order.email ?? null,
+    order.areaDistrict ?? null,
+    order.deliveryArea,
+    order.address,
+    order.note,
+    order.paymentMethod,
+    order.bkashTxnId,
+    order.bkashSenderNumber,
+    order.status,
+    order.paymentStatus,
+    order.source,
+    order.createdBy,
+    JSON.stringify(order.items),
+    order.subtotal,
+    order.discount,
+    order.deliveryCharge,
+    order.total,
+    order.createdAt,
+    order.updatedAt,
+    order.seenByAdmin,
+    JSON.stringify(order.statusHistory),
+    sortOrder,
+  ];
+}
+
+const BANNER_COLUMNS = ["id", "text", "link", "active", "sort_order"];
+
+function bannerValues(banner: BannerMessage): unknown[] {
+  return [banner.id, banner.text, banner.link, banner.active, banner.sortOrder];
+}
+
+const RESTOCK_COLUMNS = [
+  "id",
+  "product_id",
+  "product_name",
+  "customer_name",
+  "phone",
+  "email",
+  "status",
+  "created_at",
+  "updated_at",
+  "sort_order",
+];
+
+function restockValues(request: RestockRequest, sortOrder: number): unknown[] {
+  return [
+    request.id,
+    request.productId,
+    request.productName,
+    request.customerName,
+    request.phone,
+    request.email,
+    request.status,
+    request.createdAt,
+    request.updatedAt,
+    sortOrder,
+  ];
+}
+
+const OFFER_COLUMNS = [
+  "id",
+  "scope",
+  "target_id",
+  "discount_type",
+  "percentage",
+  "prices",
+  "sort_order",
+  "created_at",
+  "updated_at",
+];
+
+function offerValues(offer: Offer): unknown[] {
+  return [
+    offer.id,
+    offer.scope,
+    offer.targetId,
+    offer.discountType,
+    offer.percentage,
+    JSON.stringify(offer.prices ?? []),
+    offer.sortOrder,
+    offer.createdAt,
+    offer.updatedAt,
+  ];
+}
+
+interface SyncRowsOptions<T> {
+  client: PoolClient;
+  table: string;
+  columns: string[];
+  before: T[];
+  after: T[];
+  valuesOf: (item: T, index: number) => unknown[];
+}
+
+/**
+ * Write only inserted, changed, reordered, or deleted rows for an `id`-keyed
+ * table. Unchanged rows are left alone.
+ */
+async function syncIdRows<T>({
+  client,
+  table,
+  columns,
+  before,
+  after,
+  valuesOf,
+}: SyncRowsOptions<T & { id: string }>): Promise<void> {
+  const beforeMap = new Map(
+    before.map((item, index) => [item.id, { item, index }])
+  );
+  const afterIds = new Set<string>();
+
+  for (let index = 0; index < after.length; index += 1) {
+    const item = after[index];
+    afterIds.add(item.id);
+    const previous = beforeMap.get(item.id);
+    if (
+      !previous ||
+      previous.index !== index ||
+      !isDeepStrictEqual(previous.item, item)
+    ) {
+      await upsertRow(client, table, columns, valuesOf(item, index), ["id"]);
+    }
+  }
+
+  for (const id of beforeMap.keys()) {
+    if (!afterIds.has(id)) {
+      await client.query(`DELETE FROM ${table} WHERE id = $1`, [id]);
+    }
+  }
+}
+
+/**
+ * Apply the difference between two in-memory snapshots instead of deleting and
+ * re-inserting every row. Used by legacy `mutateDb` admin/content mutators.
+ */
+async function writeDatabaseDiff(
+  client: PoolClient,
+  before: Database,
+  after: Database
+): Promise<void> {
+  await syncIdRows({
+    client,
+    table: "products",
+    columns: PRODUCT_COLUMNS,
+    before: before.products,
+    after: after.products,
+    valuesOf: (product, index) => productValues(product, index),
+  });
+
+  await syncIdRows({
+    client,
+    table: "collections",
+    columns: COLLECTION_COLUMNS,
+    before: before.collections,
+    after: after.collections,
+    valuesOf: (collection) => collectionValues(collection),
+  });
+
+  // Sync product/collection links after both parent tables exist.
+  const linkKey = (link: ProductCollection) => `${link.productId}\u0000${link.collectionId}`;
+  const beforeLinks = new Map(
+    before.productCollections.map((link) => [linkKey(link), link])
+  );
+  const afterLinks = new Map(
+    after.productCollections.map((link) => [linkKey(link), link])
+  );
+  for (const [key, link] of afterLinks) {
+    if (!beforeLinks.has(key)) {
+      await client.query(
+        `INSERT INTO product_collections (product_id, collection_id)
+         VALUES ($1, $2)
+         ON CONFLICT DO NOTHING`,
+        [link.productId, link.collectionId]
+      );
+    }
+  }
+  for (const [key, link] of beforeLinks) {
+    if (!afterLinks.has(key)) {
+      await client.query(
+        "DELETE FROM product_collections WHERE product_id = $1 AND collection_id = $2",
+        [link.productId, link.collectionId]
+      );
+    }
+  }
+
+  await syncIdRows({
+    client,
+    table: "orders",
+    columns: ORDER_COLUMNS,
+    before: before.orders,
+    after: after.orders,
+    valuesOf: (order, index) => orderValues(order, index),
+  });
+
+  await syncIdRows({
+    client,
+    table: "banners",
+    columns: BANNER_COLUMNS,
+    before: before.banners,
+    after: after.banners,
+    valuesOf: (banner) => bannerValues(banner),
+  });
+
+  await syncIdRows({
+    client,
+    table: "restock_requests",
+    columns: RESTOCK_COLUMNS,
+    before: before.restockRequests,
+    after: after.restockRequests,
+    valuesOf: (request, index) => restockValues(request, index),
+  });
+
+  await syncIdRows({
+    client,
+    table: "offers",
+    columns: OFFER_COLUMNS,
+    before: before.offers,
+    after: after.offers,
+    valuesOf: (offer) => offerValues(offer),
+  });
+
+  if (!isDeepStrictEqual(before.settings, after.settings)) {
+    await client.query("UPDATE settings SET data = $1 WHERE id = 1", [
+      JSON.stringify(after.settings),
+    ]);
+  }
+  if (!isDeepStrictEqual(before.homepage, after.homepage)) {
+    await client.query("UPDATE homepage SET data = $1 WHERE id = 1", [
+      JSON.stringify(after.homepage),
+    ]);
+  }
+  if (!isDeepStrictEqual(before.policies, after.policies)) {
+    await client.query("UPDATE policies SET data = $1 WHERE id = 1", [
+      JSON.stringify(after.policies),
+    ]);
+  }
+  if (!isDeepStrictEqual(before.about, after.about)) {
+    await client.query("UPDATE about SET data = $1 WHERE id = 1", [
+      JSON.stringify(after.about),
+    ]);
+  }
+  if (!isDeepStrictEqual(before.admin, after.admin)) {
+    await client.query(
+      `UPDATE admin SET identifier = $1, password_hash = $2, salt = $3 WHERE id = 1`,
+      [after.admin.identifier, after.admin.passwordHash, after.admin.salt]
+    );
+  }
+  if (
+    before.version !== after.version ||
+    before.orderSequence !== after.orderSequence
+  ) {
+    await client.query(
+      `UPDATE app_meta
+       SET value = jsonb_build_object('version', $1::int, 'orderSequence', $2::int)
+       WHERE key = 'state'`,
+      [after.version, after.orderSequence]
+    );
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Targeted transactional helpers for hot write paths                  */
+/* ------------------------------------------------------------------ */
+
+/** Plain transaction without the global store lock. */
+export async function withDbTransaction<T>(
+  fn: (client: PoolClient) => Promise<T>
+): Promise<T> {
+  await ensureSchema();
+
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Transaction for order creation/updates. Serializes only with other order
+ * writes (for the shared order number sequence), not with catalogue edits.
+ */
+export async function withOrderTransaction<T>(
+  fn: (client: PoolClient) => Promise<T>
+): Promise<T> {
+  await ensureSchema();
+
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+    await client.query("SELECT pg_advisory_xact_lock($1)", [ORDER_LOCK_KEY]);
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export interface OrderPricingContext {
+  products: Product[];
+  productCollections: ProductCollection[];
+  offers: Offer[];
+  settings: Settings;
+}
+
+/** Load only the catalogue data needed to price and validate an order. */
+export async function loadOrderPricingContext(
+  client: PoolClient,
+  productIds: string[]
+): Promise<OrderPricingContext> {
+  const uniqueIds = [...new Set(productIds)];
+
+  const productsResult = await client.query(
+    "SELECT * FROM products WHERE id = ANY($1::text[]) ORDER BY sort_order ASC, id ASC",
+    [uniqueIds]
+  );
+  const linksResult = await client.query(
+    "SELECT product_id, collection_id FROM product_collections WHERE product_id = ANY($1::text[]) ORDER BY product_id, collection_id",
+    [uniqueIds]
+  );
+  const offersResult = await client.query(
+    "SELECT * FROM offers ORDER BY sort_order ASC, id ASC"
+  );
+  const settingsResult = await client.query(
+    "SELECT data FROM settings WHERE id = 1"
+  );
+
+  const settingsRow = settingsResult.rows[0] as Row | undefined;
+  if (!settingsRow) {
+    throw new Error("Store settings are missing.");
+  }
+
+  return {
+    products: productsResult.rows.map(mapProduct),
+    productCollections: linksResult.rows.map(
+      (row): ProductCollection => ({
+        productId: String(row.product_id),
+        collectionId: String(row.collection_id),
+      })
+    ),
+    offers: offersResult.rows.map(mapOffer),
+    settings: settingsRow.data as Settings,
+  };
+}
+
+export async function allocateOrderIdentity(
+  client: PoolClient,
+  now: Date
+): Promise<{ id: string; orderNumber: string }> {
+  const metaResult = await client.query(
+    "SELECT value FROM app_meta WHERE key = 'state' FOR UPDATE"
+  );
+  const metaRow = metaResult.rows[0] as Row | undefined;
+  if (!metaRow) {
+    throw new Error("Store metadata is missing.");
+  }
+  const meta = metaRow.value as { orderSequence?: number };
+  const sequence = Number(meta.orderSequence ?? 0) + 1;
+  await client.query(
+    `UPDATE app_meta
+     SET value = jsonb_set(value, '{orderSequence}', to_jsonb($1::int), true)
+     WHERE key = 'state'`,
+    [sequence]
+  );
+  return {
+    id: `ord-${sequence}`,
+    orderNumber: `ATL-${now.getFullYear()}-${sequence}`,
+  };
+}
+
+export async function findOrderByIdempotencyKey(
+  client: PoolClient,
+  idempotencyKey: string
+): Promise<Order | null> {
+  const result = await client.query(
+    "SELECT * FROM orders WHERE idempotency_key = $1 LIMIT 1",
+    [idempotencyKey]
+  );
+  const row = result.rows[0] as Row | undefined;
+  return row ? mapOrder(row) : null;
+}
+
+export async function updateOrderAccessTokenHash(
+  client: PoolClient,
+  id: string,
+  hash: string
+): Promise<void> {
+  await client.query(
+    "UPDATE orders SET access_token_hash = $2 WHERE id = $1",
+    [id, hash]
+  );
+}
+
+export async function insertOrderRow(
+  client: PoolClient,
+  order: Order,
+  sortOrder = 0
+): Promise<void> {
+  await upsertRow(client, "orders", ORDER_COLUMNS, orderValues(order, sortOrder), [
+    "id",
+  ]);
+}
+
+async function updateOrderRow(client: PoolClient, order: Order): Promise<void> {
+  const values = orderValues(order, 0);
+  const columns = ORDER_COLUMNS.slice(1, -1);
+  const mutableValues = values.slice(1, -1);
+  const assignments = columns
+    .map((column, index) => `${column} = $${index + 2}`)
+    .join(", ");
+  await client.query(`UPDATE orders SET ${assignments} WHERE id = $1`, [
+    order.id,
+    ...mutableValues,
+  ]);
+}
+
+export async function mutateOrderById(
+  id: string,
+  mutator: (order: Order) => void | Promise<void>
+): Promise<Order | null> {
+  return withOrderTransaction(async (client) => {
+    const result = await client.query(
+      "SELECT * FROM orders WHERE id = $1 FOR UPDATE",
+      [id]
+    );
+    const row = result.rows[0] as Row | undefined;
+    if (!row) return null;
+    const order = mapOrder(row);
+    await mutator(order);
+    await updateOrderRow(client, order);
+    return order;
+  });
+}
+
+export async function createRestockRequestForProduct(
+  productId: string,
+  build: (product: { id: string; brand: string; name: string }) => RestockRequest
+): Promise<RestockRequest | null> {
+  return withDbTransaction(async (client) => {
+    const productResult = await client.query(
+      "SELECT id, brand, name FROM products WHERE id = $1 LIMIT 1",
+      [productId]
+    );
+    const productRow = productResult.rows[0] as Row | undefined;
+    if (!productRow) return null;
+
+    const request = build({
+      id: String(productRow.id),
+      brand: String(productRow.brand),
+      name: String(productRow.name),
+    });
+    await client.query(
+      `INSERT INTO restock_requests (
+        id, product_id, product_name, customer_name, phone, email, status,
+        created_at, updated_at, sort_order
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      restockValues(request, 0)
+    );
+    return request;
+  });
+}
+
+export async function deleteAllRestockRequests(): Promise<number> {
+  await ensureSchema();
+  const result = await getPool().query("DELETE FROM restock_requests");
+  return result.rowCount ?? 0;
+}
+
+export async function updateRestockRequestStatus(
+  id: string,
+  status: RestockRequest["status"],
+  updatedAt: string
+): Promise<RestockRequest | null> {
+  await ensureSchema();
+  const result = await getPool().query(
+    `UPDATE restock_requests
+     SET status = $2, updated_at = $3
+     WHERE id = $1
+     RETURNING *`,
+    [id, status, updatedAt]
+  );
+  const row = result.rows[0] as Row | undefined;
+  return row ? mapRestockRequest(row) : null;
+}
+
 async function seedIfEmpty(): Promise<Database> {
   const client = await getPool().connect();
   try {
@@ -813,9 +1447,14 @@ export async function mutateDb<T>(
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock($1)", [LOCK_KEY]);
 
-    const db = (await loadDatabase(client)) ?? createSeedDatabase();
+    const before = await loadDatabase(client);
+    const db = before ? structuredClone(before) : createSeedDatabase();
     const result = await mutator(db);
-    await writeDatabase(client, db);
+    if (before) {
+      await writeDatabaseDiff(client, before, db);
+    } else {
+      await writeDatabase(client, db);
+    }
     await client.query("COMMIT");
     return result;
   } catch (error) {
@@ -829,10 +1468,10 @@ export async function mutateDb<T>(
 /**
  * Update only the homepage JSONB row.
  *
- * `mutateDb` reads and rewrites the entire store, which is far too expensive
- * for small content edits such as testimonials. This helper takes the same
- * advisory lock (so it still serializes with full-document writes) but touches
- * just `homepage.data`.
+ * `mutateDb` still reads the full store snapshot, which is too heavy for small
+ * content edits such as testimonials. This helper takes the same advisory lock
+ * (so it still serializes with whole-store edits) but touches just
+ * `homepage.data`.
  */
 export async function mutateHomepage<T>(
   mutator: (homepage: HomepageConfig) => T | Promise<T>

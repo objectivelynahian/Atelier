@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { mutateDb } from "@/lib/db";
+import { mutateOrderById } from "@/lib/db";
 import type { OrderStatus, PaymentStatus } from "@/types/store";
 
 export async function PATCH(
@@ -26,10 +26,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const order = await mutateDb((db) => {
-    const found = db.orders.find((o) => o.id === id);
-    if (!found) return null;
-
+  const order = await mutateOrderById(id, (found) => {
     const now = new Date().toISOString();
     if (body.status && body.status !== found.status) {
       found.status = body.status;
@@ -53,7 +50,6 @@ export async function PATCH(
       found.note = body.note.trim();
     }
     found.updatedAt = now;
-    return found;
   });
 
   if (!order) {

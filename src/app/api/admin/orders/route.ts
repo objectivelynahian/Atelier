@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { mutateDb } from "@/lib/db";
+import {
+  allocateOrderIdentity,
+  insertOrderRow,
+  loadOrderPricingContext,
+  withOrderTransaction,
+} from "@/lib/db";
 import { getEffectivePrice, resolveOfferForProduct } from "@/lib/offers";
 import type {
   VariantSize,
@@ -67,14 +72,23 @@ export async function POST(req: Request) {
   }
 
   try {
-    const order = await mutateDb((db) => {
+    const productIds = lines
+      .map((line) => line?.productId)
+      .filter((id): id is string => typeof id === "string" && id.length > 0);
+
+    const order = await withOrderTransaction(async (client) => {
+      const pricing = await loadOrderPricingContext(client, productIds);
+      const productsById = new Map(
+        pricing.products.map((product) => [product.id, product])
+      );
+
       const now = new Date();
       const nowIso = now.toISOString();
       const orderItems: OrderItem[] = [];
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const product = db.products.find((p) => p.id === line.productId);
+        const product = productsById.get(line.productId);
         if (!product) {
           throw new Error("Selected perfume not found.");
         }
@@ -82,13 +96,13 @@ export async function POST(req: Request) {
           product.variants.find((v) => v.size === line.size) ??
           product.variants[0];
         const qty = Math.max(1, Math.min(50, Math.floor(Number(line.quantity) || 1)));
-        const collectionIds = db.productCollections
+        const collectionIds = pricing.productCollections
           .filter((pc) => pc.productId === product.id)
           .map((pc) => pc.collectionId);
         const offer = resolveOfferForProduct(
           product.id,
           collectionIds,
-          db.offers
+          pricing.offers
         );
         const defaultUnit = getEffectivePrice(variant, offer);
         const unitPrice =
@@ -111,8 +125,7 @@ export async function POST(req: Request) {
         });
       }
 
-      db.orderSequence += 1;
-      const orderNumber = `ATL-${now.getFullYear()}-${db.orderSequence}`;
+      const identity = await allocateOrderIdentity(client, now);
       const subtotal = orderItems.reduce(
         (sum, it) => sum + it.unitPrice * it.quantity,
         0
@@ -122,8 +135,8 @@ export async function POST(req: Request) {
         body.deliveryArea === "outside_dhaka" ? "outside_dhaka" : "inside_dhaka";
       const defaultDelivery =
         deliveryArea === "inside_dhaka"
-          ? db.settings.deliveryInsideDhaka
-          : db.settings.deliveryOutsideDhaka;
+          ? pricing.settings.deliveryInsideDhaka
+          : pricing.settings.deliveryOutsideDhaka;
       const deliveryCharge =
         body.deliveryChargeOverride !== null &&
         body.deliveryChargeOverride !== undefined &&
@@ -139,8 +152,8 @@ export async function POST(req: Request) {
         (paymentMethod === "bkash" ? "awaiting_verification" : "unpaid");
 
       const created: Order = {
-        id: `ord-${db.orderSequence}`,
-        orderNumber,
+        id: identity.id,
+        orderNumber: identity.orderNumber,
         customerName,
         phone,
         deliveryArea,
@@ -170,7 +183,7 @@ export async function POST(req: Request) {
         statusHistory: [{ status, at: nowIso, note: "Created by admin" }],
       };
 
-      db.orders.unshift(created);
+      await insertOrderRow(client, created, 0);
       return created;
     });
 

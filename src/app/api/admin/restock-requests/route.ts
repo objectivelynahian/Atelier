@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { mutateDb } from "@/lib/db";
+import { deleteAllRestockRequests } from "@/lib/db";
 
 export async function DELETE() {
   const session = await getAdminSession();
@@ -8,11 +8,7 @@ export async function DELETE() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const count = await mutateDb((db) => {
-    const removed = db.restockRequests.length;
-    db.restockRequests = [];
-    return removed;
-  });
+  const count = await deleteAllRestockRequests();
 
   return NextResponse.json({ ok: true, count });
 }
