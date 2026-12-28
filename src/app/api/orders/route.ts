@@ -4,8 +4,28 @@ import {
   OrderValidationError,
   type PublicOrderInput,
 } from "@/lib/orderService";
+import { consumeRateLimit, getClientIp } from "@/lib/rateLimit";
+
+const ORDER_RATE_LIMIT = 10;
+const ORDER_RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const limit = await consumeRateLimit({
+    key: `orders:${ip}`,
+    limit: ORDER_RATE_LIMIT,
+    windowMs: ORDER_RATE_WINDOW_MS,
+  });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many order attempts. Please wait a few minutes and try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
+    );
+  }
+
   let body: PublicOrderInput;
   try {
     body = (await req.json()) as PublicOrderInput;

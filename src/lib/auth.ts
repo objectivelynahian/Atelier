@@ -179,49 +179,4 @@ export async function clearAdminSessionCookie(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
-/* ------------------------------------------------------------------ */
-/* Brute-force protection (in-memory rate limit / lockout per key)     */
-/* ------------------------------------------------------------------ */
 
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 5 * 60 * 1000; // 5 minutes
-
-interface AttemptRecord {
-  count: number;
-  lockedUntil: number | null;
-}
-
-const attempts = new Map<string, AttemptRecord>();
-
-export function checkLoginLockout(key: string): {
-  locked: boolean;
-  retryAfterSec: number;
-} {
-  const rec = attempts.get(key);
-  if (!rec || !rec.lockedUntil) return { locked: false, retryAfterSec: 0 };
-  const remaining = rec.lockedUntil - Date.now();
-  if (remaining <= 0) {
-    attempts.delete(key);
-    return { locked: false, retryAfterSec: 0 };
-  }
-  return { locked: true, retryAfterSec: Math.ceil(remaining / 1000) };
-}
-
-export function recordFailedLogin(key: string): {
-  remainingAttempts: number;
-  locked: boolean;
-} {
-  const rec = attempts.get(key) ?? { count: 0, lockedUntil: null };
-  rec.count += 1;
-  if (rec.count >= MAX_ATTEMPTS) {
-    rec.lockedUntil = Date.now() + LOCKOUT_MS;
-    attempts.set(key, rec);
-    return { remainingAttempts: 0, locked: true };
-  }
-  attempts.set(key, rec);
-  return { remainingAttempts: MAX_ATTEMPTS - rec.count, locked: false };
-}
-
-export function resetLoginAttempts(key: string): void {
-  attempts.delete(key);
-}

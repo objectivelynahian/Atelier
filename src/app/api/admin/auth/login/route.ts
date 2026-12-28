@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import {
-  checkLoginLockout,
   isAdminConfigured,
-  recordFailedLogin,
-  resetLoginAttempts,
   setAdminSessionCookie,
   verifyPassword,
 } from "@/lib/auth";
 import { readDb } from "@/lib/db";
+import { consumeRateLimit, resetRateLimit } from "@/lib/rateLimit";
+
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 
 export async function POST(req: Request) {
   let body: { identifier?: string; password?: string };
@@ -21,17 +22,25 @@ export async function POST(req: Request) {
   const password = body.password ?? "";
   const clientIp =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const rateKey = `${clientIp}:${identifier || "unknown"}`;
+  const rateKey = `login:${clientIp}:${identifier || "unknown"}`;
 
-  const lock = checkLoginLockout(rateKey);
-  if (lock.locked) {
+  const limit = await consumeRateLimit({
+    key: rateKey,
+    limit: LOGIN_MAX_ATTEMPTS,
+    windowMs: LOGIN_WINDOW_MS,
+  });
+  if (!limit.allowed) {
     return NextResponse.json(
       {
-        error: `Too many failed attempts. Please wait ${Math.ceil(
-          lock.retryAfterSec / 60
+        error: `Too many failed attempts. Please wait ${Math.max(
+          1,
+          Math.ceil(limit.retryAfterSec / 60)
         )} minute(s) before trying again.`,
       },
-      { status: 429 }
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
     );
   }
 
@@ -56,18 +65,21 @@ export async function POST(req: Request) {
   const passOk = verifyPassword(password, db.admin);
 
   if (!idOk || !passOk) {
-    const res = recordFailedLogin(rateKey);
+    const locked = limit.remaining === 0;
     return NextResponse.json(
       {
-        error: res.locked
+        error: locked
           ? "Account temporarily locked for 5 minutes due to repeated failed attempts."
-          : `Invalid credentials. ${res.remainingAttempts} attempt(s) remaining.`,
+          : `Invalid credentials. ${limit.remaining} attempt(s) remaining.`,
       },
-      { status: 401 }
+      {
+        status: 401,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
     );
   }
 
-  resetLoginAttempts(rateKey);
+  await resetRateLimit(rateKey);
   const expiresAt = await setAdminSessionCookie(db.admin);
 
   return NextResponse.json({

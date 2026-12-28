@@ -1,12 +1,31 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { mutateDb } from "@/lib/db";
+import { consumeRateLimit, getClientIp } from "@/lib/rateLimit";
 import { validateBDPhone } from "@/lib/utils";
 import type { RestockRequest } from "@/types/store";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RESTOCK_RATE_LIMIT = 5;
+const RESTOCK_RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const limit = await consumeRateLimit({
+    key: `restock:${ip}`,
+    limit: RESTOCK_RATE_LIMIT,
+    windowMs: RESTOCK_RATE_WINDOW_MS,
+  });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many restock requests. Please wait a few minutes and try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
+    );
+  }
+
   let body: {
     productId?: unknown;
     customerName?: unknown;
