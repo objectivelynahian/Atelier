@@ -11,7 +11,6 @@ import {
   Home,
   LayoutDashboard,
   LogOut,
-  Megaphone,
   Menu,
   MessageSquareQuote,
   Package,
@@ -31,7 +30,6 @@ const NAV_ITEMS = [
   { label: "Offers", href: "/admin/offers", icon: BadgePercent },
   { label: "Restock Requests", href: "/admin/restock", icon: PackageCheck, restockBadge: true },
   { label: "Homepage", href: "/admin/homepage", icon: Home },
-  { label: "Ribbon", href: "/admin/ribbon", icon: Megaphone },
   {
     label: "Testimonials",
     href: "/admin/testimonials",

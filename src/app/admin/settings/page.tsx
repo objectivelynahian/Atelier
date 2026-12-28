@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Save } from "lucide-react";
+import { KeyRound, Loader2, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useAdmin } from "@/context/AdminContext";
 import {
@@ -46,6 +46,11 @@ export default function AdminSettingsPage() {
   const [brandAccentColor, setBrandAccentColor] = useState(
     s.brandAccentColor || DEFAULT_BRAND_ACCENT
   );
+  const [logoSrc, setLogoSrc] = useState(
+    state!.homepage.logoSrc || "/images/atelier-logo.png"
+  );
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
 
   // Password Change state (PRD §4.9)
@@ -96,6 +101,87 @@ export default function AdminSettingsPage() {
     }
   };
 
+  const handleLogoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const allowed = new Set([
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/avif",
+      "image/svg+xml",
+    ]);
+    if (!allowed.has(file.type)) {
+      toast.error("Please select a PNG, JPG, WebP, AVIF, or SVG image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Logo image must be 5 MB or smaller.");
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      const presignRes = await fetch("/api/admin/logo/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type,
+          size: file.size,
+        }),
+      });
+      const presignData = (await presignRes.json()) as {
+        key?: string;
+        uploadUrl?: string;
+        error?: string;
+      };
+      if (!presignRes.ok || !presignData.key || !presignData.uploadUrl) {
+        toast.error(presignData.error || "Could not start logo upload.");
+        return;
+      }
+
+      const uploadRes = await fetch(presignData.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+      if (!uploadRes.ok) {
+        toast.error("Direct upload to storage failed.");
+        return;
+      }
+
+      const completeRes = await fetch("/api/admin/logo/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: presignData.key }),
+      });
+      const completeData = (await completeRes.json()) as {
+        url?: string;
+        deleteUrl?: string;
+        error?: string;
+      };
+      if (!completeRes.ok || !completeData.url) {
+        toast.error(completeData.error || "Failed to finalize logo upload.");
+        return;
+      }
+
+      if (completeData.deleteUrl) {
+        fetch(completeData.deleteUrl, { method: "DELETE" }).catch(() => {});
+      }
+
+      setLogoSrc(completeData.url);
+      await refresh();
+      toast.success("Brand logo updated across header, footer, and admin.");
+    } catch {
+      toast.error("Network error while uploading logo.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword.length < 8) {
@@ -137,6 +223,53 @@ export default function AdminSettingsPage() {
           Configure owner bKash number, delivery charges, best-seller mode,
           storefront contact details, social links, and admin security (PRD §4.9).
         </p>
+      </div>
+
+      {/* Brand Logo */}
+      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-serif text-2xl text-brand-bg">Brand Logo</h2>
+            <p className="mt-0.5 text-xs text-brand-bg/65">
+              Displayed in the header, footer, admin sidebar, and login screen • Transparent PNG Logo
+            </p>
+            <p className="mt-1 font-mono text-[11px] text-brand-bg/50">
+              {logoSrc.startsWith("/api/images/")
+                ? logoSrc.slice("/api/images/".length)
+                : logoSrc}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+              onChange={handleLogoFile}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingLogo}
+              onClick={() => logoInputRef.current?.click()}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-brand-bg/20 bg-white px-4 text-xs font-semibold text-brand-bg transition hover:bg-brand-bg/5 disabled:opacity-50"
+            >
+              {uploadingLogo ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Upload className="h-3.5 w-3.5" />
+              )}
+              <span>{uploadingLogo ? "Uploading..." : "Upload Logo"}</span>
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center justify-center rounded-lg bg-brand-bg p-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={logoSrc}
+            alt="Current brand logo"
+            className="h-16 w-auto object-contain"
+          />
+        </div>
       </div>
 
       {/* Store Settings Form */}

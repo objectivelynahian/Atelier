@@ -99,11 +99,10 @@ export function CartDrawer() {
                     <ShoppingBag className="h-6 w-6" strokeWidth={1.5} />
                   </div>
                   <p className="mt-4 font-serif text-2xl text-brand-bg">
-                    Your fragrance bag is empty
+                    Your product bag is empty
                   </p>
                   <p className="mt-1.5 max-w-xs text-sm text-brand-bg/65">
-                    Explore authentic 5 ml to 30 ml luxury decants crafted for
-                    every season.
+                    Explore authentic products crafted for every occasion.
                   </p>
                   <Link
                     href="/shop"

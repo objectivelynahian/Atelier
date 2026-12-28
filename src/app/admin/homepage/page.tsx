@@ -2,10 +2,24 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Loader2, Save, Upload } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Loader2,
+  Plus,
+  Save,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useAdmin } from "@/context/AdminContext";
-import type { HeroMediaType, HeroSlide, HomepageSectionKey } from "@/types/store";
+import type {
+  BannerMessage,
+  HeroMediaType,
+  HeroSlide,
+  HomepageSectionKey,
+} from "@/types/store";
 
 const VIDEO_ACCEPT = "video/mp4,video/webm,video/quicktime,video/x-m4v";
 const VIDEO_MIME_TYPES = new Set([
@@ -34,11 +48,6 @@ export default function AdminHomepagePage() {
   const [mediaType, setMediaType] = useState<HeroMediaType>(
     initial.hero.mediaType
   );
-  const [logoSrc, setLogoSrc] = useState(
-    initial.logoSrc || "/images/atelier-logo.png"
-  );
-  const [uploadingLogo, setUploadingLogo] = useState(false);
-  const logoInputRef = useRef<HTMLInputElement>(null);
   const [videoSrc, setVideoSrc] = useState(initial.hero.videoSrc);
   const [imageSrc, setImageSrc] = useState(initial.hero.imageSrc);
   const [quote, setQuote] = useState(initial.hero.quote ?? "");
@@ -87,6 +96,16 @@ export default function AdminHomepagePage() {
   const [manualBestIds, setManualBestIds] = useState<string[]>(
     initial.manualBestSellerIds
   );
+  const [ribbonEnabled, setRibbonEnabled] = useState(
+    state!.settings.ribbonEnabled
+  );
+  const [ribbonBackground, setRibbonBackground] = useState(
+    state!.settings.ribbonBackground
+  );
+  const [ribbonTextColor, setRibbonTextColor] = useState(
+    state!.settings.ribbonTextColor
+  );
+  const [banners, setBanners] = useState<BannerMessage[]>(state!.banners);
   const [saving, setSaving] = useState(false);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const [videoUploading, setVideoUploading] = useState(false);
@@ -277,85 +296,27 @@ export default function AdminHomepagePage() {
     }
   };
 
-  const handleLogoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    const allowed = new Set([
-      "image/png",
-      "image/jpeg",
-      "image/webp",
-      "image/avif",
-      "image/svg+xml",
+  const addBanner = () => {
+    setBanners((prev) => [
+      ...prev,
+      {
+        id: `bn-${Date.now()}`,
+        text: "New Atelier Announcement",
+        link: "/shop",
+        active: true,
+        sortOrder: prev.length + 1,
+      },
     ]);
-    if (!allowed.has(file.type)) {
-      toast.error("Please select a PNG, JPG, WebP, AVIF, or SVG image.");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Logo image must be 5 MB or smaller.");
-      return;
-    }
+  };
 
-    setUploadingLogo(true);
-    try {
-      const presignRes = await fetch("/api/admin/logo/presign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          filename: file.name,
-          contentType: file.type,
-          size: file.size,
-        }),
-      });
-      const presignData = (await presignRes.json()) as {
-        key?: string;
-        uploadUrl?: string;
-        error?: string;
-      };
-      if (!presignRes.ok || !presignData.key || !presignData.uploadUrl) {
-        toast.error(presignData.error || "Could not start logo upload.");
-        return;
-      }
-
-      const uploadRes = await fetch(presignData.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-      if (!uploadRes.ok) {
-        toast.error("Direct upload to storage failed.");
-        return;
-      }
-
-      const completeRes = await fetch("/api/admin/logo/complete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: presignData.key }),
-      });
-      const completeData = (await completeRes.json()) as {
-        url?: string;
-        deleteUrl?: string;
-        error?: string;
-      };
-      if (!completeRes.ok || !completeData.url) {
-        toast.error(completeData.error || "Failed to finalize logo upload.");
-        return;
-      }
-
-      if (completeData.deleteUrl) {
-        fetch(completeData.deleteUrl, { method: "DELETE" }).catch(() => {});
-      }
-
-      setLogoSrc(completeData.url);
-      await refresh();
-      toast.success("Brand logo updated across header, footer, and admin.");
-    } catch {
-      toast.error("Network error while uploading logo.");
-    } finally {
-      setUploadingLogo(false);
-    }
+  const moveBanner = (idx: number, dir: -1 | 1) => {
+    const nextIdx = idx + dir;
+    if (nextIdx < 0 || nextIdx >= banners.length) return;
+    setBanners((prev) => {
+      const copy = [...prev];
+      [copy[idx], copy[nextIdx]] = [copy[nextIdx], copy[idx]];
+      return copy;
+    });
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -366,7 +327,6 @@ export default function AdminHomepagePage() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          logoSrc,
           hero: {
             mediaType,
             videoSrc,
@@ -380,6 +340,10 @@ export default function AdminHomepagePage() {
           sectionMeta,
           featuredProductIds: featuredIds,
           manualBestSellerIds: manualBestIds,
+          ribbonEnabled,
+          ribbonBackground,
+          ribbonTextColor,
+          banners,
         }),
       });
       if (!res.ok) {
@@ -387,11 +351,13 @@ export default function AdminHomepagePage() {
         return;
       }
       await refresh();
-      toast.success("Homepage updated live on storefront");
+      toast.success("Homepage and announcement ribbon updated live");
     } finally {
       setSaving(false);
     }
   };
+
+  const activePreview = banners.filter((b) => b.active && b.text.trim());
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
@@ -401,8 +367,8 @@ export default function AdminHomepagePage() {
             Homepage Control
           </h1>
           <p className="mt-1 text-xs text-brand-bg/65">
-            Edit hero copy, video/image media, editorial quote, call-to-action,
-            section visibility, featured picks, and manual best sellers.
+            Edit hero copy, video/image media, editorial quote, announcement
+            ribbon, section visibility, featured picks, and manual best sellers.
             Testimonial cards are managed from Admin → Testimonials.
           </p>
         </div>
@@ -415,53 +381,6 @@ export default function AdminHomepagePage() {
           <Save className="h-4 w-4" />
           <span>{saving ? "Saving..." : "Save Homepage"}</span>
         </button>
-      </div>
-
-      {/* 0. Brand Logo */}
-      <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="font-serif text-2xl text-brand-bg">Brand Logo</h2>
-            <p className="mt-0.5 text-xs text-brand-bg/65">
-              Displayed in the header, footer, admin sidebar, and login screen • Transparent PNG Logo
-            </p>
-            <p className="mt-1 font-mono text-[11px] text-brand-bg/50">
-              {logoSrc.startsWith("/api/images/")
-                ? logoSrc.slice("/api/images/".length)
-                : logoSrc}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              ref={logoInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-              onChange={handleLogoFile}
-              className="hidden"
-            />
-            <button
-              type="button"
-              disabled={uploadingLogo}
-              onClick={() => logoInputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-brand-bg/20 bg-white px-4 text-xs font-semibold text-brand-bg transition hover:bg-brand-bg/5 disabled:opacity-50"
-            >
-              {uploadingLogo ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Upload className="h-3.5 w-3.5" />
-              )}
-              <span>{uploadingLogo ? "Uploading..." : "Upload Logo"}</span>
-            </button>
-          </div>
-        </div>
-        <div className="flex items-center justify-center rounded-lg bg-brand-bg p-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={logoSrc}
-            alt="Current brand logo"
-            className="h-16 w-auto object-contain"
-          />
-        </div>
       </div>
 
       {/* 1. Hero Configuration */}
@@ -724,7 +643,198 @@ export default function AdminHomepagePage() {
         </div>
       </div>
 
-      {/* 2. Section Show/Hide & Custom Titles */}
+      {/* 2. Announcement Ribbon */}
+      <div className="space-y-4 rounded-xl border border-brand-bg/[0.12] bg-white p-6">
+        <div>
+          <h2 className="font-serif text-2xl text-brand-bg">
+            Announcement Ribbon
+          </h2>
+          <p className="mt-0.5 text-xs text-brand-bg/65">
+            Configure the top scrolling offers bar across all storefront pages.
+          </p>
+        </div>
+
+        {/* Live Preview */}
+        <div className="overflow-hidden rounded-xl border border-brand-bg/15 bg-[#F7F3EB]/40">
+          <p className="border-b border-brand-bg/10 px-4 py-2 text-[11px] font-semibold text-brand-bg/60">
+            Live Preview
+          </p>
+          {ribbonEnabled && activePreview.length > 0 ? (
+            <div
+              style={{
+                backgroundColor: ribbonBackground,
+                color: ribbonTextColor,
+              }}
+              className="flex h-10 items-center justify-center gap-6 overflow-hidden px-4 text-[11px] font-medium tracking-[0.14em]"
+            >
+              {activePreview.map((b) => (
+                <span key={b.id} className="whitespace-nowrap">
+                  {b.text}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="flex h-10 items-center justify-center bg-stone-100 text-xs text-stone-500">
+              Ribbon is currently hidden
+            </div>
+          )}
+        </div>
+
+        {/* Appearance & Master Toggle */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="flex cursor-pointer items-center justify-between rounded-lg border border-brand-bg/15 bg-[#F7F3EB]/40 px-4 py-3 text-xs font-semibold">
+            <span>Show Announcement Ribbon</span>
+            <input
+              type="checkbox"
+              checked={ribbonEnabled}
+              onChange={(e) => setRibbonEnabled(e.target.checked)}
+              className="h-4 w-4 accent-brand-bg"
+            />
+          </label>
+
+          <div className="flex items-center justify-between rounded-lg border border-brand-bg/15 px-4 py-2.5 text-xs">
+            <span className="font-semibold">Background Color</span>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={ribbonBackground}
+                onChange={(e) => setRibbonBackground(e.target.value)}
+                className="h-7 w-9 cursor-pointer rounded border-0"
+              />
+              <span className="font-mono text-[11px]">{ribbonBackground}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-brand-bg/15 px-4 py-2.5 text-xs">
+            <span className="font-semibold">Text Color</span>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={ribbonTextColor}
+                onChange={(e) => setRibbonTextColor(e.target.value)}
+                className="h-7 w-9 cursor-pointer rounded border-0"
+              />
+              <span className="font-mono text-[11px]">{ribbonTextColor}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Messages List */}
+        <div className="space-y-4 rounded-xl border border-brand-bg/15 bg-[#F7F3EB]/25 p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="font-serif text-xl text-brand-bg">
+              Messages ({banners.length})
+            </h3>
+            <button
+              type="button"
+              onClick={addBanner}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-bg px-3.5 text-xs font-semibold text-brand-bg hover:bg-brand-bg hover:text-brand-text"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Message</span>
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {banners.map((msg, idx) => (
+              <div
+                key={msg.id}
+                className="grid items-center gap-3 rounded-lg border border-brand-bg/[0.12] bg-white p-3 sm:grid-cols-12"
+              >
+                <div className="sm:col-span-6">
+                  <label className="block text-[10px] font-semibold text-brand-bg/60">
+                    Message Text
+                  </label>
+                  <input
+                    type="text"
+                    value={msg.text}
+                    onChange={(e) =>
+                      setBanners((prev) =>
+                        prev.map((b, i) =>
+                          i === idx ? { ...b, text: e.target.value } : b
+                        )
+                      )
+                    }
+                    className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
+                  />
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label className="block text-[10px] font-semibold text-brand-bg/60">
+                    Optional Link
+                  </label>
+                  <input
+                    type="text"
+                    value={msg.link ?? ""}
+                    onChange={(e) =>
+                      setBanners((prev) =>
+                        prev.map((b, i) =>
+                          i === idx
+                            ? { ...b, link: e.target.value || null }
+                            : b
+                        )
+                      )
+                    }
+                    placeholder="/shop"
+                    className="mt-1 h-9 w-full rounded border border-brand-bg/20 bg-white px-2.5 text-xs"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-3 sm:col-span-3 sm:justify-end">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={msg.active}
+                      onChange={(e) =>
+                        setBanners((prev) =>
+                          prev.map((b, i) =>
+                            i === idx
+                              ? { ...b, active: e.target.checked }
+                              : b
+                          )
+                        )
+                      }
+                      className="h-4 w-4 accent-brand-bg"
+                    />
+                    <span>Active</span>
+                  </label>
+
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveBanner(idx, -1)}
+                    aria-label="Move up"
+                    className="rounded p-1.5 text-brand-bg/65 hover:bg-white disabled:opacity-30"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === banners.length - 1}
+                    onClick={() => moveBanner(idx, 1)}
+                    aria-label="Move down"
+                    className="rounded p-1.5 text-brand-bg/65 hover:bg-white disabled:opacity-30"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setBanners((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    aria-label="Delete message"
+                    className="rounded p-1.5 text-red-700 hover:bg-white"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Section Show/Hide & Custom Titles */}
       <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
         <h2 className="font-serif text-2xl text-brand-bg">
           Homepage Sections
@@ -789,7 +899,7 @@ export default function AdminHomepagePage() {
         </div>
       </div>
 
-      {/* 3. Featured Picks & Manual Best Sellers */}
+      {/* 4. Featured Picks & Manual Best Sellers */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
           <h2 className="font-serif text-2xl text-brand-bg">
