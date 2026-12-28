@@ -11,7 +11,7 @@ import {
 export const metadata: Metadata = {
   title: "Policies",
   description:
-    "Atelier privacy policy, terms of service, and returns & refunds for authentic luxury perfume decants in Bangladesh.",
+    "Atelier privacy policy, terms of service, and returns & refunds.",
 };
 
 function PolicyBlocks({ blocks }: { blocks: PolicyBlock[] }) {
@@ -73,7 +73,7 @@ export default async function PoliciesPage() {
         <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
           <p className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-brand-text">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
-            Maison &amp; Policies
+            Help &amp; Policies
           </p>
           <h1 className="mt-3 max-w-2xl font-serif text-5xl font-light leading-[1.06] sm:text-6xl">
             The Fine Print.
@@ -146,8 +146,7 @@ export default async function PoliciesPage() {
 
           <p className="text-xs leading-relaxed text-brand-bg/50">
             These policies apply to orders placed through atelier.example and
-            our official concierge channels. Last reviewed by the Atelier
-            maison in Dhaka, Bangladesh.
+            our official support channels. Last reviewed by the Atelier team.
           </p>
         </div>
       </div>

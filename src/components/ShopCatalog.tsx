@@ -204,7 +204,7 @@ export function ShopCatalog({
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Perfume, brand, or note..."
+          placeholder="Product, brand, or category..."
           className="mt-2 h-10 w-full rounded-lg border border-brand-bg/[0.18] bg-white px-3 text-sm text-brand-bg placeholder-brand-bg/40 focus:border-brand-bg focus:outline-none"
         />
       </div>
@@ -422,13 +422,13 @@ export function ShopCatalog({
               <span className="font-semibold text-brand-bg">
                 {filtered.length}
               </span>{" "}
-              fragrances
+              products
             </p>
 
             {filtered.length === 0 ? (
               <div className="rounded-2xl border border-brand-bg/[0.12] bg-white/75 px-6 py-16 text-center">
                 <p className="font-serif text-3xl text-brand-bg">
-                  No fragrances match those filters
+                  No products match those filters
                 </p>
                 <p className="mt-2 text-sm text-brand-bg/65">
                   Try widening your budget range or clearing a brand or size filter.
@@ -456,7 +456,7 @@ export function ShopCatalog({
                       onClick={() => setVisibleCount((c) => c + 9)}
                       className="rounded-full border border-brand-bg px-8 py-3 text-xs font-semibold tracking-[0.14em] text-brand-bg transition hover:bg-brand-bg hover:text-brand-text"
                     >
-                      Load More Fragrances
+                      Load More Products
                     </button>
                   </div>
                 )}
@@ -490,7 +490,7 @@ export function ShopCatalog({
               onClick={() => setMobileFiltersOpen(false)}
               className="mt-4 h-11 w-full rounded-full bg-brand-bg text-xs font-semibold text-brand-text"
             >
-              Show {filtered.length} Fragrances
+              Show {filtered.length} Products
             </button>
           </div>
         </div>

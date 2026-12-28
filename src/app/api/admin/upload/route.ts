@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       .toLowerCase()
       .replace(/[^a-z0-9-_]+/g, "-")
       .slice(0, 48);
-    const filename = `${safeBase || "perfume"}-${crypto
+    const filename = `${safeBase || "product"}-${crypto
       .randomBytes(4)
       .toString("hex")}${ext}`;
     const key = `${UPLOAD_PREFIX}/${filename}`;

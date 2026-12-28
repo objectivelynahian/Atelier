@@ -58,7 +58,7 @@ export function createSeedDatabase(): Database {
       name: "Signature",
       slug: "signature",
       sortOrder: 2,
-      tagline: "House Icons",
+      tagline: "Studio Icons",
       description: "Flagship designs crafted in small batches.",
       image: "/images/collections/men.webp",
     },
@@ -99,7 +99,7 @@ export function createSeedDatabase(): Database {
       brand: "Atelier Studio",
       description:
         "Wheel-thrown matte stoneware vessel finished in a warm neutral glaze. Ideal for minimalist interiors and studio desks.",
-      images: ["/images/products/creed-aventus-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: true,
       isFeatured: true,
       isBestSeller: true,
@@ -123,7 +123,7 @@ export function createSeedDatabase(): Database {
       brand: "Atelier Studio",
       description:
         "Mouth-blown borosilicate carafe with balanced proportions and a clean pouring spout.",
-      images: ["/images/products/baccarat-rouge-540-extrait-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: true,
       isFeatured: true,
       isBestSeller: true,
@@ -147,7 +147,7 @@ export function createSeedDatabase(): Database {
       brand: "Atelier Home",
       description:
         "Breathable washed linen throw woven in a relaxed natural texture for year-round comfort.",
-      images: ["/images/products/dior-sauvage-elixir-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: true,
       isFeatured: true,
       isBestSeller: true,
@@ -171,7 +171,7 @@ export function createSeedDatabase(): Database {
       brand: "Atelier Objects",
       description:
         "Solid brushed brass catchall tray machined with softly chamfered edges for everyday essentials.",
-      images: ["/images/products/bleu-de-chanel-edp-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: true,
       isFeatured: true,
       isBestSeller: true,
@@ -195,7 +195,7 @@ export function createSeedDatabase(): Database {
       brand: "Atelier Objects",
       description:
         "Hand-sanded white oak display stand treated with natural plant oil to highlight the grain.",
-      images: ["/images/products/tom-ford-oud-wood-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: true,
       isFeatured: false,
       isBestSeller: false,
@@ -219,7 +219,7 @@ export function createSeedDatabase(): Database {
       brand: "Atelier Home",
       description:
         "Minimalist slate coaster set with recessed cork backing to protect fine wood and stone surfaces.",
-      images: ["/images/products/parfums-de-marly-layton-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: true,
       isFeatured: false,
       isBestSeller: false,
@@ -243,7 +243,7 @@ export function createSeedDatabase(): Database {
       brand: "Atelier Goods",
       description:
         "Structured heavyweight cotton canvas tote featuring reinforced box stitching and an interior slip pocket.",
-      images: ["/images/products/acqua-di-gio-parfum-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: true,
       isFeatured: false,
       isBestSeller: false,
@@ -261,13 +261,13 @@ export function createSeedDatabase(): Database {
       updatedAt: isoMonthsAgo(0, 3),
     },
     {
-      id: "prod-stone-diffuser-08",
+      id: "prod-travertine-holder-08",
       slug: "stone-holder-08",
       name: "Travertine Holder 08",
       brand: "Atelier Goods",
       description:
         "Honed natural travertine holder carved from a single stone block with unique organic veining.",
-      images: ["/images/products/mfk-grand-soir-main.webp"],
+      images: ["/images/product-placeholder.svg"],
       inStock: false,
       isFeatured: false,
       isBestSeller: false,
@@ -300,8 +300,8 @@ export function createSeedDatabase(): Database {
     { productId: "prod-slate-coaster-06", collectionId: "col-new-season" },
     { productId: "prod-canvas-tote-07", collectionId: "col-signature" },
     { productId: "prod-canvas-tote-07", collectionId: "col-new-season" },
-    { productId: "prod-stone-diffuser-08", collectionId: "col-limited" },
-    { productId: "prod-stone-diffuser-08", collectionId: "col-new-season" },
+    { productId: "prod-travertine-holder-08", collectionId: "col-limited" },
+    { productId: "prod-travertine-holder-08", collectionId: "col-new-season" },
   ];
 
   const offers: Offer[] = [
@@ -352,7 +352,7 @@ export function createSeedDatabase(): Database {
           productId: "prod-ceramic-vessel-01",
           productName: "Ceramic Vessel 01",
           brand: "Atelier Studio",
-          image: "/images/products/creed-aventus-main.webp",
+          image: "/images/product-placeholder.svg",
           size: 250,
           listUnitPrice: 1150,
           unitPrice: 978,
@@ -393,7 +393,7 @@ export function createSeedDatabase(): Database {
           productId: "prod-glass-carafe-02",
           productName: "Glass Carafe 02",
           brand: "Atelier Studio",
-          image: "/images/products/baccarat-rouge-540-extrait-main.webp",
+          image: "/images/product-placeholder.svg",
           size: 500,
           listUnitPrice: 2200,
           unitPrice: 2200,
@@ -434,7 +434,7 @@ export function createSeedDatabase(): Database {
           productId: "prod-linen-throw-03",
           productName: "Linen Throw 03",
           brand: "Atelier Home",
-          image: "/images/products/dior-sauvage-elixir-main.webp",
+          image: "/images/product-placeholder.svg",
           size: 100,
           listUnitPrice: 920,
           unitPrice: 828,

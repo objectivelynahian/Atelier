@@ -154,7 +154,7 @@ async function resetTestSchema(): Promise<void> {
     [
       TEST_PRODUCT_ID,
       "test-checkout-product",
-      "Test Fragrance",
+      "Test Product",
       "Test House",
       "Integration fixture product",
       JSON.stringify(["/images/test.webp"]),
@@ -176,7 +176,7 @@ async function resetTestSchema(): Promise<void> {
     [
       TEST_OOS_PRODUCT_ID,
       "test-checkout-product-oos",
-      "Out Of Stock Fragrance",
+      "Out Of Stock Product",
       "Test House",
       "Integration fixture out-of-stock product",
       JSON.stringify(["/images/test-oos.webp"]),

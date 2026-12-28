@@ -559,7 +559,7 @@ export default function AdminDashboardPage() {
               <h3 className="font-serif text-xl text-brand-bg">
                 Top Perfumes in {selectedReport.label}
               </h3>
-              {selectedReport.topPerfumes.length === 0 ? (
+              {selectedReport.topProducts.length === 0 ? (
                 <p className="mt-4 text-xs text-brand-bg/55">
                   No delivered perfumes in this month yet.
                 </p>
@@ -574,7 +574,7 @@ export default function AdminDashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-brand-bg/[0.08] tabular-nums">
-                    {selectedReport.topPerfumes.slice(0, 8).map((p) => (
+                    {selectedReport.topProducts.slice(0, 8).map((p) => (
                       <tr key={p.productId}>
                         <td className="py-2">
                           <span className="font-medium text-brand-bg">

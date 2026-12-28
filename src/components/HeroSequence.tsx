@@ -17,10 +17,10 @@ export function HeroSequence() {
       ? hero.slides
       : [
           {
-            headline: "Choose Your Own",
-            accent: "Fragrance.",
+            headline: "Thoughtfully Crafted",
+            accent: "Everyday Goods.",
             subtext:
-              "Authentic luxury perfume decants hand-poured in Bangladesh.",
+              "Curated studio essentials designed for modern living.",
           },
         ];
 
@@ -37,7 +37,7 @@ export function HeroSequence() {
 
   const showVideo = hero.mediaType === "video" && !videoFailed && Boolean(hero.videoSrc);
   const quote =
-    hero.quote?.trim() || "Perfume is the art that makes memory speak.";
+    hero.quote?.trim() || "Good design is as little design as possible.";
 
   useEffect(() => {
     const video = videoRef.current;
@@ -179,7 +179,7 @@ export function HeroSequence() {
     <section
       id="hero"
       ref={sectionRef}
-      aria-label="Atelier Signature Fragrance Hero"
+      aria-label="Atelier Hero"
       className="relative flex min-h-[calc(100svh-6.25rem)] w-full flex-col justify-between overflow-hidden bg-brand-bg lg:min-h-[calc(100svh-4rem)]"
     >
       {/* === HERO MEDIA STAGE (Video + Graceful Image Fallback) === */}
@@ -199,14 +199,14 @@ export function HeroSequence() {
             preload="auto"
             onError={() => setVideoFailed(true)}
             onTimeUpdate={handleTimeUpdate}
-            aria-label="Atelier amber luxury perfume bottle uncapping and spraying fine fragrance mist"
+            aria-label="Atelier hero media"
             className="h-full w-full object-cover object-center lg:object-[63%_center]"
           />
         ) : (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={hero.imageSrc}
-            alt="Atelier luxury perfume bottle"
+            alt="Atelier hero media"
             fetchPriority="high"
             className="h-full w-full object-cover object-center lg:object-[63%_center]"
           />
@@ -234,7 +234,7 @@ export function HeroSequence() {
       <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-between px-5 pb-7 pt-6 sm:px-8 lg:px-10 lg:py-16">
         <div ref={copyWrapRef} className="my-auto max-w-xl">
           <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brand-text">
-            Dhaka · Authentic Luxury Decants
+            Thoughtfully Crafted Everyday Goods
           </p>
 
           <div ref={copyTextRef}>

@@ -49,9 +49,9 @@ export async function POST(req: Request) {
       name,
       slug,
       sortOrder: maxOrder + 1,
-      tagline: (body.tagline ?? "Curated Fragrances").trim(),
+      tagline: (body.tagline ?? "Curated Products").trim(),
       description: (
-        body.description ?? `Curated ${name} luxury fragrance decants.`
+        body.description ?? `Curated ${name} collection.`
       ).trim(),
       image: body.image?.trim() || "/images/collections/exclusive.webp",
     };

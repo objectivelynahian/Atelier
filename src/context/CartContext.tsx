@@ -24,8 +24,9 @@ import { VARIANT_SIZES } from "@/types/store";
 const STORAGE_KEY = "atelier_cart_v2";
 
 /**
- * Carts saved before the 6 ml → 5 ml change still contain size 6. Normalise
- * them to 5 ml (merging duplicates) so old sessions keep working.
+ * Carts saved before legacy size values changed still contain old entries.
+ * Normalise them to the current size (merging duplicates) so old sessions
+ * keep working.
  */
 function normalizePersistedCartItems(raw: unknown): CartLine[] {
   if (!Array.isArray(raw)) return [];
@@ -251,7 +252,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (hitCap) {
         toast.info(`Maximum ${MAX_ITEM_QUANTITY} units allowed per item.`);
       } else if (!options?.silent) {
-        toast.success(`Added ${product.brand} ${product.name} (${size} ml)`);
+        toast.success(`Added ${product.brand} ${product.name} (Size ${size})`);
       }
       if (options?.openCart) {
         setIsDrawerOpen(true);

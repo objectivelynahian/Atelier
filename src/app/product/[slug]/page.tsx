@@ -14,14 +14,15 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { products } = await getPublicStorefrontData();
+  const { products, settings } = await getPublicStorefrontData();
   const product = products.find((p) => p.slug === slug);
-  if (!product) return { title: "Perfume Not Found" };
+  if (!product) return { title: "Product Not Found" };
   return {
-    title: `${product.brand} ${product.name} Decant`,
+    title: `${product.brand} ${product.name}`,
     description:
       product.tagline ||
-      `${product.brand} ${product.name} authentic 5 ml, 10 ml, 15 ml & 30 ml perfume decant in Bangladesh.`,
+      product.description ||
+      `${product.brand} ${product.name} available at ${settings.storeName}.`,
   };
 }
 

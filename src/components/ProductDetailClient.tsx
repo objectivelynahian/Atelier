@@ -7,7 +7,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Droplets,
   Minus,
   Plus,
   ShieldCheck,
@@ -24,7 +23,6 @@ import {
   formatBDT,
   getDiscountPercent,
   getEffectivePrice,
-  getSprayEstimate,
 } from "@/lib/utils";
 import type { VariantSize, PublicProduct } from "@/types/store";
 
@@ -206,7 +204,7 @@ export function ProductDetailClient({
           )}
         </div>
 
-        {/* === RIGHT: DETAILS, DECANT SELECTOR & ACTIONS === */}
+        {/* === RIGHT: DETAILS, SIZE SELECTOR & ACTIONS === */}
         <div className="lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -259,24 +257,20 @@ export function ProductDetailClient({
                 </span>
               </>
             )}
-            <span className="ml-auto text-xs text-brand-bg/60">
-              {getSprayEstimate(variant.size)}
-            </span>
           </div>
 
           <p className="mt-5 text-sm leading-relaxed text-brand-bg/[0.78] sm:text-[15px]">
             {product.description}
           </p>
 
-          {/* 4-Size Decant Selector (PRD §3.5) */}
+          {/* Size Selector (PRD §3.5) */}
           <div className="mt-7">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold tracking-[0.14em] text-brand-bg">
-                Select Decant Size
+                Select Size
               </p>
               <span className="inline-flex items-center gap-1 text-xs text-brand-accent-dark">
-                <Droplets className="h-3.5 w-3.5" />
-                {variant.size} ml glass atomizer
+                Size {variant.size}
               </span>
             </div>
 
@@ -307,7 +301,9 @@ export function ProductDetailClient({
                         -{vDisc}%
                       </span>
                     )}
-                    <span className="block font-serif text-2xl">{v.size} ml</span>
+                    <span className="block font-serif text-2xl">
+                      Size {v.size}
+                    </span>
                     <span
                       className={`mt-1 block text-xs font-semibold tabular-nums ${
                         active ? "text-brand-text" : "text-brand-bg/75"
@@ -327,8 +323,8 @@ export function ProductDetailClient({
               <div className="rounded-xl border border-red-900/15 bg-red-50/80 px-5 py-4 text-sm text-red-900">
                 <p className="font-semibold">Out of Stock</p>
                 <p className="mt-0.5 text-xs text-red-900/75">
-                  This fragrance is currently out of stock. Explore related
-                  scents below or request to restock.
+                  This product is currently out of stock. Explore related items
+                  below or request to restock.
                 </p>
               </div>
             ) : (

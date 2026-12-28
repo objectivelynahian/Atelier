@@ -45,7 +45,7 @@ export default function CartPage() {
           <p className="mt-2 text-sm text-brand-text/70">
             {itemCount === 0
               ? "Your bag is currently empty."
-              : `${itemCount} decant${itemCount === 1 ? "" : "s"} selected`}
+              : `${itemCount} item${itemCount === 1 ? "" : "s"} selected`}
           </p>
         </div>
       </section>
@@ -61,7 +61,7 @@ export default function CartPage() {
               Nothing in your bag yet
             </h2>
             <p className="mt-2 text-sm text-brand-bg/65">
-              Start with a 5 ml discovery vial or explore our best sellers.
+              Browse our full collection or explore our best sellers.
             </p>
             <Link
               href="/shop"
@@ -117,7 +117,7 @@ export default function CartPage() {
                           </Link>
                           <div className="mt-1 flex items-center gap-2 text-xs tabular-nums">
                             <span className="font-medium text-brand-bg">
-                              {formatBDT(row.unitPrice)} / vial
+                              {formatBDT(row.unitPrice)} / item
                             </span>
                             {hasDisc && (
                               <span className="text-brand-bg/40 line-through">
@@ -134,7 +134,7 @@ export default function CartPage() {
 
                         <div className="flex flex-wrap items-center gap-3">
                           <select
-                            aria-label="Select decant size"
+                            aria-label="Select size"
                             value={row.item.size}
                             onChange={(e) =>
                               updateItemSize(
@@ -147,7 +147,7 @@ export default function CartPage() {
                           >
                             {VARIANT_SIZES.map((s) => (
                               <option key={s} value={s}>
-                                {s} ml
+                                Size {s}
                               </option>
                             ))}
                           </select>

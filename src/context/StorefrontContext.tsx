@@ -55,13 +55,13 @@ const DEFAULT_HOMEPAGE: HomepageConfig = {
     mediaType: "video",
     videoSrc: "/api/images/media/video/atelier-hero.mp4",
     imageSrc: "/api/images/media/video/atelier-hero-poster.webp",
-    quote: "Perfume is the art that makes memory speak.",
+    quote: "Good design is as little design as possible.",
     slides: [
       {
-        headline: "Choose Your Own",
-        accent: "Fragrance.",
+        headline: "Thoughtfully Crafted",
+        accent: "Everyday Goods.",
         subtext:
-          "Authentic designer and niche perfumes hand-poured in Bangladesh across 5 ml, 10 ml, 15 ml, and 30 ml crystal atomizers.",
+          "Curated studio essentials designed with honest materials for modern living.",
       },
     ],
     ctaText: "Shop Now",

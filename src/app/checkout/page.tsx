@@ -737,7 +737,7 @@ function CheckoutInner() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-brand-bg/65">
-                      Pay in cash when your {settings.storeName} decants arrive.
+                      Pay in cash when your {settings.storeName} order arrives.
                     </p>
                   </div>
                 </label>
@@ -991,7 +991,7 @@ function CheckoutInner() {
                         {row.product.name}
                       </p>
                       <p className="text-xs text-brand-bg/60">
-                        {row.size} ml × {row.quantity}
+                        Size {row.size} × {row.quantity}
                       </p>
                     </div>
                     <span className="shrink-0 text-sm font-semibold tabular-nums">

@@ -73,14 +73,14 @@ export default async function HomePage() {
               </h2>
               <p className="mt-2 max-w-lg text-sm text-brand-bg/[0.68]">
                 {homepage.sectionMeta?.collections?.subtitle ||
-                  "Curated fragrance wardrobes tailored for Bangladesh's climate and every occasion."}
+                  "Curated categories tailored for everyday living."}
               </p>
             </div>
             <Link
               href="/shop"
               className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-brand-bg underline-offset-4 hover:underline"
             >
-              <span>Shop All {products.length} Fragrances</span>
+              <span>Shop All {products.length} Products</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -95,7 +95,7 @@ export default async function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={col.image || "/images/collections/exclusive.webp"}
-                  alt={`${col.name} perfume collection`}
+                  alt={`${col.name} collection`}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
@@ -134,7 +134,7 @@ export default async function HomePage() {
                 </h2>
                 <p className="mt-1.5 text-sm text-brand-bg/65">
                   {homepage.sectionMeta?.featured?.subtitle ||
-                    "Hand-picked signature scents curated by Atelier."}
+                    "Hand-picked highlights from our current catalog."}
                 </p>
               </div>
               <Link
@@ -165,7 +165,7 @@ export default async function HomePage() {
               </h2>
               <p className="mt-1.5 text-sm text-brand-bg/65">
                 {homepage.sectionMeta?.newArrivals?.subtitle ||
-                  "Freshly arrived designer and niche flacons ready to decant."}
+                  "Freshly added pieces from our latest release."}
               </p>
             </div>
             <Link
@@ -196,7 +196,7 @@ export default async function HomePage() {
                 </h2>
                 <p className="mt-1.5 text-sm text-brand-bg/65">
                   {homepage.sectionMeta?.bestSellers?.subtitle ||
-                    "Bangladesh's most-requested luxury fragrance decants."}
+                    "Our most-requested studio essentials."}
                 </p>
               </div>
               <Link

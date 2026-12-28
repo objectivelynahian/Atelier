@@ -60,7 +60,7 @@ export interface CustomerMonthSummary {
   totalSpent: number; // delivered product revenue + total order value
 }
 
-export interface PerfumeSalesRow {
+export interface ProductSalesRow {
   productId: string;
   productName: string;
   brand: string;
@@ -88,7 +88,7 @@ export interface MonthlyReport {
   statusCounts: Record<OrderStatus, number>;
   orders: Order[];
   customers: CustomerMonthSummary[];
-  topPerfumes: PerfumeSalesRow[];
+  topProducts: ProductSalesRow[];
   topSizes: SizeSalesRow[];
   revenueBySource: { source: OrderSource; revenue: number; orders: number }[];
   revenueByPayment: {
@@ -174,7 +174,7 @@ export function computeMonthlyReport(
   let cost = 0;
 
   const customerMap = new Map<string, CustomerMonthSummary>();
-  const perfumeMap = new Map<string, PerfumeSalesRow>();
+  const productMap = new Map<string, ProductSalesRow>();
   const sizeMap = new Map<VariantSize, SizeSalesRow>([
     [100, { size: 100, unitsSold: 0, revenue: 0 }],
     [250, { size: 250, unitsSold: 0, revenue: 0 }],
@@ -242,7 +242,7 @@ export function computeMonthlyReport(
         const lineRev = Math.round(item.unitPrice * item.quantity * discountRatio);
         const lineCost = (item.costPrice ?? 0) * item.quantity;
 
-        const perf = perfumeMap.get(item.productId) ?? {
+        const perf = productMap.get(item.productId) ?? {
           productId: item.productId,
           productName: item.productName,
           brand: item.brand,
@@ -253,7 +253,7 @@ export function computeMonthlyReport(
         perf.unitsSold += item.quantity;
         perf.revenue += lineRev;
         perf.profit += lineRev - lineCost;
-        perfumeMap.set(item.productId, perf);
+        productMap.set(item.productId, perf);
 
         const sz = sizeMap.get(item.size);
         if (sz) {
@@ -301,7 +301,7 @@ export function computeMonthlyReport(
     customers: [...customerMap.values()].sort(
       (a, b) => b.totalSpent - a.totalSpent || b.orderCount - a.orderCount
     ),
-    topPerfumes: [...perfumeMap.values()].sort(
+    topProducts: [...productMap.values()].sort(
       (a, b) => b.unitsSold - a.unitsSold || b.revenue - a.revenue
     ),
     topSizes: [...sizeMap.values()].sort((a, b) => b.unitsSold - a.unitsSold),
@@ -344,8 +344,8 @@ export function computeAllTimeBestSellers(
   orders: Order[],
   products: Product[],
   limit = 6
-): PerfumeSalesRow[] {
-  const map = new Map<string, PerfumeSalesRow>();
+): ProductSalesRow[] {
+  const map = new Map<string, ProductSalesRow>();
   for (const order of orders) {
     if (order.status !== "delivered") continue;
     const rev = getOrderProductRevenue(order);

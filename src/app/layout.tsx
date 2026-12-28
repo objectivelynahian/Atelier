@@ -11,15 +11,15 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    default: "Atelier — Luxury Perfume Decants in Bangladesh | 5 ml – 30 ml",
+    default: "Atelier — Thoughtfully crafted everyday goods",
     template: "%s | Atelier",
   },
   description:
-    "Discover authentic designer and niche perfume decants in 5 ml, 10 ml, 15 ml, and 30 ml sizes. Hand-poured in Bangladesh with Cash on Delivery & manual bKash.",
+    "Discover thoughtfully curated everyday goods from Atelier with secure checkout and reliable delivery.",
   openGraph: {
-    title: "Atelier — Choose Your Own Fragrance.",
+    title: "Atelier — Thoughtfully crafted everyday goods",
     description:
-      "Authentic luxury fragrances decanted into 5 ml, 10 ml, 15 ml & 30 ml crystal atomizers. Delivery across Bangladesh (৳80 Dhaka / ৳130 Nationwide).",
+      "Thoughtfully curated everyday goods from Atelier with secure checkout and reliable delivery.",
     type: "website",
     locale: "en_BD",
     siteName: "Atelier",

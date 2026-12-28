@@ -32,7 +32,7 @@ function gradeDeepTeal(rawBuffer, width, height) {
   const edgeG = 33 / 255;
   const edgeB = 30 / 255;
 
-  // Velvet emerald-teal radial studio glow behind bottle: #0D4740 (13, 71, 64)
+  // Velvet emerald-teal radial studio glow behind hero subject: #0D4740 (13, 71, 64)
   const spotR = 13 / 255;
   const spotG = 71 / 255;
   const spotB = 64 / 255;
@@ -63,7 +63,7 @@ function gradeDeepTeal(rawBuffer, width, height) {
       // Stronger shadow pull in dark background areas; gentle screen lift in mist
       const shadowPull = smoothstep(0.24, 0.03, lum) * neutralFactor;
 
-      // Subtle radial emerald studio glow behind the bottle, fading cleanly to edge color
+      // Subtle radial emerald studio glow behind the subject, fading cleanly to edge color
       const dx = (nx - 0.48) * 1.15;
       const dy = (ny - 0.44) * 1.35;
       const distSq = dx * dx + dy * dy;

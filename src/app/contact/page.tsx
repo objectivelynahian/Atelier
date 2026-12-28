@@ -19,7 +19,7 @@ export default function ContactPage() {
       return;
     }
     setSent(true);
-    toast.success("Message received by our Dhaka concierge!");
+    toast.success("Message received by our support team!");
   };
 
   return (
@@ -27,14 +27,14 @@ export default function ContactPage() {
       <section className="border-b border-brand-accent/20 bg-brand-bg text-brand-text">
         <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 lg:px-10">
           <p className="text-xs font-medium tracking-[0.18em] text-brand-text">
-            Fragrance Concierge
+            Customer Care
           </p>
           <h1 className="mt-2 font-serif text-4xl font-light sm:text-5xl">
             Contact {settings.storeName}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-brand-text/70">
-            Need a personal fragrance recommendation, corporate gift set, or
-            order update? Reach our Dhaka team anytime.
+            Need a personal recommendation, gift order, or order update? Reach
+            our team anytime.
           </p>
         </div>
       </section>
@@ -43,7 +43,7 @@ export default function ContactPage() {
         <div className="space-y-6 lg:col-span-5">
           <div className="rounded-2xl border border-brand-bg/[0.12] bg-white p-7">
             <h2 className="font-serif text-2xl text-brand-bg">
-              Dhaka Studio &amp; Support
+              Customer Support
             </h2>
             <ul className="mt-5 space-y-4 text-sm text-brand-bg/80">
               <li className="flex items-start gap-3">
@@ -97,8 +97,8 @@ export default function ContactPage() {
                   Thank You, {name}
                 </h2>
                 <p className="mt-2 text-sm text-brand-bg/70">
-                  Our fragrance concierge has received your message and will
-                  reply shortly.
+                  Our support team has received your message and will reply
+                  shortly.
                 </p>
                 <button
                   type="button"
@@ -116,7 +116,7 @@ export default function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <h2 className="font-serif text-3xl font-light text-brand-bg">
-                  Send a Note to Our Concierge
+                  Send a Note to Our Team
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -166,7 +166,7 @@ export default function ContactPage() {
                     required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Ask for a scent recommendation, gift box, or help with an order..."
+                    placeholder="Ask for a product recommendation, gift wrapping, or help with an order..."
                     className="mt-1.5 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/40 px-3.5 py-2.5 text-sm focus:border-brand-bg focus:bg-white focus:outline-none"
                   />
                 </div>

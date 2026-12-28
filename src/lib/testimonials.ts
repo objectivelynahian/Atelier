@@ -12,7 +12,7 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
     name: "Tanvir Ahmed",
     photo: null,
     comment:
-      "The Aventus decant smells exactly like my retail bottle, and the atomizer sprays like a dream. Ordered on Friday and it reached Dhanmondi the next afternoon.",
+      "The ceramic vessel looks exactly like the photos, and the glaze feels beautifully finished. Ordered on Friday and it arrived two days later.",
     active: true,
   },
   {
@@ -20,7 +20,7 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
     name: "Nusrat Jahan",
     photo: null,
     comment:
-      "Baccarat Rouge 540 has been my signature for years. Atelier's 10 ml is the first decant that kept the full projection and that gorgeous saffron opening.",
+      "The glass carafe has become a daily fixture in our kitchen. Atelier's attention to detail and packaging made the whole order effortless.",
     active: true,
   },
   {
@@ -28,7 +28,7 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
     name: "Mahmudul Hasan",
     photo: null,
     comment:
-      "I was nervous about blind-buying oud online, but the 5 ml sampler let me live with it for a week. Genuine juice, beautiful glass, and no leaks in transit.",
+      "I was nervous about ordering online, but the size options and clear product photos made it easy. Everything arrived sealed and well protected.",
     active: true,
   },
   {
@@ -36,7 +36,7 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
     name: "Sadia Afrin",
     photo: null,
     comment:
-      "Beautifully packed, sealed, and clearly labelled. The Delina Exclusif decant lasted me a full month of daily wear. Already planning my next order.",
+      "Beautifully packed and clearly labelled. The linen throw feels substantial and has held up perfectly after several washes. Already planning my next order.",
     active: true,
   },
   {
@@ -44,7 +44,7 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
     name: "Farhan Chowdhury",
     photo: null,
     comment:
-      "Finally a local store that treats decants like luxury products. Fast concierge replies, honest advice on performance, and cash on delivery made it effortless.",
+      "Finally a local store that treats everyday objects like considered design pieces. Fast replies, helpful advice, and cash on delivery made it effortless.",
     active: true,
   },
   {
@@ -52,7 +52,7 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
     name: "Maliha Rahman",
     photo: null,
     comment:
-      "Ordered three 5 ml decants to compare before committing to a full bottle. Each one arrived sealed and labelled with the batch date. This is how decanting should be done.",
+      "Ordered three pieces to compare finishes before settling on one. Each arrived carefully packed and exactly as described. This is how online shopping should be done.",
     active: true,
   },
 ];

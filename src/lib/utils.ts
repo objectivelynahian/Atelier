@@ -41,21 +41,6 @@ export function formatBDT(amount: number): string {
   return `${sign}৳${Math.abs(rounded).toLocaleString("en-IN")}`;
 }
 
-export function getSprayEstimate(size: number): string {
-  switch (size) {
-    case 5:
-      return "~70 sprays";
-    case 10:
-      return "~145 sprays";
-    case 15:
-      return "~220 sprays";
-    case 30:
-      return "~450 sprays";
-    default:
-      return `~${size * 14} sprays`;
-  }
-}
-
 export const MAX_ITEM_QUANTITY = 10;
 
 export function sanitizeQuantity(

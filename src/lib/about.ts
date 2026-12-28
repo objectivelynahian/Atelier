@@ -6,28 +6,28 @@ import type { AboutConfig } from "@/types/store";
  * created before the about page became editable).
  */
 export const DEFAULT_ABOUT: AboutConfig = {
-  heroEyebrow: "Our Maison · Dhaka, Bangladesh",
-  heroHeadline: "Haute Parfumerie, Made Accessible Without Compromise.",
+  heroEyebrow: "Our Studio",
+  heroHeadline: "Thoughtfully Designed Everyday Goods.",
   heroIntro:
-    "Atelier was born in Dhaka with a singular belief: you should never have to blind-buy a ৳35,000 bottle just to discover how a legendary scent evolves on your skin.",
-  storyHeadline: "100% Genuine Juice. Precision Hand-Poured.",
+    "Atelier brings together considered essentials made with honest materials and lasting utility for modern spaces.",
+  storyHeadline: "Small-Batch Craft. Lasting Utility.",
   storyBody:
-    "Every decant at Atelier is drawn fresh to order from verified retail bottles sourced from authorized European and Middle Eastern distributors. We never dilute, alter, or pre-fill vials months in advance—ensuring crisp top notes and full extrait longevity.",
+    "Every Atelier piece is produced in small batches using carefully sourced materials and time-tested techniques. We focus on clean proportions, durable finishes, and objects made to be used every day.",
   imageSrc: "/images/collections/exclusive.webp",
   pillars: [
     {
-      title: "Verified Authentic",
+      title: "Considered Materials",
       description:
-        "Batch-checked retail bottles from 10+ prestigious houses.",
+        "Sourced for durability, texture, and everyday performance.",
     },
     {
-      title: "4 Precision Sizes",
+      title: "Flexible Options",
       description:
-        "5 ml, 10 ml, 15 ml & 30 ml thick-walled fine-mist glass.",
+        "Available across sizes and finishes to suit your space.",
     },
     {
-      title: "Leak-Proof Craft",
-      description: "PTFE-sealed threads and cushioned gift-ready packaging.",
+      title: "Built to Last",
+      description: "Quality-checked construction and protective packaging.",
     },
   ],
   ctaText: "Explore Our Collection",

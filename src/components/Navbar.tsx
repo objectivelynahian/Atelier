@@ -156,7 +156,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setSearchOpen((v) => !v)}
-            aria-label="Search fragrances"
+            aria-label="Search products"
             aria-expanded={searchOpen}
             className="inline-flex h-10 items-center gap-2 rounded-full border border-brand-accent/25 bg-white/[0.04] px-3 text-xs text-brand-text/85 transition hover:border-brand-accent/60 hover:text-brand-text"
           >
@@ -194,7 +194,7 @@ export function Navbar() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by perfume or brand (Creed Aventus, Baccarat Rouge, Dior, Oud Wood...)"
+                placeholder="Search by product or brand..."
                 className="w-full bg-transparent text-sm text-brand-text placeholder-brand-text/45 focus:outline-none"
                 autoFocus
               />
@@ -218,12 +218,12 @@ export function Navbar() {
             <div className="mt-4 border-t border-white/10 pt-3">
               <p className="mb-2.5 text-[11px] font-medium text-brand-text/70">
                 {query.trim()
-                  ? `Matching fragrances (${suggestions.length})`
-                  : "Popular decants"}
+                  ? `Matching products (${suggestions.length})`
+                  : "Popular products"}
               </p>
               {suggestions.length === 0 ? (
                 <p className="py-4 text-sm text-brand-text/60">
-                  No perfumes match &ldquo;{query}&rdquo;.
+                  No products match &ldquo;{query}&rdquo;.
                 </p>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -256,7 +256,7 @@ export function Navbar() {
                             {formatBDT(effPrice)}
                           </p>
                           <p className="text-[10px] text-brand-text/50">
-                            from {startVar.size} ml
+                            from Size {startVar.size}
                           </p>
                         </div>
                       </Link>

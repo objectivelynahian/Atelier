@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   }
   if (lines.length === 0) {
     return NextResponse.json(
-      { error: "Add at least one perfume item to the order." },
+      { error: "Add at least one product item to the order." },
       { status: 400 }
     );
   }
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
         const line = lines[i];
         const product = productsById.get(line.productId);
         if (!product) {
-          throw new Error("Selected perfume not found.");
+          throw new Error("Selected product not found.");
         }
         const variant =
           product.variants.find((v) => v.size === line.size) ??

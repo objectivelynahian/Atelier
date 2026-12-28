@@ -18,6 +18,11 @@ export function ProductCard({ product }: ProductCardProps) {
   const effectivePrice = getEffectivePrice(startingVariant, product.offer);
   const discountPct = getDiscountPercent(startingVariant, product.offer);
   const hasDiscount = discountPct > 0;
+  const variantSizes = product.variants.map((variant) => variant.size);
+  const sizeRange =
+    variantSizes.length > 1
+      ? `${Math.min(...variantSizes)} – ${Math.max(...variantSizes)}`
+      : `${variantSizes[0] ?? ""}`;
 
   return (
     <article className="group flex flex-col">
@@ -30,7 +35,7 @@ export function ProductCard({ product }: ProductCardProps) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={product.images[0]}
-            alt={`${product.brand} ${product.name} decant`}
+            alt={`${product.brand} ${product.name}`}
             loading="lazy"
             className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
               !product.inStock ? "opacity-75 grayscale-[25%]" : ""
@@ -81,7 +86,7 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
             )}
           </div>
-          <span className="text-[11px] text-brand-bg/50">5 – 30 ml</span>
+          <span className="text-[11px] text-brand-bg/50">Sizes {sizeRange}</span>
         </div>
       </div>
     </article>

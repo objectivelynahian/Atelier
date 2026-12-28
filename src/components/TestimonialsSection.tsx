@@ -6,7 +6,7 @@ import type { Testimonial } from "@/types/store";
 
 function initialsFor(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "SZ";
+  if (parts.length === 0) return "AT";
   const first = parts[0]?.[0] ?? "";
   const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
   return `${first}${last}`.toUpperCase();
@@ -85,7 +85,7 @@ function TestimonialCard({
 export function TestimonialsSection({
   testimonials,
   title = "Testimonials",
-  subtitle = "Authentic impressions from fragrance lovers across Bangladesh.",
+  subtitle = "Notes and impressions from our customers.",
 }: {
   testimonials: Testimonial[];
   title?: string;

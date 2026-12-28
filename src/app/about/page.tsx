@@ -6,7 +6,7 @@ import { readDb } from "@/lib/db";
 export const metadata: Metadata = {
   title: "About Atelier",
   description:
-    "How Atelier brings authentic luxury designer and niche perfume decants to fragrance lovers across Bangladesh.",
+    "Learn how Atelier curates and crafts thoughtfully designed everyday goods for customers across Bangladesh.",
 };
 
 const PILLAR_ICONS = [ShieldCheck, Droplets, Sparkles];
@@ -38,7 +38,7 @@ export default async function AboutPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={about.imageSrc || "/images/collections/exclusive.webp"}
-              alt="Atelier hand-decanted luxury glass vials"
+              alt="Atelier thoughtfully crafted everyday goods"
               className="h-full w-full object-cover"
             />
           </div>

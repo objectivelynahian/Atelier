@@ -75,8 +75,8 @@ export function Footer() {
             />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-brand-text/[0.68]">
-            Bangladesh&apos;s curated house for authentic luxury perfume decants in
-            5 ml, 10 ml, 15 ml, and 30 ml crystal atomizers.
+            Thoughtfully curated everyday goods for modern living, designed
+            with honest materials and lasting utility.
           </p>
           <div className="mt-6 flex items-center gap-4 text-xs font-medium text-brand-text">
             {settings.instagramUrl && (
@@ -102,7 +102,7 @@ export function Footer() {
             )}
             <span className="text-brand-text/40">/</span>
             <Link href="/contact" className="transition hover:text-white">
-              Concierge
+              Support
             </Link>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function Footer() {
 
         <div>
           <h3 className="text-xs font-semibold tracking-[0.16em] text-brand-text">
-            Maison &amp; Policies
+            Company &amp; Policies
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-brand-text/75">
             <li>
@@ -169,7 +169,7 @@ export function Footer() {
 
         <div>
           <h3 className="text-xs font-semibold tracking-[0.16em] text-brand-text">
-            Dhaka Concierge
+            Customer Care
           </h3>
           <ul className="mt-4 space-y-3 text-sm text-brand-text/75">
             <li className="flex items-start gap-2.5">
@@ -194,14 +194,11 @@ export function Footer() {
       <div className="border-t border-brand-accent/15">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-3 px-5 py-5 text-xs text-brand-text/50 sm:flex-row sm:px-8 lg:px-10">
           <p>
-            © {new Date().getFullYear()} {settings.storeName} Bangladesh. All
-            rights reserved.
+            © {new Date().getFullYear()} {settings.storeName}. All rights
+            reserved.
           </p>
           <div className="flex items-center gap-5">
-            <span>
-              Decants are independently rebottled from genuine original
-              fragrances.
-            </span>
+            <span>Product names and brands are used for identification only.</span>
           </div>
         </div>
       </div>

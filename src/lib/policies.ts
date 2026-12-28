@@ -11,15 +11,15 @@ import type { PoliciesConfig } from "@/types/store";
  *   - "- Item" starts a bulleted list.
  */
 export const DEFAULT_POLICIES: PoliciesConfig = {
-  privacyPolicy: `Atelier respects your privacy and collects only the information needed to prepare, deliver, and support your fragrance order.
+  privacyPolicy: `Atelier respects your privacy and collects only the information needed to prepare, deliver, and support your order.
 
 ## Information we collect
 - Contact details you provide at checkout: name, phone number, email address, and delivery address.
-- Order information such as products, decant sizes, payment method, and order history.
+- Order information such as products, sizes, payment method, and order history.
 - Messages you choose to send us on WhatsApp, email, or social media.
 
 ## How we use your information
-- To confirm orders, hand-decant your fragrances, and arrange delivery through our courier partners.
+- To confirm orders, prepare your items, and arrange delivery through our courier partners.
 - To verify manual bKash payments and process refunds where applicable.
 - To answer questions, resolve delivery issues, and improve our service.
 
@@ -40,8 +40,8 @@ For privacy questions, reach the Atelier concierge using the phone number or ema
 
   termsOfService: `By placing an order with Atelier you agree to these terms. Please read them before checking out.
 
-## Products and decants
-Atelier sells authentic designer and niche fragrances hand-decanted to order into 5 ml, 10 ml, 15 ml, and 30 ml atomizers. Bottles, caps, and packaging may differ from the original retail presentation. Product photography is indicative; slight colour and label variations can occur between batches.
+## Products and orders
+Atelier sells carefully curated everyday goods across multiple sizes and finishes. Product photography is indicative; slight colour, texture, and finish variations can occur between batches.
 
 ## Pricing and payment
 All prices are listed in Bangladeshi Taka (BDT) and may change without notice. We accept Cash on Delivery and manual bKash. Orders are confirmed only after our team verifies the order by phone or message.
@@ -56,7 +56,7 @@ Delivery timelines are estimates and depend on your area and courier operations.
 You agree not to misuse this website, submit false orders, or attempt to disrupt our service. Content on this site, including photography and text, belongs to Atelier and may not be reused without permission.
 
 ## Limitation of liability
-To the extent permitted by law, Atelier is not liable for indirect or consequential loss arising from the use of our products or website. Fragrance preferences and skin reactions vary; please patch-test unfamiliar scents.
+To the extent permitted by law, Atelier is not liable for indirect or consequential loss arising from the use of our products or website. Product care and material suitability vary; please review product details before use.
 
 ## Governing law
 These terms are governed by the laws of Bangladesh, and any dispute will be subject to the courts of Dhaka.
@@ -64,20 +64,20 @@ These terms are governed by the laws of Bangladesh, and any dispute will be subj
 ## Changes
 We may update these terms from time to time. The version published on this page applies to orders placed after it goes live.`,
 
-  returnsRefunds: `Because fragrance decants are hygiene-sensitive, we can only accept returns in limited circumstances. Your statutory rights are not affected.
+  returnsRefunds: `We can only accept returns in limited circumstances. Your statutory rights are not affected.
 
 ## Eligible returns
-- The wrong product or decant size was delivered.
-- The item arrived damaged, leaking, or with a broken atomizer.
+- The wrong product or size was delivered.
+- The item arrived damaged, defective, or incomplete.
 - The item is confirmed by our team to be defective.
 
 ## Reporting a problem
 Contact the Atelier concierge within 48 hours of delivery with your order number, photographs, and a short unboxing video where possible. Items reported after this window may not be eligible.
 
 ## What we cannot accept
-- Opened, used, or partially sprayed decants.
-- Change-of-mind returns on fragrance, for hygiene and safety reasons.
-- Items damaged after delivery or stored in direct sunlight or heat.
+- Opened, used, or assembled items.
+- Change-of-mind returns on used or opened products, for hygiene and safety reasons.
+- Items damaged after delivery or stored improperly.
 
 ## Exchanges
 Where stock allows, we will replace an eligible item with the same product and size. If a replacement is unavailable, a refund will be offered.

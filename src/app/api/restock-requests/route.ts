@@ -98,7 +98,7 @@ export async function POST(req: Request) {
 
   if (!created) {
     return NextResponse.json(
-      { error: "That fragrance could not be found." },
+      { error: "That product could not be found." },
       { status: 404 }
     );
   }

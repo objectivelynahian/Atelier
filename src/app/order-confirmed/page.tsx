@@ -113,7 +113,7 @@ function OrderConfirmedInner() {
           </h1>
           <p className="mt-2 text-sm text-brand-bg/65">
             We couldn&apos;t locate that order number. You can continue browsing
-            our fragrances below.
+            our products below.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
@@ -215,7 +215,7 @@ function OrderConfirmedInner() {
                     {item.brand} {item.productName}
                   </p>
                   <p className="text-xs text-brand-bg/60">
-                    {item.size} ml × {item.quantity}
+                    Size {item.size} × {item.quantity}
                   </p>
                 </div>
                 <span className="shrink-0 font-semibold tabular-nums">

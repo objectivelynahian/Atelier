@@ -410,7 +410,7 @@ export async function createReceiptPdf({
   for (const item of order.items) {
     const nameLines = wrapText(item.productName, helvBold, 9, 300);
     const metaLines = wrapText(
-      `${item.brand} - ${item.size} ml decant`,
+      `${item.brand} - Size ${item.size}`,
       helv,
       7.8,
       300
@@ -560,7 +560,7 @@ export async function createReceiptPdf({
   y -= 15;
   page.drawText(
     toPdfText(
-      "Every decant is hand-poured from verified original flacons and sealed for safe delivery."
+      "Every item is carefully checked, securely packed, and ready for safe delivery."
     ),
     {
       x: MARGIN,

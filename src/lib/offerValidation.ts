@@ -55,7 +55,7 @@ export function validateOfferInput(
       scope === "product" &&
       !db.products.some((product) => product.id === targetId)
     ) {
-      return { error: "The selected perfume no longer exists." };
+      return { error: "The selected product no longer exists." };
     }
     if (
       scope === "collection" &&
@@ -103,7 +103,7 @@ export function validateOfferInput(
 
   const product = db.products.find((item) => item.id === targetId);
   if (!product) {
-    return { error: "The selected perfume no longer exists." };
+    return { error: "The selected product no longer exists." };
   }
 
   if (!Array.isArray(raw.prices)) {
@@ -118,7 +118,7 @@ export function validateOfferInput(
     const candidate = entry as { size?: unknown; price?: unknown };
     const size = Number(candidate.size) as VariantSize;
     if (!VARIANT_SIZES.includes(size)) {
-      return { error: "Invalid decant size in the offer." };
+      return { error: "Invalid size in the offer." };
     }
     if (prices.some((price) => price.size === size)) {
       return { error: "Each size can only appear once." };
@@ -129,11 +129,11 @@ export function validateOfferInput(
     }
     const variant = product.variants.find((item) => item.size === size);
     if (!variant) {
-      return { error: `No ${size} ml variant exists for this perfume.` };
+      return { error: `No ${size} variant exists for this product.` };
     }
     if (price > variant.price) {
       return {
-        error: `The ${size} ml sale price cannot exceed its normal price.`,
+        error: `The ${size} sale price cannot exceed its normal price.`,
       };
     }
     prices.push({ size, price });

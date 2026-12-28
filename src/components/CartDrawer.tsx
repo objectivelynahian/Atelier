@@ -170,7 +170,7 @@ export function CartDrawer() {
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <select
-                                aria-label="Change decant size"
+                                aria-label="Change size"
                                 value={row.item.size}
                                 onChange={(e) =>
                                   updateItemSize(
@@ -183,7 +183,7 @@ export function CartDrawer() {
                               >
                                 {VARIANT_SIZES.map((s) => (
                                   <option key={s} value={s}>
-                                    {s} ml
+                                    Size {s}
                                   </option>
                                 ))}
                               </select>

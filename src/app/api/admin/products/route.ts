@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   const brand = (body.brand ?? "").trim();
   if (!name || !brand) {
     return NextResponse.json(
-      { error: "Perfume name and brand are required." },
+      { error: "Product name and brand are required." },
       { status: 400 }
     );
   }
@@ -69,14 +69,14 @@ export async function POST(req: Request) {
   const variants = normalizeVariants(body.variants ?? []);
   if (variants.some((v) => v.price <= 0)) {
     return NextResponse.json(
-      { error: "Please enter a valid price (> 0) for all four sizes (5, 10, 15, 30 ml)." },
+      { error: "Please enter a valid price (> 0) for all sizes." },
       { status: 400 }
     );
   }
 
   const product = await mutateDb((db) => {
     const now = new Date().toISOString();
-    const baseSlug = slugify(`${brand}-${name}`) || `perfume-${Date.now()}`;
+    const baseSlug = slugify(`${brand}-${name}`) || `product-${Date.now()}`;
     let slug = baseSlug;
     let suffix = 2;
     while (db.products.some((p) => p.slug === slug)) {
@@ -97,7 +97,7 @@ export async function POST(req: Request) {
       images:
         images.length > 0
           ? images
-          : ["/images/products/creed-aventus-main.webp"],
+          : ["/images/product-placeholder.svg"],
       inStock: body.inStock ?? true,
       isFeatured: Boolean(body.isFeatured),
       isBestSeller: Boolean(body.isBestSeller),
@@ -248,7 +248,7 @@ export async function PATCH(req: Request) {
         const name = (row.name ?? "").trim();
         if (!brand || !name) continue;
 
-        const baseSlug = slugify(`${brand}-${name}`) || `perfume-${Date.now()}`;
+        const baseSlug = slugify(`${brand}-${name}`) || `product-${Date.now()}`;
         let slug = baseSlug;
         let suffix = 2;
         while (db.products.some((p) => p.slug === slug)) {
@@ -263,7 +263,7 @@ export async function PATCH(req: Request) {
           brand,
           description: `${brand} ${name}.`,
           images: [
-            row.imageUrl?.trim() || "/images/products/creed-aventus-main.webp",
+            row.imageUrl?.trim() || "/images/product-placeholder.svg",
           ],
           inStock: true, // PRD §4.3: Imported products start as in stock
           isFeatured: false,

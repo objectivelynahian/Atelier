@@ -154,7 +154,7 @@ export async function createPublicOrder(
       const product = productsById.get(line.productId);
       if (!product) {
         throw new OrderValidationError(
-          "One of the perfumes in your cart is no longer available.",
+          "One of the products in your cart is no longer available.",
           400
         );
       }
@@ -167,7 +167,7 @@ export async function createPublicOrder(
       const variant = product.variants.find((v) => v.size === line.size);
       if (!variant) {
         throw new OrderValidationError(
-          `Invalid decant size (${line.size} ml) for ${product.name}.`,
+          `Invalid size (${line.size}) for ${product.name}.`,
           400
         );
       }
