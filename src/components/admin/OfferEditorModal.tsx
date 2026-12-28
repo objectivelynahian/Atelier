@@ -4,10 +4,8 @@ import { useState } from "react";
 import { Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { formatBDT } from "@/lib/utils";
-import { VARIANT_SIZES } from "@/types/store";
 import type {
   Collection,
-  VariantSize,
   Offer,
   OfferScope,
   Product,
@@ -47,11 +45,8 @@ export function OfferEditorModal({
       ? String(offer.percentage)
       : ""
   );
-  const [prices, setPrices] = useState<Record<VariantSize, string>>(() => {
-    const initial = { 100: "", 250: "", 500: "", 1000: "" } as Record<
-      VariantSize,
-      string
-    >;
+  const [prices, setPrices] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
     for (const entry of offer?.prices ?? []) {
       initial[entry.size] = String(entry.price);
     }
@@ -79,7 +74,7 @@ export function OfferEditorModal({
     if (scope !== "store" && !targetId) {
       toast.error(
         scope === "product"
-          ? "Choose a perfume for this offer."
+          ? "Choose a product for this offer."
           : "Choose a collection for this offer."
       );
       return;
@@ -101,24 +96,22 @@ export function OfferEditorModal({
       payload.percentage = pct;
     } else {
       if (!selectedProduct) {
-        toast.error("Choose a perfume before setting size prices.");
+        toast.error("Choose a product before setting size prices.");
         return;
       }
       const sizePrices = [];
-      for (const size of VARIANT_SIZES) {
-        const raw = prices[size].trim();
+      for (const variant of selectedProduct.variants) {
+        const size = variant.size;
+        const raw = (prices[size] ?? "").trim();
         if (!raw) continue;
         const value = Number(raw);
-        const base = selectedProduct.variants.find(
-          (variant) => variant.size === size
-        );
         if (!Number.isInteger(value) || value <= 0) {
-          toast.error(`${size} ml price must be a whole number above 0.`);
+          toast.error(`${size} price must be a whole number above 0.`);
           return;
         }
-        if (base && value > base.price) {
+        if (value > variant.price) {
           toast.error(
-            `${size} ml sale price cannot exceed ${formatBDT(base.price)}.`
+            `${size} sale price cannot exceed ${formatBDT(variant.price)}.`
           );
           return;
         }
@@ -311,39 +304,39 @@ export function OfferEditorModal({
                 the normal price also means no discount.
               </p>
               <div className="mt-2 space-y-2 rounded-lg border border-brand-bg/10 bg-white p-3">
-                {VARIANT_SIZES.map((size) => {
-                  const base = selectedProduct?.variants.find(
-                    (variant) => variant.size === size
-                  );
-                  return (
+                {selectedProduct?.variants.length ? (
+                  selectedProduct.variants.map((variant) => (
                     <div
-                      key={size}
+                      key={variant.size}
                       className="flex items-center justify-between gap-3"
                     >
                       <div>
-                        <p className="text-xs font-semibold">{size} ml</p>
+                        <p className="text-xs font-semibold">{variant.size}</p>
                         <p className="text-[10px] text-brand-bg/50">
-                          Normal:{" "}
-                          {base ? formatBDT(base.price) : "Select a perfume"}
+                          Normal: {formatBDT(variant.price)}
                         </p>
                       </div>
                       <input
                         type="number"
                         min={1}
                         step={1}
-                        value={prices[size]}
+                        value={prices[variant.size] ?? ""}
                         onChange={(event) =>
                           setPrices((prev) => ({
                             ...prev,
-                            [size]: event.target.value,
+                            [variant.size]: event.target.value,
                           }))
                         }
                         placeholder="No sale"
                         className="h-9 w-28 rounded border border-brand-bg/20 px-2 text-xs tabular-nums"
                       />
                     </div>
-                  );
-                })}
+                  ))
+                ) : (
+                  <p className="text-xs text-brand-bg/55">
+                    Select a product to see its sizes.
+                  </p>
+                )}
               </div>
             </div>
           )}

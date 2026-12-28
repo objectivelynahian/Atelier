@@ -173,7 +173,7 @@ export default function AdminOrderDetailPage() {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-brand-bg/[0.12] text-brand-bg/55">
-                    <th className="py-2.5">Perfume</th>
+                    <th className="py-2.5">Product</th>
                     <th className="py-2.5">Size</th>
                     <th className="py-2.5 text-right">Qty</th>
                     <th className="py-2.5 text-right">Unit Price</th>
@@ -190,7 +190,7 @@ export default function AdminOrderDetailPage() {
                         </p>
                         <p className="text-[11px] text-brand-accent-dark">{item.brand}</p>
                       </td>
-                      <td className="py-3 font-medium">{item.size} ml</td>
+                      <td className="py-3 font-medium">{item.size}</td>
                       <td className="py-3 text-right">{item.quantity}</td>
                       <td className="py-3 text-right">
                         {formatBDT(item.unitPrice)}

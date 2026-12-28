@@ -315,7 +315,7 @@ export default function AdminCollectionsPage() {
               {/* Product Assignments (PRD §4.4) */}
               <div className="border-t border-brand-bg/10 pt-4">
                 <p className="text-xs font-semibold text-brand-bg">
-                  Assigned Perfumes ({assignedIds.length} of {products.length})
+                  Assigned Products ({assignedIds.length} of {products.length})
                 </p>
                 <div className="mt-3 grid max-h-96 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
                   {products.map((p) => {

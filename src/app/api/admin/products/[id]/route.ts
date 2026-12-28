@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
-import { VARIANT_SIZES, type Product, type ProductVariant } from "@/types/store";
+import { parseProductVariants } from "@/lib/variants";
+import type { Product, ProductVariant } from "@/types/store";
 
 export async function PATCH(
   req: Request,
@@ -18,6 +19,18 @@ export async function PATCH(
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  let nextVariants: ProductVariant[] | null = null;
+  if (body.variants !== undefined) {
+    const parsedVariants = parseProductVariants(body.variants);
+    if ("error" in parsedVariants) {
+      return NextResponse.json(
+        { error: parsedVariants.error },
+        { status: 400 }
+      );
+    }
+    nextVariants = parsedVariants.variants;
   }
 
   const updated = await mutateDb((db) => {
@@ -68,27 +81,8 @@ export async function PATCH(
     if (body.tagline !== undefined) prod.tagline = body.tagline;
     if (body.attributes !== undefined) prod.attributes = body.attributes;
 
-    if (Array.isArray(body.variants)) {
-      prod.variants = VARIANT_SIZES.map((size) => {
-        const incoming = body.variants!.find((v) => Number(v.size) === size);
-        const existing = prod.variants.find((v) => v.size === size);
-        const price = Math.max(
-          1,
-          Math.round(Number(incoming?.price ?? existing?.price ?? 0))
-        );
-        const rawCost = incoming?.costPrice;
-        const costPrice =
-          rawCost !== null && rawCost !== undefined && Number(rawCost) >= 0
-            ? Math.round(Number(rawCost))
-            : null;
-
-        const out: ProductVariant = {
-          size,
-          price,
-          costPrice,
-        };
-        return out;
-      });
+    if (nextVariants) {
+      prod.variants = nextVariants;
     }
 
     if (Array.isArray(body.collectionIds)) {

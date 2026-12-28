@@ -10,33 +10,36 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { slugify } from "@/lib/utils";
+import { formatBDT, slugify } from "@/lib/utils";
 
 interface CsvImportModalProps {
   onClose: () => void;
   onImported: () => Promise<void>;
 }
 
+interface ParsedSize {
+  name: string;
+  price: number;
+  valid: boolean;
+}
+
 interface ParsedRow {
   rowNumber: number;
   brand: string;
   name: string;
-  price5: number;
-  price10: number;
-  price15: number;
-  price30: number;
+  sizes: ParsedSize[];
   errors: string[];
   matchedImageUrl: string | null;
 }
 
-const TEMPLATE_CSV = [
-  "brand,perfume_name,5ml,10ml,15ml,30ml",
-  "Xerjoff,Naxos,1650,2650,3850,7400",
-  "Nishane,Hacivat,1550,2480,3600,6950",
-  "Giorgio Armani,Stronger With You Intensely,580,940,1360,2600",
-].join("\n");
+const TEMPLATE_SIZE_COLUMNS = ["size1", "size2", "size3", "size4", "size5"];
 
-const TEMPLATE_COLUMNS = ["brand", "perfume_name", "5ml", "10ml", "15ml", "30ml"];
+const TEMPLATE_CSV = [
+  ["brand", "product_name", ...TEMPLATE_SIZE_COLUMNS].join(","),
+  ["Atelier Studio", "Ceramic Vessel 01", 650, 1150, 1850, 3200, 4200].join(","),
+  ["Atelier Studio", "Glass Carafe 02", 780, 1380, 2200, 3900, 5100].join(","),
+  ["Atelier Home", "Linen Throw 03", 920, 1650, 2600, 4400, 5800].join(","),
+].join("\n");
 
 function parseCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -59,6 +62,7 @@ function parseCsvLine(line: string): string[] {
 
 export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
   const [rows, setRows] = useState<ParsedRow[]>([]);
+  const [sizeColumns, setSizeColumns] = useState<string[]>([]);
   const [uploadedMap, setUploadedMap] = useState<Record<string, string>>({});
   const [uploadingImgs, setUploadingImgs] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -83,7 +87,7 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "atelier-products-template.csv";
+    a.download = "products-template.csv";
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -97,45 +101,69 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
       .filter(Boolean);
 
     if (lines.length < 2) {
-      toast.error("CSV file must include a header row and at least one product row.");
-      return;
-    }
-
-    const header = parseCsvLine(lines[0]).map((c) => c.toLowerCase());
-    if (header.join(",") !== TEMPLATE_COLUMNS.join(",")) {
-      setRows([]);
       toast.error(
-        "Unsupported CSV header. Use the current 5ml template: brand, perfume_name, 5ml, 10ml, 15ml, 30ml."
+        "CSV file must include a header row and at least one product row."
       );
       return;
     }
+
+    const rawHeader = parseCsvLine(lines[0]);
+    if (
+      rawHeader.length < 3 ||
+      rawHeader[0].toLowerCase() !== "brand" ||
+      rawHeader[1].toLowerCase() !== "product_name"
+    ) {
+      setRows([]);
+      setSizeColumns([]);
+      toast.error(
+        "Unsupported CSV header. Start with brand, product_name, followed by one or more size columns (e.g. brand, product_name, size1, size2, size3, size4, size5)."
+      );
+      return;
+    }
+
+    const sizeNames = rawHeader.slice(2).map((column) => column.trim());
+    if (sizeNames.some((name) => !name)) {
+      setRows([]);
+      setSizeColumns([]);
+      toast.error("Every size column needs a header name.");
+      return;
+    }
+    if (new Set(sizeNames).size !== sizeNames.length) {
+      setRows([]);
+      setSizeColumns([]);
+      toast.error("Size column names must be unique.");
+      return;
+    }
+
+    setSizeColumns(sizeNames);
 
     const parsed: ParsedRow[] = [];
     for (let i = 1; i < lines.length; i++) {
       const cols = parseCsvLine(lines[i]);
       const brand = cols[0] ?? "";
       const name = cols[1] ?? "";
-      const price5 = Number(cols[2]);
-      const price10 = Number(cols[3]);
-      const price15 = Number(cols[4]);
-      const price30 = Number(cols[5]);
-
       const errors: string[] = [];
       if (!brand) errors.push("Missing brand");
-      if (!name) errors.push("Missing perfume name");
-      if (!Number.isFinite(price5) || price5 <= 0) errors.push("Invalid 5ml price");
-      if (!Number.isFinite(price10) || price10 <= 0) errors.push("Invalid 10ml price");
-      if (!Number.isFinite(price15) || price15 <= 0) errors.push("Invalid 15ml price");
-      if (!Number.isFinite(price30) || price30 <= 0) errors.push("Invalid 30ml price");
+      if (!name) errors.push("Missing product name");
+
+      const sizes: ParsedSize[] = sizeNames.map((sizeName, index) => {
+        const raw = (cols[index + 2] ?? "").trim();
+        const parsedPrice = Number(raw);
+        const valid =
+          raw !== "" && Number.isFinite(parsedPrice) && parsedPrice > 0;
+        if (!valid) errors.push(`Invalid price for ${sizeName}`);
+        return {
+          name: sizeName,
+          price: Math.round(parsedPrice),
+          valid,
+        };
+      });
 
       parsed.push({
         rowNumber: i + 1,
         brand,
         name,
-        price5,
-        price10,
-        price15,
-        price30,
+        sizes,
         errors,
         matchedImageUrl: matchImageForRow(brand, name, uploadedMap),
       });
@@ -201,10 +229,11 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
           rows: validRows.map((r) => ({
             brand: r.brand,
             name: r.name,
-            price5: r.price5,
-            price10: r.price10,
-            price15: r.price15,
-            price30: r.price30,
+            variants: r.sizes.map((size) => ({
+              size: size.name,
+              price: size.price,
+              costPrice: null,
+            })),
             imageUrl: r.matchedImageUrl,
           })),
         }),
@@ -215,7 +244,9 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
         return;
       }
       await onImported();
-      toast.success(`Imported ${json.count ?? validRows.length} perfume(s) as In Stock`);
+      toast.success(
+        `Imported ${json.count ?? validRows.length} product(s) as In Stock`
+      );
       onClose();
     } finally {
       setImporting(false);
@@ -228,11 +259,12 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
         <div className="flex items-center justify-between border-b border-brand-bg/[0.12] bg-white px-6 py-4">
           <div>
             <h2 className="font-serif text-2xl text-brand-bg">
-              Bulk Import Perfumes via CSV
+              Bulk Import Products via CSV
             </h2>
             <p className="text-xs text-brand-bg/60">
-              Columns: brand, perfume_name, 5ml, 10ml, 15ml, 30ml · Imported
-              perfumes start as In Stock.
+              Columns: brand, product_name, followed by size columns. Each size
+              column header becomes the size name. Imported products start as
+              In Stock.
             </p>
           </div>
           <button
@@ -251,8 +283,8 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
             <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-4">
               <p className="text-xs font-semibold">1. Download Template</p>
               <p className="mt-1 text-[11px] text-brand-bg/60">
-                Exact 6-column CSV template with brand, perfume name, and four
-                size prices.
+                Example CSV with brand, product_name, and size columns. Rename
+                or add as many size columns as needed.
               </p>
               <button
                 type="button"
@@ -284,8 +316,8 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
             <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-4">
               <p className="text-xs font-semibold">3. Bulk Product Images</p>
               <p className="mt-1 text-[11px] text-brand-bg/60">
-                Name images by perfume name (e.g. <code>naxos.jpg</code>) to
-                auto-match rows.
+                Name images by product name (e.g.{" "}
+                <code>ceramic-vessel.jpg</code>) to auto-match rows.
               </p>
               <label className="mt-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-brand-accent bg-[#F7F3EB] px-3 text-xs font-semibold text-brand-bg hover:border-brand-bg">
                 <ImagePlus className="h-3.5 w-3.5" />
@@ -334,11 +366,12 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
                       <th className="py-2 pr-2">Row</th>
                       <th className="py-2 pr-2">Image</th>
                       <th className="py-2 pr-2">Brand</th>
-                      <th className="py-2 pr-2">Perfume</th>
-                      <th className="py-2 pr-2 text-right">5ml</th>
-                      <th className="py-2 pr-2 text-right">10ml</th>
-                      <th className="py-2 pr-2 text-right">15ml</th>
-                      <th className="py-2 pr-2 text-right">30ml</th>
+                      <th className="py-2 pr-2">Product</th>
+                      {sizeColumns.map((sizeName) => (
+                        <th key={sizeName} className="py-2 pr-2 text-right">
+                          {sizeName}
+                        </th>
+                      ))}
                       <th className="py-2">Status</th>
                     </tr>
                   </thead>
@@ -367,18 +400,14 @@ export function CsvImportModal({ onClose, onImported }: CsvImportModalProps) {
                         </td>
                         <td className="py-2 pr-2 font-medium">{r.brand || "—"}</td>
                         <td className="py-2 pr-2">{r.name || "—"}</td>
-                        <td className="py-2 pr-2 text-right">
-                          {Number.isFinite(r.price5) ? `৳${r.price5}` : "—"}
-                        </td>
-                        <td className="py-2 pr-2 text-right">
-                          {Number.isFinite(r.price10) ? `৳${r.price10}` : "—"}
-                        </td>
-                        <td className="py-2 pr-2 text-right">
-                          {Number.isFinite(r.price15) ? `৳${r.price15}` : "—"}
-                        </td>
-                        <td className="py-2 pr-2 text-right">
-                          {Number.isFinite(r.price30) ? `৳${r.price30}` : "—"}
-                        </td>
+                        {r.sizes.map((size, index) => (
+                          <td
+                            key={`${r.rowNumber}-${sizeColumns[index] ?? index}`}
+                            className="py-2 pr-2 text-right"
+                          >
+                            {size.valid ? formatBDT(size.price) : "—"}
+                          </td>
+                        ))}
                         <td className="py-2">
                           {r.errors.length === 0 ? (
                             <span className="font-semibold text-emerald-800">

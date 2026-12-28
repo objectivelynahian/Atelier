@@ -539,7 +539,7 @@ export default function AdminDashboardPage() {
                     className="flex items-center justify-between rounded-lg bg-[#F7F3EB]/70 px-3 py-2"
                   >
                     <span className="font-semibold text-brand-bg">
-                      {row.size} ml
+                      {row.size}
                     </span>
                     <span className="text-brand-bg/70">
                       {row.unitsSold} sold
@@ -679,7 +679,7 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="py-2.5 pr-3 text-brand-bg/75">
                         {ord.items
-                          .map((i) => `${i.productName} (${i.size}ml ×${i.quantity})`)
+                          .map((i) => `${i.productName} (${i.size} ×${i.quantity})`)
                           .join(", ")}
                       </td>
                       <td className="py-2.5 pr-3">

@@ -26,9 +26,9 @@ const SECTIONS: {
 }[] = [
   {
     scope: "product",
-    title: "Perfume Offers",
+    title: "Product Offers",
     description:
-      "Highest priority. The first matching perfume offer overrides collection and store offers for that perfume.",
+      "Highest priority. The first matching offer of a product overrides collection and store offers for that perfume.",
   },
   {
     scope: "collection",
@@ -174,7 +174,7 @@ export default function AdminOffersPage() {
       return "No sizes discounted (exclusion)";
     }
     return offer.prices
-      .map((entry) => `${entry.size} ml ${formatBDT(entry.price)}`)
+      .map((entry) => `${entry.size} ${formatBDT(entry.price)}`)
       .join(" · ");
   };
 
@@ -186,7 +186,7 @@ export default function AdminOffersPage() {
             Offers
           </h1>
           <p className="mt-1 text-xs text-brand-bg/65">
-            Control store discounts. Perfume offers override collection offers,
+            Control store discounts. Product offers override collection offers,
             which override store-wide offers. Within each section, higher rows
             win ties.
           </p>

@@ -277,7 +277,7 @@ function mapProduct(row: Row): Product {
     isFeatured: Boolean(row.is_featured),
     isBestSeller: Boolean(row.is_best_seller),
     variants: ((row.variants as ProductVariant[]) ?? []).map((variant) => ({
-      size: variant.size,
+      size: String(variant.size),
       price: Number(variant.price),
       costPrice:
         variant.costPrice === null || variant.costPrice === undefined
@@ -334,7 +334,10 @@ function mapOffer(row: Row): Offer {
       row.percentage === null || row.percentage === undefined
         ? null
         : Number(row.percentage),
-    prices: (row.prices as Offer["prices"]) ?? [],
+    prices: ((row.prices as Offer["prices"]) ?? []).map((entry) => ({
+      size: String(entry.size),
+      price: Number(entry.price),
+    })),
     sortOrder: Number(row.sort_order),
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
@@ -361,7 +364,10 @@ function mapOrder(row: Row): Order {
     paymentStatus: row.payment_status as Order["paymentStatus"],
     source: row.source as Order["source"],
     createdBy: row.created_by as Order["createdBy"],
-    items: (row.items as OrderItem[]) ?? [],
+    items: ((row.items as OrderItem[]) ?? []).map((item) => ({
+      ...item,
+      size: String(item.size),
+    })),
     subtotal: Number(row.subtotal),
     discount: Number(row.discount),
     deliveryCharge: Number(row.delivery_charge),

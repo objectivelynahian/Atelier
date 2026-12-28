@@ -3,30 +3,8 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
 import { slugify } from "@/lib/utils";
-import { VARIANT_SIZES, type Product, type ProductVariant } from "@/types/store";
-
-function normalizeVariants(raw: Partial<ProductVariant>[]): ProductVariant[] {
-  return VARIANT_SIZES.map((size) => {
-    const found = raw.find((v) => Number(v.size) === size);
-    const price = Math.max(0, Math.round(Number(found?.price) || 0));
-    const costRaw =
-      found?.costPrice !== null &&
-      found?.costPrice !== undefined &&
-      String(found.costPrice) !== ""
-        ? Math.round(Number(found.costPrice))
-        : null;
-    const costPrice =
-      costRaw !== null && Number.isFinite(costRaw) && costRaw >= 0
-        ? costRaw
-        : null;
-
-    return {
-      size,
-      price,
-      costPrice,
-    };
-  });
-}
+import { parseProductVariants } from "@/lib/variants";
+import type { Product, ProductVariant } from "@/types/store";
 
 export async function POST(req: Request) {
   const session = await getAdminSession();
@@ -66,13 +44,14 @@ export async function POST(req: Request) {
     );
   }
 
-  const variants = normalizeVariants(body.variants ?? []);
-  if (variants.some((v) => v.price <= 0)) {
+  const parsedVariants = parseProductVariants(body.variants ?? []);
+  if ("error" in parsedVariants) {
     return NextResponse.json(
-      { error: "Please enter a valid price (> 0) for all sizes." },
+      { error: parsedVariants.error },
       { status: 400 }
     );
   }
+  const variants = parsedVariants.variants;
 
   const product = await mutateDb((db) => {
     const now = new Date().toISOString();
@@ -159,10 +138,7 @@ export async function PATCH(req: Request) {
     rows?: {
       brand: string;
       name: string;
-      price5: number;
-      price10: number;
-      price15: number;
-      price30: number;
+      variants?: unknown;
       imageUrl?: string | null;
     }[];
   };
@@ -239,15 +215,47 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "No valid rows to import." }, { status: 400 });
     }
 
+    const preparedRows: {
+      brand: string;
+      name: string;
+      variants: ProductVariant[];
+      imageUrl: string;
+    }[] = [];
+
+    for (let index = 0; index < rows.length; index += 1) {
+      const row = rows[index];
+      const brand = (row.brand ?? "").trim();
+      const name = (row.name ?? "").trim();
+      if (!brand || !name) continue;
+      const parsedVariants = parseProductVariants(row.variants);
+      if ("error" in parsedVariants) {
+        return NextResponse.json(
+          { error: `Row ${index + 1}: ${parsedVariants.error}` },
+          { status: 400 }
+        );
+      }
+      preparedRows.push({
+        brand,
+        name,
+        variants: parsedVariants.variants,
+        imageUrl:
+          row.imageUrl?.trim() || "/images/product-placeholder.svg",
+      });
+    }
+
+    if (preparedRows.length === 0) {
+      return NextResponse.json(
+        { error: "No valid rows to import." },
+        { status: 400 }
+      );
+    }
+
     const imported = await mutateDb((db) => {
       const created: Product[] = [];
       const now = new Date().toISOString();
 
-      for (const row of rows) {
-        const brand = (row.brand ?? "").trim();
-        const name = (row.name ?? "").trim();
-        if (!brand || !name) continue;
-
+      for (const row of preparedRows) {
+        const { brand, name } = row;
         const baseSlug = slugify(`${brand}-${name}`) || `product-${Date.now()}`;
         let slug = baseSlug;
         let suffix = 2;
@@ -262,18 +270,11 @@ export async function PATCH(req: Request) {
           name,
           brand,
           description: `${brand} ${name}.`,
-          images: [
-            row.imageUrl?.trim() || "/images/product-placeholder.svg",
-          ],
+          images: [row.imageUrl],
           inStock: true, // PRD §4.3: Imported products start as in stock
           isFeatured: false,
           isBestSeller: false,
-          variants: [
-            { size: 100, price: Math.round(Number(row.price5)), costPrice: null },
-            { size: 250, price: Math.round(Number(row.price10)), costPrice: null },
-            { size: 500, price: Math.round(Number(row.price15)), costPrice: null },
-            { size: 1000, price: Math.round(Number(row.price30)), costPrice: null },
-          ],
+          variants: row.variants,
           attributes: null,
           category: null,
           edition: null,

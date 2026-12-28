@@ -70,7 +70,7 @@ export interface ProductSalesRow {
 }
 
 export interface SizeSalesRow {
-  size: VariantSize;
+  size: string;
   unitsSold: number;
   revenue: number;
 }
@@ -175,12 +175,7 @@ export function computeMonthlyReport(
 
   const customerMap = new Map<string, CustomerMonthSummary>();
   const productMap = new Map<string, ProductSalesRow>();
-  const sizeMap = new Map<VariantSize, SizeSalesRow>([
-    [100, { size: 100, unitsSold: 0, revenue: 0 }],
-    [250, { size: 250, unitsSold: 0, revenue: 0 }],
-    [500, { size: 500, unitsSold: 0, revenue: 0 }],
-    [1000, { size: 1000, unitsSold: 0, revenue: 0 }],
-  ]);
+  const sizeMap = new Map<string, SizeSalesRow>();
 
   const sourceMap = new Map<
     OrderSource,
@@ -255,11 +250,14 @@ export function computeMonthlyReport(
         perf.profit += lineRev - lineCost;
         productMap.set(item.productId, perf);
 
-        const sz = sizeMap.get(item.size);
-        if (sz) {
-          sz.unitsSold += item.quantity;
-          sz.revenue += lineRev;
-        }
+        const sz = sizeMap.get(item.size) ?? {
+          size: item.size,
+          unitsSold: 0,
+          revenue: 0,
+        };
+        sz.unitsSold += item.quantity;
+        sz.revenue += lineRev;
+        sizeMap.set(item.size, sz);
       }
     }
 

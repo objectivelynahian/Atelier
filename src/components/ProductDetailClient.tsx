@@ -24,7 +24,7 @@ import {
   getDiscountPercent,
   getEffectivePrice,
 } from "@/lib/utils";
-import type { VariantSize, PublicProduct } from "@/types/store";
+import type { PublicProduct } from "@/types/store";
 
 interface ProductDetailClientProps {
   product: PublicProduct;
@@ -42,7 +42,9 @@ export function ProductDetailClient({
   const [activeImg, setActiveImg] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
-  const [selectedSize, setSelectedSize] = useState<VariantSize>(250);
+  const [selectedSize, setSelectedSize] = useState<string>(
+    product.variants[0]?.size ?? ""
+  );
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [restockOpen, setRestockOpen] = useState(false);
@@ -270,7 +272,7 @@ export function ProductDetailClient({
                 Select Size
               </p>
               <span className="inline-flex items-center gap-1 text-xs text-brand-accent-dark">
-                Size {variant.size}
+                {variant.size}
               </span>
             </div>
 
@@ -302,7 +304,7 @@ export function ProductDetailClient({
                       </span>
                     )}
                     <span className="block font-serif text-2xl">
-                      Size {v.size}
+                      {v.size}
                     </span>
                     <span
                       className={`mt-1 block text-xs font-semibold tabular-nums ${

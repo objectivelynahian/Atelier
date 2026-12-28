@@ -18,11 +18,9 @@ export function ProductCard({ product }: ProductCardProps) {
   const effectivePrice = getEffectivePrice(startingVariant, product.offer);
   const discountPct = getDiscountPercent(startingVariant, product.offer);
   const hasDiscount = discountPct > 0;
-  const variantSizes = product.variants.map((variant) => variant.size);
-  const sizeRange =
-    variantSizes.length > 1
-      ? `${Math.min(...variantSizes)} – ${Math.max(...variantSizes)}`
-      : `${variantSizes[0] ?? ""}`;
+  const sizeLabel = product.variants
+    .map((variant) => variant.size)
+    .join(" · ");
 
   return (
     <article className="group flex flex-col">
@@ -86,7 +84,9 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
             )}
           </div>
-          <span className="text-[11px] text-brand-bg/50">Sizes {sizeRange}</span>
+          <span className="max-w-[55%] truncate text-[11px] text-brand-bg/50">
+            {sizeLabel}
+          </span>
         </div>
       </div>
     </article>

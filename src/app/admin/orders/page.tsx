@@ -224,7 +224,7 @@ function OrdersListInner() {
                       <td className="max-w-[240px] px-4 py-3.5 text-brand-bg/75">
                         <span className="line-clamp-1">
                           {ord.items
-                            .map((i) => `${i.productName} ${i.size}ml ×${i.quantity}`)
+                            .map((i) => `${i.productName} (${i.size}) ×${i.quantity}`)
                             .join(", ")}
                         </span>
                       </td>

@@ -19,7 +19,6 @@ import type {
   PublicProduct,
   PublicVariant,
 } from "@/types/store";
-import { VARIANT_SIZES } from "@/types/store";
 
 const STORAGE_KEY = "atelier_cart_v2";
 
@@ -38,9 +37,12 @@ function normalizePersistedCartItems(raw: unknown): CartLine[] {
     const item = entry as Partial<CartLine>;
     if (typeof item.productId !== "string" || !item.productId) continue;
 
-    const rawSize = Number(item.size);
-    const size = (rawSize === 6 ? 5 : rawSize) as VariantSize;
-    if (!VARIANT_SIZES.includes(size)) continue;
+    const rawSize =
+      typeof item.size === "string"
+        ? item.size.trim()
+        : String(item.size ?? "").trim();
+    const size = rawSize === "6" ? "5" : rawSize;
+    if (!size) continue;
 
     const rawQty = Number(item.quantity);
     const quantity = Math.max(

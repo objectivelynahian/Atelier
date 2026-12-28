@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatBDT, MAX_ITEM_QUANTITY, sanitizeQuantity } from "@/lib/utils";
-import { VARIANT_SIZES, type VariantSize } from "@/types/store";
 
 export function CartDrawer() {
   const {
@@ -176,14 +175,17 @@ export function CartDrawer() {
                                   updateItemSize(
                                     row.item.productId,
                                     row.item.size,
-                                    Number(e.target.value) as VariantSize
+                                    e.target.value
                                   )
                                 }
                                 className="h-8 rounded-md border border-brand-bg/20 bg-white px-2 text-xs font-medium text-brand-bg focus:border-brand-accent focus:outline-none"
                               >
-                                {VARIANT_SIZES.map((s) => (
-                                  <option key={s} value={s}>
-                                    Size {s}
+                                {row.product.variants.map((variant) => (
+                                  <option
+                                    key={variant.size}
+                                    value={variant.size}
+                                  >
+                                    {variant.size}
                                   </option>
                                 ))}
                               </select>

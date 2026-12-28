@@ -88,7 +88,7 @@ export default function AdminProductsPage() {
       method: "DELETE",
     });
     if (!res.ok) {
-      toast.error("Failed to delete perfume.");
+      toast.error("Failed to delete product.");
       return;
     }
     setSelectedIds((prev) => prev.filter((id) => id !== p.id));
@@ -156,7 +156,7 @@ export default function AdminProductsPage() {
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-bg px-4 text-xs font-semibold text-brand-text transition hover:bg-brand-bg"
           >
             <Plus className="h-4 w-4" />
-            <span>Add Perfume</span>
+            <span>Add Product</span>
           </button>
         </div>
       </div>
@@ -280,7 +280,7 @@ export default function AdminProductsPage() {
                 <th className="px-3 py-3 font-semibold">Perfume</th>
                 <th className="px-3 py-3 font-semibold">Collections</th>
                 <th className="px-3 py-3 text-right font-semibold">
-                  5ml – 30ml
+                  Price Range
                 </th>
                 <th className="px-3 py-3 font-semibold">Flags</th>
                 <th className="px-3 py-3 font-semibold">Stock Switch</th>

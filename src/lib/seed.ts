@@ -23,23 +23,28 @@ function isoMonthsAgo(monthsAgo: number, day: number, hour = 14): string {
   return d.toISOString();
 }
 
+const SEED_VARIANT_SIZES: VariantSize[] = [
+  "Small",
+  "Medium",
+  "Large",
+  "Extra Large",
+];
+
 function makeVariants(
-  p100: number,
-  p250: number,
-  p500: number,
-  p1000: number
+  p1: number,
+  p2: number,
+  p3: number,
+  p4: number
 ): ProductVariant[] {
-  const rows: [VariantSize, number][] = [
-    [100, p100],
-    [250, p250],
-    [500, p500],
-    [1000, p1000],
-  ];
-  return rows.map(([size, price]) => ({
-    size,
-    price,
-    costPrice: Math.round(price * 0.58),
-  }));
+  const prices = [p1, p2, p3, p4];
+  return SEED_VARIANT_SIZES.map((size, index) => {
+    const price = prices[index] ?? prices[prices.length - 1] ?? 0;
+    return {
+      size,
+      price,
+      costPrice: Math.round(price * 0.58),
+    };
+  });
 }
 
 export function createSeedDatabase(): Database {
@@ -353,7 +358,7 @@ export function createSeedDatabase(): Database {
           productName: "Ceramic Vessel 01",
           brand: "Atelier Studio",
           image: "/images/product-placeholder.svg",
-          size: 250,
+          size: "Medium",
           listUnitPrice: 1150,
           unitPrice: 978,
           costPrice: 667,
@@ -394,7 +399,7 @@ export function createSeedDatabase(): Database {
           productName: "Glass Carafe 02",
           brand: "Atelier Studio",
           image: "/images/product-placeholder.svg",
-          size: 500,
+          size: "Large",
           listUnitPrice: 2200,
           unitPrice: 2200,
           costPrice: 1276,
@@ -435,7 +440,7 @@ export function createSeedDatabase(): Database {
           productName: "Linen Throw 03",
           brand: "Atelier Home",
           image: "/images/product-placeholder.svg",
-          size: 100,
+          size: "Small",
           listUnitPrice: 920,
           unitPrice: 828,
           costPrice: 534,

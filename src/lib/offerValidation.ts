@@ -1,7 +1,5 @@
-import { VARIANT_SIZES } from "@/types/store";
 import type {
   Database,
-  VariantSize,
   Offer,
   OfferDiscountType,
   OfferScope,
@@ -116,8 +114,9 @@ export function validateOfferInput(
       return { error: "Invalid size price." };
     }
     const candidate = entry as { size?: unknown; price?: unknown };
-    const size = Number(candidate.size) as VariantSize;
-    if (!VARIANT_SIZES.includes(size)) {
+    const size =
+      typeof candidate.size === "string" ? candidate.size.trim() : "";
+    if (!size) {
       return { error: "Invalid size in the offer." };
     }
     if (prices.some((price) => price.size === size)) {
@@ -129,23 +128,30 @@ export function validateOfferInput(
     }
     const variant = product.variants.find((item) => item.size === size);
     if (!variant) {
-      return { error: `No ${size} variant exists for this product.` };
+      return { error: `No "${size}" variant exists for this product.` };
     }
     if (price > variant.price) {
       return {
-        error: `The ${size} sale price cannot exceed its normal price.`,
+        error: `The "${size}" sale price cannot exceed its normal price.`,
       };
     }
     prices.push({ size, price });
   }
 
+  const order = new Map(
+    product.variants.map((variant, index) => [variant.size, index])
+  );
   return {
     input: {
       scope,
       targetId,
       discountType,
       percentage: null,
-      prices: prices.sort((a, b) => a.size - b.size),
+      prices: prices.sort(
+        (a, b) =>
+          (order.get(a.size) ?? Number.MAX_SAFE_INTEGER) -
+          (order.get(b.size) ?? Number.MAX_SAFE_INTEGER)
+      ),
     },
   };
 }

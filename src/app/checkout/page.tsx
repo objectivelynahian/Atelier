@@ -64,7 +64,7 @@ function CheckoutInner() {
 
   // Support PRD §3.5 Buy Now (skips cart & goes straight to checkout with one item)
   const buyNowProductId = params.get("buyNow");
-  const buyNowSize = Number(params.get("size")) as VariantSize;
+  const buyNowSize = params.get("size")?.trim() ?? "";
   const buyNowQty = Math.max(
     1,
     Math.min(MAX_ITEM_QUANTITY, Math.floor(Number(params.get("qty")) || 1))

@@ -112,10 +112,10 @@ const TEST_OOS_PRODUCT_ID = "test-prod-checkout-oos";
 const BASELINE_SEQUENCE = 0;
 
 const TEST_VARIANTS = [
-  { size: 100, price: 1000, costPrice: 400 },
-  { size: 250, price: 2000, costPrice: 800 },
-  { size: 500, price: 3500, costPrice: 1400 },
-  { size: 1000, price: 6000, costPrice: 2400 },
+  { size: "Small", price: 1000, costPrice: 400 },
+  { size: "Medium", price: 2000, costPrice: 800 },
+  { size: "Large", price: 3500, costPrice: 1400 },
+  { size: "Extra Large", price: 6000, costPrice: 2400 },
 ];
 
 async function resetTestSchema(): Promise<void> {
@@ -257,7 +257,7 @@ function makePayload(idempotencyKey?: string) {
     items: [
       {
         productId: TEST_PRODUCT_ID,
-        size: 100 as const,
+        size: "Small",
         quantity: 99, // exceeds MAX_ITEM_QUANTITY (10)
       },
     ],
@@ -322,7 +322,7 @@ describe("Integration: Order Service (PostgreSQL)", () => {
             items: [
               {
                 productId: TEST_OOS_PRODUCT_ID,
-                size: 100 as const,
+                size: "Small",
                 quantity: 1,
               },
             ],

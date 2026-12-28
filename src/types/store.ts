@@ -5,8 +5,8 @@
  * backend. Field names use camelCase; the backend can map snake_case columns.
  */
 
-export const VARIANT_SIZES = [100, 250, 500, 1000] as const;
-export type VariantSize = (typeof VARIANT_SIZES)[number];
+/** Free-form admin-configured size label, e.g. "Small", "10 ml", "Size 1". */
+export type VariantSize = string;
 
 export type ID = string;
 export type ISODate = string;

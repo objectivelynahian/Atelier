@@ -7,14 +7,13 @@ import { toast } from "sonner";
 import { useAdmin } from "@/context/AdminContext";
 import { formatBDT, getEffectivePrice } from "@/lib/utils";
 import { resolveOfferForProduct } from "@/lib/offers";
-import {
-  VARIANT_SIZES,
-  type VariantSize,
-  type DeliveryArea,
-  type OrderSource,
-  type OrderStatus,
-  type PaymentMethod,
-  type PaymentStatus,
+import type {
+  VariantSize,
+  DeliveryArea,
+  OrderSource,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
 } from "@/types/store";
 
 interface DraftLine {
@@ -102,10 +101,12 @@ export default function AdminCreateOrderPage() {
       .slice(0, 8);
   }, [perfumeQuery, products]);
 
-  const addProductLine = (productId: string, size: VariantSize = 250) => {
+  const addProductLine = (productId: string, size?: VariantSize) => {
     const prod = products.find((p) => p.id === productId);
-    if (!prod) return;
-    const variant = prod.variants.find((v) => v.size === size) ?? prod.variants[0];
+    if (!prod || prod.variants.length === 0) return;
+    const variant =
+      (size ? prod.variants.find((v) => v.size === size) : undefined) ??
+      prod.variants[0];
     const offer = resolveOfferForProduct(
       prod.id,
       productCollections
@@ -241,7 +242,7 @@ export default function AdminCreateOrderPage() {
           {/* 1. Product Picker */}
           <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-6">
             <h2 className="font-serif text-2xl text-brand-bg">
-              1. Perfumes &amp; Decant Sizes
+              1. Products &amp; Sizes
             </h2>
 
             <div className="relative mt-4">
@@ -260,7 +261,7 @@ export default function AdminCreateOrderPage() {
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => addProductLine(p.id, 250)}
+                  onClick={() => addProductLine(p.id)}
                   className="flex items-center justify-between rounded-lg border border-brand-bg/10 bg-[#F7F3EB]/50 px-3 py-2 text-left text-xs transition hover:border-brand-accent hover:bg-white"
                 >
                   <span className="truncate">
@@ -278,7 +279,7 @@ export default function AdminCreateOrderPage() {
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-brand-bg/10 text-brand-bg/55">
-                      <th className="py-2">Perfume</th>
+                      <th className="py-2">Product</th>
                       <th className="py-2">Size</th>
                       <th className="py-2">Qty</th>
                       <th className="py-2">Unit Price (৳)</th>
@@ -301,18 +302,20 @@ export default function AdminCreateOrderPage() {
                           <select
                             value={line.size}
                             onChange={(e) =>
-                              updateLineSize(
-                                idx,
-                                Number(e.target.value) as VariantSize
-                              )
+                              updateLineSize(idx, e.target.value)
                             }
                             className="h-8 rounded border border-brand-bg/20 bg-white px-2 text-xs"
                           >
-                            {VARIANT_SIZES.map((s) => (
-                              <option key={s} value={s}>
-                                {s} ml
-                              </option>
-                            ))}
+                            {products
+                              .find((p) => p.id === line.productId)
+                              ?.variants.map((variant) => (
+                                <option
+                                  key={variant.size}
+                                  value={variant.size}
+                                >
+                                  {variant.size}
+                                </option>
+                              ))}
                           </select>
                         </td>
                         <td className="py-2.5 pr-2">
