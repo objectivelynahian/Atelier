@@ -221,7 +221,7 @@ export default function AdminSettingsPage() {
         </h1>
         <p className="mt-1 text-xs text-brand-bg/65">
           Configure owner bKash number, delivery charges, best-seller mode,
-          storefront contact details, social links, and admin security (PRD §4.9).
+          storefront contact details, social links, and admin security.
         </p>
       </div>
 

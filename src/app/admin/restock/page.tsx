@@ -119,8 +119,7 @@ export default function AdminRestockPage() {
             Restock Requests
           </h1>
           <p className="mt-1 text-xs text-brand-bg/65">
-            Customers asking to be notified when an out-of-stock fragrance
-            returns.
+            Customers asking to be notified when an out-of-stock product returns.
           </p>
         </div>
 

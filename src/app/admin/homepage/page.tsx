@@ -906,7 +906,7 @@ export default function AdminHomepagePage() {
             Featured Picks ({featuredIds.length})
           </h2>
           <p className="mt-0.5 text-xs text-brand-bg/60">
-            Hand-picked perfumes featured on the homepage.
+            Hand-picked products featured on the homepage.
           </p>
           <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto pr-1">
             {products.map((p) => {

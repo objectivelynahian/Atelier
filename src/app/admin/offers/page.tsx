@@ -28,19 +28,19 @@ const SECTIONS: {
     scope: "product",
     title: "Product Offers",
     description:
-      "Highest priority. The first matching offer of a product overrides collection and store offers for that perfume.",
+      "Highest priority. The first matching product-specific offer overrides collection and store offers for that product.",
   },
   {
     scope: "collection",
     title: "Collection Offers",
     description:
-      "Applied to every perfume in the collection unless a perfume-specific offer is above it. First match wins.",
+      "Applied to every product in the collection unless a product-specific offer is above it. First match wins.",
   },
   {
     scope: "store",
     title: "Store-Wide Offers",
     description:
-      "Lowest priority. Applies to every perfume without a matching perfume or collection offer. First match wins.",
+      "Lowest priority. Applies to every product without a matching product-specific or collection offer. First match wins.",
   },
 ];
 
@@ -163,7 +163,7 @@ export default function AdminOffersPage() {
     const product = products.find((item) => item.id === offer.targetId);
     return product
       ? `${product.brand} ${product.name}`
-      : "Missing perfume";
+      : "Missing product";
   };
 
   const discountLabel = (offer: Offer): string => {

@@ -27,7 +27,7 @@ const FIELDS: {
     key: "returnsRefunds",
     label: "Returns & Refunds",
     description:
-      "Eligibility, reporting windows, exchanges, and refund timelines for fragrance orders.",
+      "Eligibility, reporting windows, exchanges, and refund timelines.",
   },
 ];
 
