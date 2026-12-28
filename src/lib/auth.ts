@@ -117,7 +117,7 @@ export async function setAdminSessionCookie(identifier: string): Promise<number>
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production" && process.env.ALLOW_HTTP_ADMIN !== "1" ? false : false,
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     expires: new Date(expiresAt),
   });
