@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { getAdminAccount } from "@/lib/db";
 import type { AdminAccount } from "@/types/store";
 
 export const SESSION_COOKIE_NAME = "atelier_admin_session";
@@ -34,10 +35,20 @@ export function hashPassword(password: string, salt?: string): {
   return { hash: derived, salt: useSalt };
 }
 
+export function isAdminConfigured(account: AdminAccount | null | undefined): boolean {
+  return Boolean(
+    account &&
+      account.identifier?.trim() &&
+      account.passwordHash?.trim() &&
+      account.salt?.trim()
+  );
+}
+
 export function verifyPassword(
   password: string,
   account: AdminAccount
 ): boolean {
+  if (!isAdminConfigured(account)) return false;
   const derived = crypto
     .scryptSync(password, account.salt, 64)
     .toString("hex");
@@ -55,6 +66,17 @@ export interface AdminSessionPayload {
   sub: string;
   iat: number;
   exp: number;
+  /** Fingerprint of the current password hash + salt; changes on password change. */
+  cv: string;
+}
+
+export function getCredentialVersion(
+  account: Pick<AdminAccount, "passwordHash" | "salt">
+): string {
+  return crypto
+    .createHash("sha256")
+    .update(`${account.passwordHash}:${account.salt}`)
+    .digest("hex");
 }
 
 function sign(data: string): string {
@@ -64,7 +86,10 @@ function sign(data: string): string {
     .digest("base64url");
 }
 
-export function createSessionToken(identifier: string): {
+export function createSessionToken(
+  identifier: string,
+  credentialVersion: string
+): {
   token: string;
   expiresAt: number;
 } {
@@ -73,6 +98,7 @@ export function createSessionToken(identifier: string): {
     sub: identifier,
     iat: now,
     exp: now + SESSION_TTL_MS,
+    cv: credentialVersion,
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url"
@@ -97,7 +123,14 @@ export function verifySessionToken(
     const payload = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8")
     ) as AdminSessionPayload;
-    if (!payload.sub || typeof payload.exp !== "number") return null;
+    if (
+      !payload.sub ||
+      typeof payload.exp !== "number" ||
+      typeof payload.cv !== "string" ||
+      !payload.cv
+    ) {
+      return null;
+    }
     if (Date.now() > payload.exp) return null;
     return payload;
   } catch {
@@ -108,11 +141,28 @@ export function verifySessionToken(
 export async function getAdminSession(): Promise<AdminSessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  return verifySessionToken(token);
+  const payload = verifySessionToken(token);
+  if (!payload) return null;
+
+  const account = await getAdminAccount();
+  if (!account || !isAdminConfigured(account)) return null;
+  if (payload.sub !== account.identifier) return null;
+
+  const currentVersion = getCredentialVersion(account);
+  const a = Buffer.from(payload.cv);
+  const b = Buffer.from(currentVersion);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+  return payload;
 }
 
-export async function setAdminSessionCookie(identifier: string): Promise<number> {
-  const { token, expiresAt } = createSessionToken(identifier);
+export async function setAdminSessionCookie(
+  account: Pick<AdminAccount, "identifier" | "passwordHash" | "salt">
+): Promise<number> {
+  const { token, expiresAt } = createSessionToken(
+    account.identifier,
+    getCredentialVersion(account)
+  );
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,

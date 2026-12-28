@@ -13,11 +13,20 @@ function LoginForm() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [setupRequired, setSetupRequired] = useState<boolean | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [logoSrc, setLogoSrc] = useState("/images/atelier-logo.png");
 
   useEffect(() => {
+    fetch("/api/admin/setup")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { configured?: boolean } | null) => {
+        setSetupRequired(data?.configured === false);
+      })
+      .catch(() => setSetupRequired(false));
+
     fetch("/api/storefront")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { homepage?: { logoSrc?: string } } | null) => {
@@ -31,24 +40,55 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (setupRequired) {
+      if (password.length < 10) {
+        setError("Password must be at least 10 characters.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
+        return;
+      }
+    }
+
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/admin/auth/login", {
+      const endpoint = setupRequired
+        ? "/api/admin/setup"
+        : "/api/admin/auth/login";
+      const payload = setupRequired
+        ? { identifier, password, confirmPassword }
+        : { identifier, password };
+
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, password }),
+        body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as {
+        error?: string;
+        setupRequired?: boolean;
+      };
       if (!res.ok) {
+        if (data.setupRequired) setSetupRequired(true);
         setError(data.error || "Sign in failed.");
         return;
       }
-      toast.success("Welcome back to Atelier Admin");
+      toast.success(
+        setupRequired
+          ? "Admin account created. Welcome to Atelier Admin."
+          : "Welcome back to Atelier Admin"
+      );
       router.replace("/admin");
       router.refresh();
     } catch {
-      setError("Network error while signing in.");
+      setError(
+        setupRequired
+          ? "Network error while creating admin account."
+          : "Network error while signing in."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -74,9 +114,16 @@ function LoginForm() {
           <div className="flex items-center gap-2.5">
             <Lock className="h-4 w-4 text-brand-accent-dark" />
             <h1 className="font-serif text-2xl font-medium text-brand-bg">
-              Admin Sign In
+              {setupRequired ? "First-Run Admin Setup" : "Admin Sign In"}
             </h1>
           </div>
+
+          {setupRequired && (
+            <div className="mt-4 rounded-lg border border-brand-bg/15 bg-white px-3.5 py-2.5 text-xs text-brand-bg/80">
+              No admin account exists yet. Create your administrator credentials
+              to unlock the console.
+            </div>
+          )}
 
           {expired && (
             <div className="mt-4 rounded-lg border border-amber-800/20 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
@@ -120,21 +167,56 @@ function LoginForm() {
               <input
                 id="admin-pw"
                 type="password"
-                autoComplete="current-password"
+                autoComplete={setupRequired ? "new-password" : "current-password"}
                 required
+                minLength={setupRequired ? 10 : undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
+                placeholder={
+                  setupRequired
+                    ? "At least 10 characters"
+                    : "Enter password"
+                }
                 className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
               />
             </div>
 
+            {setupRequired && (
+              <div>
+                <label
+                  htmlFor="admin-pw-confirm"
+                  className="block text-xs font-semibold text-brand-bg"
+                >
+                  Confirm Password
+                </label>
+                <input
+                  id="admin-pw-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={10}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter password"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
+                />
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || setupRequired === null}
               className="h-11 w-full rounded-lg bg-brand-bg text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-brand-bg disabled:opacity-60"
             >
-              {submitting ? "Signing In..." : "SIGN IN TO CONSOLE"}
+              {setupRequired === null
+                ? "Checking setup..."
+                : submitting
+                  ? setupRequired
+                    ? "Creating Admin..."
+                    : "Signing In..."
+                  : setupRequired
+                    ? "CREATE ADMIN ACCOUNT"
+                    : "SIGN IN TO CONSOLE"}
             </button>
           </form>
         </div>

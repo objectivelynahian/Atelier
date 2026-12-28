@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   getAdminSession,
   hashPassword,
+  setAdminSessionCookie,
   verifyPassword,
 } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
@@ -33,14 +34,18 @@ export async function POST(req: Request) {
   }
 
   try {
-    await mutateDb((db) => {
+    const updatedAccount = await mutateDb((db) => {
       if (!verifyPassword(currentPassword, db.admin)) {
         throw new Error("Current password is incorrect.");
       }
       const { hash, salt } = hashPassword(newPassword);
       db.admin.passwordHash = hash;
       db.admin.salt = salt;
+      return { ...db.admin };
     });
+    // All previously issued tokens embed the old credential version and are
+    // now rejected. Issue a fresh cookie so the current session stays signed in.
+    await setAdminSessionCookie(updatedAccount);
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message =

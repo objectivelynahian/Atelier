@@ -1,5 +1,4 @@
 import { DEFAULT_ABOUT } from "@/lib/about";
-import { hashPassword } from "@/lib/auth";
 import { DEFAULT_POLICIES } from "@/lib/policies";
 import { DEFAULT_TESTIMONIALS } from "@/lib/testimonials";
 import type {
@@ -575,9 +574,7 @@ export function createSeedDatabase(): Database {
     })),
   };
 
-  // Default seeded admin account (identifier: "admin@atelier.example" or "admin", password: "atelier-admin-demo")
-  const { hash, salt } = hashPassword("atelier-admin-demo");
-
+  // No default admin account is seeded; explicit first-run setup is required via /admin/login.
   return {
     version: 1,
     products,
@@ -592,9 +589,9 @@ export function createSeedDatabase(): Database {
     policies: { ...DEFAULT_POLICIES },
     about: { ...DEFAULT_ABOUT, pillars: [...DEFAULT_ABOUT.pillars] },
     admin: {
-      identifier: "admin@atelier.example",
-      passwordHash: hash,
-      salt,
+      identifier: "",
+      passwordHash: "",
+      salt: "",
     },
     orderSequence: seq,
   };

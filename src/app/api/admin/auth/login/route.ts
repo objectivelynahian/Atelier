@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   checkLoginLockout,
+  isAdminConfigured,
   recordFailedLogin,
   resetLoginAttempts,
   setAdminSessionCookie,
@@ -35,6 +36,16 @@ export async function POST(req: Request) {
   }
 
   const db = await readDb();
+  if (!isAdminConfigured(db.admin)) {
+    return NextResponse.json(
+      {
+        error: "Admin account has not been set up yet. Complete first-run setup first.",
+        setupRequired: true,
+      },
+      { status: 403 }
+    );
+  }
+
   const validIdentifiers = [
     db.admin.identifier.toLowerCase(),
     "admin",
@@ -57,7 +68,7 @@ export async function POST(req: Request) {
   }
 
   resetLoginAttempts(rateKey);
-  const expiresAt = await setAdminSessionCookie(db.admin.identifier);
+  const expiresAt = await setAdminSessionCookie(db.admin);
 
   return NextResponse.json({
     ok: true,

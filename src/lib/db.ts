@@ -8,6 +8,7 @@ import { createSeedDatabase } from "@/lib/seed";
 import { toPublicProduct } from "@/lib/utils";
 import type {
   AboutConfig,
+  AdminAccount,
   BannerMessage,
   Collection,
   Database,
@@ -741,6 +742,26 @@ export async function readDb(): Promise<Database> {
  * Used by the receipt routes (and the public order lookup) where products,
  * collections, and every other order are irrelevant.
  */
+/**
+ * Read only the admin credentials row. Used to validate session tokens
+ * against the current credential version without loading the full store.
+ */
+export async function getAdminAccount(): Promise<AdminAccount | null> {
+  await ensureSchema();
+
+  const result = await getPool().query(
+    "SELECT identifier, password_hash, salt FROM admin WHERE id = 1 LIMIT 1"
+  );
+  const row = result.rows[0] as Row | undefined;
+  if (!row) return null;
+
+  return {
+    identifier: String(row.identifier),
+    passwordHash: String(row.password_hash),
+    salt: String(row.salt),
+  };
+}
+
 export async function getOrderWithSettings(
   query: { id: string } | { orderNumber: string }
 ): Promise<{ order: Order; settings: Settings } | null> {
