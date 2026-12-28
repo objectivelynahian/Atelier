@@ -1127,13 +1127,26 @@ export async function withDbTransaction<T>(
  * writes (for the shared order number sequence), not with catalogue edits.
  */
 export async function withOrderTransaction<T>(
-  fn: (client: PoolClient) => Promise<T>
+  fn: (client: PoolClient) => Promise<T>,
+  existingClient?: PoolClient
 ): Promise<T> {
+  if (existingClient) {
+    // Caller owns this client's transaction lifecycle. Only serialize order
+    // writes; never begin, commit, roll back, or release the caller's client.
+    await existingClient.query("SELECT pg_advisory_xact_lock($1)", [
+      ORDER_LOCK_KEY,
+    ]);
+    return fn(existingClient);
+  }
+
   await ensureSchema();
 
   const client = await getPool().connect();
   try {
-    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+    // READ COMMITTED (not REPEATABLE READ): after waiting on the advisory
+    // lock, an idempotency retry must see the order committed by the previous
+    // lock holder.
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
     await client.query("SELECT pg_advisory_xact_lock($1)", [ORDER_LOCK_KEY]);
     const result = await fn(client);
     await client.query("COMMIT");

@@ -61,6 +61,7 @@ cp .env.local.example .env.local
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | Pooled Neon Postgres connection URL |
 | `DATABASE_URL_UNPOOLED` | Yes for migrations | Direct Postgres connection URL |
+| `TEST_DATABASE_URL` | Integration tests only | Dedicated Postgres test database URL; must differ from `DATABASE_URL` |
 | `SESSION_SECRET` | Yes in production | Signs admin session cookies (`openssl rand -hex 32`) |
 | `AWS_ACCESS_KEY_ID` | Yes for uploads | S3-compatible storage access key |
 | `AWS_SECRET_ACCESS_KEY` | Yes for uploads | S3-compatible storage secret key |
@@ -75,20 +76,46 @@ bun run dev
 
 Open http://localhost:3000 (Admin CMS: http://localhost:3000/admin).
 
-On an empty Postgres database, `src/lib/db.ts` automatically creates the schema (`13` tables) and seeds placeholder data from `src/lib/seed.ts`.
+On an empty Postgres database, `src/lib/db.ts` automatically creates the schema and seeds placeholder data from `src/lib/seed.ts`.
+
+---
+
+## Testing
+
+Tests are split into unit tests and PostgreSQL integration tests.
+
+- **Unit tests** cover checkout validation, quantity sanitization, and empty-cart order validation. No database required.
+- **Integration tests** cover real order creation, idempotency, caller-owned transactions, rollback, and concurrent requests against PostgreSQL.
+
+```bash
+# Unit tests only — no database needed
+bun run test:unit
+
+# PostgreSQL integration tests (requires a dedicated test database)
+TEST_DATABASE_URL="postgresql://.../atelier_test?..." bun run test:integration
+
+# Complete suite (unit + integration)
+TEST_DATABASE_URL="postgresql://.../atelier_test?..." bun test
+```
+
+`bun test` runs both suites. It **fails loudly** when `TEST_DATABASE_URL` is missing; integration tests are never silently skipped. Integration tests refuse to run if `TEST_DATABASE_URL` targets the same database as `DATABASE_URL` / `DATABASE_URL_UNPOOLED` (including pooled equivalents). They initialize the test schema, seed minimal fixtures, roll back ordinary tests, and clean up committed concurrent tests.
+
+> `bun test` does not automatically load `.env.local`, so provide `TEST_DATABASE_URL` in the shell or CI environment. On PowerShell use `$env:TEST_DATABASE_URL="..."`.
 
 ---
 
 ## Scripts
 
 ```bash
-bun run dev            # Start development server
-bun run build          # Production build
-bun run start          # Start production server
-bun run db:migrate     # Import a JSON snapshot into Postgres
-bun run images:migrate # Upload local product images to S3
-bun run hero:migrate   # Upload local hero video/poster to S3
-bun test               # Run tests
+bun run dev              # Start development server
+bun run build            # Production build
+bun run start            # Start production server
+bun run db:migrate       # Import a JSON snapshot into Postgres
+bun run images:migrate   # Upload local product images to S3
+bun run hero:migrate     # Upload local hero video/poster to S3
+bun run test:unit        # Run unit tests (no PostgreSQL required)
+bun run test:integration # Run PostgreSQL integration tests (needs TEST_DATABASE_URL)
+bun test                 # Run complete test suite (needs TEST_DATABASE_URL)
 ```
 
 ---

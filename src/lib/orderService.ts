@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { PoolClient } from "pg";
 import { checkoutFormSchema } from "@/lib/checkoutValidation";
 import {
   allocateOrderIdentity,
@@ -79,7 +80,8 @@ export class OrderValidationError extends Error {
 
 export async function createPublicOrder(
   body: PublicOrderInput,
-  headerIdempotencyKey?: string | null
+  headerIdempotencyKey?: string | null,
+  client?: PoolClient
 ): Promise<{ order: PublicOrder; accessToken: string; deduplicated: boolean }> {
   const idempotencyKey = (
     body.idempotencyKey ??
@@ -120,19 +122,19 @@ export async function createPublicOrder(
     .map((line) => line?.productId)
     .filter((id): id is string => typeof id === "string" && id.length > 0);
 
-  const result = await withOrderTransaction(async (client) => {
+  const runOrderTransaction = async (tx: PoolClient) => {
     if (idempotencyKey) {
-      const existing = await findOrderByIdempotencyKey(client, idempotencyKey);
+      const existing = await findOrderByIdempotencyKey(tx, idempotencyKey);
       if (existing) {
         const accessToken = generateOrderAccessToken();
         const accessTokenHash = hashOrderAccessToken(accessToken);
-        await updateOrderAccessTokenHash(client, existing.id, accessTokenHash);
+        await updateOrderAccessTokenHash(tx, existing.id, accessTokenHash);
         existing.accessTokenHash = accessTokenHash;
         return { order: existing, accessToken, deduplicated: true };
       }
     }
 
-    const pricing = await loadOrderPricingContext(client, productIds);
+    const pricing = await loadOrderPricingContext(tx, productIds);
     const productsById = new Map(
       pricing.products.map((product) => [product.id, product])
     );
@@ -193,7 +195,7 @@ export async function createPublicOrder(
       });
     }
 
-    const identity = await allocateOrderIdentity(client, now);
+    const identity = await allocateOrderIdentity(tx, now);
     const subtotal = orderItems.reduce(
       (sum, item) => sum + item.unitPrice * item.quantity,
       0
@@ -241,9 +243,11 @@ export async function createPublicOrder(
       statusHistory: [{ status: "pending", at: nowIso }],
     };
 
-    await insertOrderRow(client, order, 0);
+    await insertOrderRow(tx, order, 0);
     return { order, accessToken, deduplicated: false };
-  });
+  };
+
+  const result = await withOrderTransaction(runOrderTransaction, client);
 
   return {
     order: toPublicOrder(result.order),

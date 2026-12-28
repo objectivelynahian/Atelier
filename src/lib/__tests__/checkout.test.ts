@@ -1,6 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import fs from "node:fs/promises";
-import path from "node:path";
+import { describe, expect, test } from "bun:test";
 import { checkoutFormSchema } from "@/lib/checkoutValidation";
 import { createPublicOrder, OrderValidationError } from "@/lib/orderService";
 import {
@@ -8,8 +6,6 @@ import {
   sanitizeQuantity,
   validateBDPhone,
 } from "@/lib/utils";
-
-const DB_PATH = path.resolve(process.cwd(), "data", "seed-db.json");
 
 describe("Checkout Validation (Zod)", () => {
   test("rejects empty and whitespace-only required fields", () => {
@@ -133,23 +129,7 @@ describe("Quantity Sanitization", () => {
   });
 });
 
-describe("Order Service: Empty Cart, OOS, Price Integrity, and Idempotency", () => {
-  let originalDbRaw: string | null = null;
-
-  beforeAll(async () => {
-    try {
-      originalDbRaw = await fs.readFile(DB_PATH, "utf8");
-    } catch {
-      originalDbRaw = null;
-    }
-  });
-
-  afterAll(async () => {
-    if (originalDbRaw !== null) {
-      await fs.writeFile(DB_PATH, originalDbRaw, "utf8");
-    }
-  });
-
+describe("Order Service Validation (no PostgreSQL)", () => {
   test("blocks empty cart orders", async () => {
     await expect(
       createPublicOrder({
@@ -162,42 +142,5 @@ describe("Order Service: Empty Cart, OOS, Price Integrity, and Idempotency", () 
         items: [],
       })
     ).rejects.toThrow(OrderValidationError);
-  });
-
-  test("deduplicates concurrent/repeated orders sharing an idempotencyKey and caps quantity", async () => {
-    const dbJson = JSON.parse(
-      originalDbRaw ?? (await fs.readFile(DB_PATH, "utf8"))
-    ) as {
-      products: { id: string; inStock: boolean; variants: { size: 100 | 250 | 500 | 1000 }[] }[];
-    };
-    const inStockProduct = dbJson.products.find((p) => p.inStock);
-    expect(inStockProduct).toBeDefined();
-
-    const key = `test-idem-${Date.now()}`;
-    const payload = {
-      idempotencyKey: key,
-      customerName: "Idempotency Tester",
-      phone: "01712345678",
-      email: "tester@example.com",
-      areaDistrict: "Gulshan, Dhaka",
-      address: "House 10, Road 5",
-      deliveryArea: "inside_dhaka" as const,
-      paymentMethod: "cod" as const,
-      items: [
-        {
-          productId: inStockProduct!.id,
-          size: inStockProduct!.variants[0].size,
-          quantity: 99, // exceeds MAX_ITEM_QUANTITY (10)
-        },
-      ],
-    };
-
-    const first = await createPublicOrder(payload);
-    expect(first.deduplicated).toBe(false);
-    expect(first.order.items[0].quantity).toBe(MAX_ITEM_QUANTITY);
-
-    const second = await createPublicOrder(payload);
-    expect(second.deduplicated).toBe(true);
-    expect(second.order.orderNumber).toBe(first.order.orderNumber);
   });
 });
