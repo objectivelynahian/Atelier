@@ -593,7 +593,7 @@ export default function AdminHomepagePage() {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold">
-                  Gold Accent Word
+                  Accent Word
                 </label>
                 <input
                   type="text"

@@ -6,11 +6,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
 import { useStorefront } from "@/context/StorefrontContext";
+import { applyStoreName } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function HeroSequence() {
-  const { homepage } = useStorefront();
+  const { homepage, settings } = useStorefront();
+  const storeName = settings.storeName?.trim() || "Atelier";
   const hero = homepage.hero;
   const slides =
     hero.slides.length > 0
@@ -36,8 +38,10 @@ export function HeroSequence() {
   const [videoFailed, setVideoFailed] = useState<boolean>(false);
 
   const showVideo = hero.mediaType === "video" && !videoFailed && Boolean(hero.videoSrc);
-  const quote =
-    hero.quote?.trim() || "Good design is as little design as possible.";
+  const quote = applyStoreName(
+    hero.quote?.trim() || "Good design is as little design as possible.",
+    storeName
+  );
 
   useEffect(() => {
     const video = videoRef.current;
@@ -179,7 +183,7 @@ export function HeroSequence() {
     <section
       id="hero"
       ref={sectionRef}
-      aria-label="Atelier Hero"
+      aria-label={`${storeName} Hero`}
       className="relative flex min-h-[calc(100svh-6.25rem)] w-full flex-col justify-between overflow-hidden bg-brand-bg lg:min-h-[calc(100svh-4rem)]"
     >
       {/* === HERO MEDIA STAGE (Video + Graceful Image Fallback) === */}
@@ -199,14 +203,14 @@ export function HeroSequence() {
             preload="auto"
             onError={() => setVideoFailed(true)}
             onTimeUpdate={handleTimeUpdate}
-            aria-label="Atelier hero media"
+            aria-label={`${storeName} hero media`}
             className="h-full w-full object-cover object-center lg:object-[63%_center]"
           />
         ) : (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={hero.imageSrc}
-            alt="Atelier hero media"
+            alt={`${storeName} hero media`}
             fetchPriority="high"
             className="h-full w-full object-cover object-center lg:object-[63%_center]"
           />
@@ -239,15 +243,15 @@ export function HeroSequence() {
 
           <div ref={copyTextRef}>
             <h1 className="font-serif text-[46px] font-light leading-[1.02] tracking-[-0.015em] text-brand-text sm:text-[62px] lg:text-[78px]">
-              {currentSlide.headline}
+              {applyStoreName(currentSlide.headline, storeName)}
               <br />
               <span className="font-normal italic text-brand-text">
-                {currentSlide.accent}
+                {applyStoreName(currentSlide.accent, storeName)}
               </span>
             </h1>
 
             <p className="mt-5 max-w-md text-sm leading-relaxed text-brand-text/80 sm:text-[15px]">
-              {currentSlide.subtext}
+              {applyStoreName(currentSlide.subtext, storeName)}
             </p>
           </div>
 

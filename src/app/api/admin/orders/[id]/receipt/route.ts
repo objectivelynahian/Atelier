@@ -32,7 +32,7 @@ export async function GET(
   return new NextResponse(Buffer.from(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${receiptFileName(result.order.orderNumber)}"`,
+      "Content-Disposition": `inline; filename="${receiptFileName(result.order.orderNumber, result.settings.storeName)}"`,
       "Cache-Control": "private, no-store, max-age=0",
     },
   });

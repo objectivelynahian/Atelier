@@ -13,7 +13,7 @@ export const DEFAULT_ABOUT: AboutConfig = {
   storyHeadline: "Small-Batch Craft. Lasting Utility.",
   storyBody:
     "Every Atelier piece is produced in small batches using carefully sourced materials and time-tested techniques. We focus on clean proportions, durable finishes, and objects made to be used every day.",
-  imageSrc: "/images/collections/exclusive.webp",
+  imageSrc: "/images/product-placeholder.svg",
   pillars: [
     {
       title: "Considered Materials",

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Quote } from "lucide-react";
+import { useStorefront } from "@/context/StorefrontContext";
+import { applyStoreName } from "@/lib/utils";
 import type { Testimonial } from "@/types/store";
 
 function initialsFor(name: string): string {
@@ -91,6 +93,8 @@ export function TestimonialsSection({
   title?: string;
   subtitle?: string;
 }) {
+  const { settings } = useStorefront();
+  const storeName = settings.storeName;
   return (
     <section
       aria-labelledby="testimonials-heading"
@@ -105,10 +109,10 @@ export function TestimonialsSection({
           id="testimonials-heading"
           className="mt-3 font-serif text-4xl font-light text-brand-bg sm:text-5xl"
         >
-          {title}
+          {applyStoreName(title, storeName)}
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-bg/65">
-          {subtitle}
+          {applyStoreName(subtitle, storeName)}
         </p>
       </div>
 
@@ -131,7 +135,13 @@ export function TestimonialsSection({
               {testimonials.map((testimonial) => (
                 <TestimonialCard
                   key={`${copy}-${testimonial.id}`}
-                  testimonial={testimonial}
+                  testimonial={{
+                    ...testimonial,
+                    comment: applyStoreName(
+                      testimonial.comment,
+                      storeName
+                    ),
+                  }}
                   duplicate={copy === 1}
                 />
               ))}

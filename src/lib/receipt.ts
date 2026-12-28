@@ -23,9 +23,16 @@ const MUTED = rgb(0.37, 0.37, 0.37);
 const LINE = rgb(0.87, 0.85, 0.8);
 const WHITE = rgb(1, 1, 1);
 
-export function receiptFileName(orderNumber: string): string {
-  const safe = orderNumber.replace(/[^A-Za-z0-9-]/g, "");
-  return `Atelier-Receipt-${safe || "Order"}.pdf`;
+export function receiptFileName(
+  orderNumber: string,
+  storeName?: string | null
+): string {
+  const safeOrder = orderNumber.replace(/[^A-Za-z0-9-]/g, "");
+  const safeStore =
+    (storeName || "Atelier")
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "Atelier";
+  return `${safeStore}-Receipt-${safeOrder || "Order"}.pdf`;
 }
 
 export interface ReceiptInput {
@@ -185,9 +192,10 @@ export async function createReceiptPdf({
   baseUrl,
   logoSrc,
 }: ReceiptInput): Promise<Uint8Array> {
+  const storeName = settings.storeName?.trim() || "Atelier";
   const doc = await PDFDocument.create();
-  doc.setTitle(`Atelier Receipt ${order.orderNumber}`);
-  doc.setAuthor(settings.storeName || "Atelier");
+  doc.setTitle(`${storeName} Receipt ${order.orderNumber}`);
+  doc.setAuthor(storeName);
   doc.setSubject(`Receipt for order ${order.orderNumber}`);
 
   const helv = await doc.embedFont(StandardFonts.Helvetica);
@@ -262,7 +270,7 @@ export async function createReceiptPdf({
         height,
       });
     } else {
-      page.drawText("ATELIER", {
+      page.drawText(toPdfText(storeName).toUpperCase() || "ATELIER", {
         x: MARGIN,
         y: PAGE_HEIGHT - 67,
         size: 28,
@@ -550,7 +558,7 @@ export async function createReceiptPdf({
   });
   y -= 24;
 
-  page.drawText("Thank you for choosing Atelier.", {
+  page.drawText(`Thank you for choosing ${storeName}.`, {
     x: MARGIN,
     y,
     size: 17,
@@ -619,7 +627,7 @@ export async function createReceiptPdf({
     );
     drawRight(
       footerPage,
-      `${settings.storeName || "Atelier"} - Computer-generated receipt - Page ${index + 1} of ${pages.length}`,
+      `${storeName} - Computer-generated receipt - Page ${index + 1} of ${pages.length}`,
       PAGE_WIDTH - MARGIN,
       42,
       7,

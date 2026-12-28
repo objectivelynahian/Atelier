@@ -20,7 +20,7 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
     name: "Nusrat Jahan",
     photo: null,
     comment:
-      "The glass carafe has become a daily fixture in our kitchen. Atelier's attention to detail and packaging made the whole order effortless.",
+      "The glass carafe has become a daily fixture in our kitchen. The team's attention to detail and packaging made the whole order effortless.",
     active: true,
   },
   {

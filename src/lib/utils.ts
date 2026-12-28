@@ -43,6 +43,20 @@ export function formatBDT(amount: number): string {
 
 export const MAX_ITEM_QUANTITY = 10;
 
+/**
+ * Substitute the configured store name into editable/static content. Supports
+ * an explicit {storeName} token and legacy "Atelier" literals.
+ */
+export function applyStoreName(
+  text: string,
+  storeName: string | null | undefined
+): string {
+  const name = storeName?.trim() || "Atelier";
+  return text
+    .replace(/\{storeName\}/g, () => name)
+    .replace(/\bAtelier\b/g, () => name);
+}
+
 export function sanitizeQuantity(
   raw: unknown,
   max: number = MAX_ITEM_QUANTITY

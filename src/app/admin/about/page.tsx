@@ -244,7 +244,7 @@ export default function AdminAboutPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={about.imageSrc}
-              src={about.imageSrc || "/images/collections/exclusive.webp"}
+              src={about.imageSrc || "/images/product-placeholder.svg"}
               alt="About story image preview"
               className="h-28 w-24 shrink-0 rounded-md bg-brand-bg object-cover"
             />

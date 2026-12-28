@@ -4,6 +4,7 @@ import { HeroSequence } from "@/components/HeroSequence";
 import { ProductCard } from "@/components/ProductCard";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { getPublicStorefrontData } from "@/lib/db";
+import { applyStoreName } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const { products, collections, homepage, settings, deliveredCounts } =
     await getPublicStorefrontData();
+  const storeName = settings.storeName?.trim() || "Atelier";
 
   const pById = new Map(products.map((p) => [p.id, p]));
 
@@ -69,11 +71,17 @@ export default async function HomePage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-serif text-4xl font-light text-brand-bg sm:text-5xl">
-                {homepage.sectionMeta?.collections?.title || "Collections"}
+                {applyStoreName(
+                  homepage.sectionMeta?.collections?.title || "Collections",
+                  storeName
+                )}
               </h2>
               <p className="mt-2 max-w-lg text-sm text-brand-bg/[0.68]">
-                {homepage.sectionMeta?.collections?.subtitle ||
-                  "Curated categories tailored for everyday living."}
+                {applyStoreName(
+                  homepage.sectionMeta?.collections?.subtitle ||
+                    "Curated categories tailored for everyday living.",
+                  storeName
+                )}
               </p>
             </div>
             <Link
@@ -130,11 +138,17 @@ export default async function HomePage() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <h2 className="font-serif text-4xl font-light text-brand-bg">
-                  {homepage.sectionMeta?.featured?.title || "Featured Picks"}
+                  {applyStoreName(
+                    homepage.sectionMeta?.featured?.title || "Featured Picks",
+                    storeName
+                  )}
                 </h2>
                 <p className="mt-1.5 text-sm text-brand-bg/65">
-                  {homepage.sectionMeta?.featured?.subtitle ||
-                    "Hand-picked highlights from our current catalog."}
+                  {applyStoreName(
+                    homepage.sectionMeta?.featured?.subtitle ||
+                      "Hand-picked highlights from our current catalog.",
+                    storeName
+                  )}
                 </p>
               </div>
               <Link
@@ -161,11 +175,17 @@ export default async function HomePage() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="font-serif text-4xl font-light text-brand-bg">
-                {homepage.sectionMeta?.newArrivals?.title || "New Arrivals"}
+                {applyStoreName(
+                  homepage.sectionMeta?.newArrivals?.title || "New Arrivals",
+                  storeName
+                )}
               </h2>
               <p className="mt-1.5 text-sm text-brand-bg/65">
-                {homepage.sectionMeta?.newArrivals?.subtitle ||
-                  "Freshly added pieces from our latest release."}
+                {applyStoreName(
+                  homepage.sectionMeta?.newArrivals?.subtitle ||
+                    "Freshly added pieces from our latest release.",
+                  storeName
+                )}
               </p>
             </div>
             <Link
@@ -192,11 +212,17 @@ export default async function HomePage() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <h2 className="font-serif text-4xl font-light text-brand-bg">
-                  {homepage.sectionMeta?.bestSellers?.title || "Best Sellers"}
+                  {applyStoreName(
+                    homepage.sectionMeta?.bestSellers?.title || "Best Sellers",
+                    storeName
+                  )}
                 </h2>
                 <p className="mt-1.5 text-sm text-brand-bg/65">
-                  {homepage.sectionMeta?.bestSellers?.subtitle ||
-                    "Our most-requested studio essentials."}
+                  {applyStoreName(
+                    homepage.sectionMeta?.bestSellers?.subtitle ||
+                      "Our most-requested studio essentials.",
+                    storeName
+                  )}
                 </p>
               </div>
               <Link

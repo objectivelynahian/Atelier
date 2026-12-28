@@ -11,10 +11,13 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import type { PublicOrder } from "@/lib/orderService";
+import { useStorefront } from "@/context/StorefrontContext";
 import { formatBDT } from "@/lib/utils";
 
 function OrderConfirmedInner() {
   const params = useSearchParams();
+  const { settings } = useStorefront();
+  const storeName = settings.storeName?.trim() || "Atelier";
   const orderNumber = params.get("order")?.trim() ?? "";
   const accessToken = params.get("token")?.trim() ?? "";
 
@@ -251,7 +254,10 @@ function OrderConfirmedInner() {
             {receiptState === "ready" && receiptUrl && (
               <a
                 href={receiptUrl}
-                download={`Atelier-Receipt-${order.orderNumber.replace(
+                download={`${storeName.replace(
+                  /[^A-Za-z0-9]+/g,
+                  "-"
+                ).replace(/^-+|-+$/g, "") || "Atelier"}-Receipt-${order.orderNumber.replace(
                   /[^A-Za-z0-9-]/g,
                   ""
                 )}.pdf`}

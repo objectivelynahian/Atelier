@@ -2,24 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { readDb } from "@/lib/db";
+import { applyStoreName } from "@/lib/utils";
 import {
   POLICY_SECTIONS,
   parsePolicyText,
   type PolicyBlock,
 } from "@/lib/policies";
 
-export const metadata: Metadata = {
-  title: "Policies",
-  description:
-    "Atelier privacy policy, terms of service, and returns & refunds.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await readDb();
+  const storeName = settings.storeName?.trim() || "Atelier";
+  return {
+    title: "Policies",
+    description: `${storeName} privacy policy, terms of service, and returns & refunds.`,
+  };
+}
 
-function PolicyBlocks({ blocks }: { blocks: PolicyBlock[] }) {
+function PolicyBlocks({
+  blocks,
+  storeName,
+}: {
+  blocks: PolicyBlock[];
+  storeName: string;
+}) {
   if (blocks.length === 0) {
     return (
       <p className="text-sm leading-relaxed text-brand-bg/70">
-        This policy is being updated. Please contact the Atelier concierge for
-        the latest details.
+        This policy is being updated. Please contact the {storeName} support
+        team for the latest details.
       </p>
     );
   }
@@ -65,7 +75,8 @@ function PolicyBlocks({ blocks }: { blocks: PolicyBlock[] }) {
 }
 
 export default async function PoliciesPage() {
-  const { policies } = await readDb();
+  const { policies, settings } = await readDb();
+  const storeName = settings.storeName?.trim() || "Atelier";
 
   return (
     <div className="bg-[#F7F3EB] text-brand-bg">
@@ -79,7 +90,7 @@ export default async function PoliciesPage() {
             The Fine Print.
           </h1>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-brand-text/75 sm:text-base">
-            Everything you need to know about shopping with Atelier — how we
+            Everything you need to know about shopping with {storeName} — how we
             handle your information, the terms behind each order, and how
             returns and refunds work.
           </p>
@@ -115,7 +126,7 @@ export default async function PoliciesPage() {
                 href="/contact"
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-brand-text transition hover:text-white"
               >
-                Contact Atelier
+                Contact {storeName}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -138,15 +149,18 @@ export default async function PoliciesPage() {
               <div className="mt-3 h-px w-16 bg-brand-accent" aria-hidden="true" />
               <div className="mt-6">
                 <PolicyBlocks
-                  blocks={parsePolicyText(policies[section.key])}
+                  blocks={parsePolicyText(
+                    applyStoreName(policies[section.key], storeName)
+                  )}
+                  storeName={storeName}
                 />
               </div>
             </section>
           ))}
 
           <p className="text-xs leading-relaxed text-brand-bg/50">
-            These policies apply to orders placed through atelier.example and
-            our official support channels. Last reviewed by the Atelier team.
+            These policies apply to orders placed through {storeName} and our
+            official support channels. Last reviewed by the {storeName} team.
           </p>
         </div>
       </div>

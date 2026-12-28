@@ -9,22 +9,27 @@ import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Atelier — Thoughtfully crafted everyday goods",
-    template: "%s | Atelier",
-  },
-  description:
-    "Discover thoughtfully curated everyday goods from Atelier with secure checkout and reliable delivery.",
-  openGraph: {
-    title: "Atelier — Thoughtfully crafted everyday goods",
-    description:
-      "Thoughtfully curated everyday goods from Atelier with secure checkout and reliable delivery.",
-    type: "website",
-    locale: "en_BD",
-    siteName: "Atelier",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPublicStorefrontData();
+  const storeName = settings.storeName?.trim() || "Atelier";
+  const tagline = `${storeName} — Thoughtfully crafted everyday goods`;
+  const description = `Discover thoughtfully curated everyday goods from ${storeName} with secure checkout and reliable delivery.`;
+
+  return {
+    title: {
+      default: tagline,
+      template: `%s | ${storeName}`,
+    },
+    description,
+    openGraph: {
+      title: tagline,
+      description,
+      type: "website",
+      locale: "en_BD",
+      siteName: storeName,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0E1A2B",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useStorefront } from "@/context/StorefrontContext";
+import { applyStoreName } from "@/lib/utils";
 
 export function AnnouncementRibbon() {
   const { banners, settings } = useStorefront();
@@ -37,10 +38,10 @@ export function AnnouncementRibbon() {
                       tabIndex={loopIndex === 1 ? -1 : 0}
                       className="transition-opacity hover:opacity-80"
                     >
-                      {msg.text}
+                      {applyStoreName(msg.text, settings.storeName)}
                     </Link>
                   ) : (
-                    <span>{msg.text}</span>
+                    <span>{applyStoreName(msg.text, settings.storeName)}</span>
                   )}
                   <span
                     aria-hidden="true"
@@ -57,10 +58,12 @@ export function AnnouncementRibbon() {
       <div className="hidden h-full items-center justify-center px-4 text-center motion-reduce:flex">
         {banners[0].link ? (
           <Link href={banners[0].link} className="truncate">
-            {banners[0].text}
+            {applyStoreName(banners[0].text, settings.storeName)}
           </Link>
         ) : (
-          <span className="truncate">{banners[0].text}</span>
+          <span className="truncate">
+            {applyStoreName(banners[0].text, settings.storeName)}
+          </span>
         )}
       </div>
     </aside>

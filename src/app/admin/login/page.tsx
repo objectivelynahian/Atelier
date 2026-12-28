@@ -18,6 +18,7 @@ function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [logoSrc, setLogoSrc] = useState("/images/atelier-logo.png");
+  const [storeName, setStoreName] = useState("Atelier");
 
   useEffect(() => {
     fetch("/api/admin/setup")
@@ -29,11 +30,21 @@ function LoginForm() {
 
     fetch("/api/storefront")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { homepage?: { logoSrc?: string } } | null) => {
-        if (data?.homepage?.logoSrc) {
-          setLogoSrc(data.homepage.logoSrc);
+      .then(
+        (
+          data: {
+            homepage?: { logoSrc?: string };
+            settings?: { storeName?: string };
+          } | null
+        ) => {
+          if (data?.homepage?.logoSrc) {
+            setLogoSrc(data.homepage.logoSrc);
+          }
+          if (data?.settings?.storeName?.trim()) {
+            setStoreName(data.settings.storeName.trim());
+          }
         }
-      })
+      )
       .catch(() => {});
   }, []);
 
@@ -78,8 +89,8 @@ function LoginForm() {
       }
       toast.success(
         setupRequired
-          ? "Admin account created. Welcome to Atelier Admin."
-          : "Welcome back to Atelier Admin"
+          ? `Admin account created. Welcome to ${storeName} Admin.`
+          : `Welcome back to ${storeName} Admin`
       );
       router.replace("/admin");
       router.refresh();
@@ -98,11 +109,11 @@ function LoginForm() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-brand-bg px-4 py-12 text-brand-text">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
-          <Link href="/" aria-label="Atelier storefront">
+          <Link href="/" aria-label={`${storeName} storefront`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoSrc}
-              alt="Atelier"
+              alt={storeName}
               width={570}
               height={313}
               className="h-16 w-auto object-contain sm:h-[72px]"
@@ -227,7 +238,7 @@ function LoginForm() {
             className="inline-flex items-center gap-1.5 text-xs text-brand-text/80 transition hover:text-brand-text"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Return to Atelier Storefront</span>
+            <span>Return to {storeName} Storefront</span>
           </Link>
         </div>
       </div>

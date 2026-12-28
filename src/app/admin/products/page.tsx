@@ -133,8 +133,7 @@ export default function AdminProductsPage() {
             Products ({products.length})
           </h1>
           <p className="mt-1 text-xs text-brand-bg/65">
-            Manage perfumes, 4 decant size prices, admin-only cost prices,
-            discounts, images, and quick in-stock toggles.
+            Manage products, size-specific prices, admin-only cost prices, discounts, images, and quick in-stock toggles.
           </p>
         </div>
 
