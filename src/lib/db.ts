@@ -590,7 +590,7 @@ async function writeDatabase(client: PoolClient, db: Database): Promise<void> {
         created_at, updated_at, seen_by_admin, status_history, sort_order
       ) VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
-        $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27
+        $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28
       )`,
       [
         order.id,
