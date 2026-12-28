@@ -9,7 +9,7 @@ A full-stack e-commerce storefront and custom built-in admin CMS built with **Ne
 ### Public Storefront
 - Editorial homepage with video/image hero carousel, rotating headlines, announcement ribbon, toggleable & renamable sections, and client testimonials
 - Shop & collection catalog with filtering, sorting, and live priority-based offer pricing
-- Product detail pages with variant size selector, product attributes, and out-of-stock restock requests
+- Product detail pages with admin-defined size selector, product attributes, and out-of-stock restock requests
 - Cart drawer & page, checkout with delivery zones, payment methods (`COD`, `bKash`, `Other`), Zod validation, and idempotent order creation
 - Generated PDF receipts for customers and admins (`pdf-lib`)
 - Editable `/about`, `/policies`, and `/contact` pages
@@ -18,11 +18,11 @@ A full-stack e-commerce storefront and custom built-in admin CMS built with **Ne
 ### Built-in Admin CMS (`/admin`)
 - **Dashboard**: Revenue, cost of goods, profit analytics (using admin-only cost snapshots), monthly reports, and top-selling products/variants
 - **Orders**: Status tracking, payment verification, unseen-order badges, PDF receipts, and manual order creation (`Facebook`, `Messenger`, `WhatsApp`, `Phone`, `Other`)
-- **Catalog**: Product CRUD, inline stock toggles, bulk actions, CSV import, and collection management
+- **Catalog**: Product CRUD with flexible admin-defined size names/prices, inline stock toggles, bulk actions, dynamic-column CSV import, and collection management
 - **Offers**: Priority-based promotion engine (`Product` > `Collection` > `Store`)
-- **Content**: Editable Homepage logo/hero/sections/featured/best-sellers, Announcement Ribbon, Testimonials (with photo uploads), Policies, and About page
+- **Content**: Editable Homepage hero/sections/announcement ribbon/featured/best-sellers, Testimonials (with photo uploads), Policies, and About page
 - **Restock Requests**: Customer waitlist tracking with unmarked-request badges
-- **Settings & Auth**: Store settings, delivery fees, contact/social links, live brand theme colors, and HMAC-signed `HttpOnly` session auth (`scryptSync`)
+- **Settings & Auth**: Store settings, brand logo, delivery fees, contact/social links, live brand theme colors, first-run admin setup, HMAC-signed `HttpOnly` session auth (`scryptSync`), and shared database-backed login rate limiting
 
 ---
 
@@ -42,6 +42,8 @@ A full-stack e-commerce storefront and custom built-in admin CMS built with **Ne
 - **Cost & Price Snapshots**: Orders freeze `listUnitPrice`, `unitPrice`, and `costPrice` at purchase time so later catalog edits never alter historical profit reports.
 - **Direct-to-S3 Uploads**: Large media (brand logo, hero video/poster, about image, testimonial photos) use presigned `PUT`/`DELETE` URLs to bypass serverless body-size limits.
 - **Dynamic CSS Variable Theming**: Brand primary, text, and accent colors are stored in Postgres and applied via RGB-channel CSS variables with automatic readable shade derivation for light backgrounds.
+- **Targeted Database Writes**: Order creation and restock requests use targeted SQL transactions; admin/content edits diff-write only changed rows instead of rewriting the whole store.
+- **Shared Rate Limiting**: Postgres-backed throttling protects admin login, order creation, and restock requests across serverless instances.
 
 ---
 
@@ -76,7 +78,7 @@ bun run dev
 
 Open http://localhost:3000 (Admin CMS: http://localhost:3000/admin).
 
-On an empty Postgres database, `src/lib/db.ts` automatically creates the schema and seeds placeholder data from `src/lib/seed.ts`.
+On an empty Postgres database, `src/lib/db.ts` automatically creates the schema and seeds placeholder data from `src/lib/seed.ts`. No default admin credentials are seeded; open `/admin/login` to complete first-run admin setup.
 
 ---
 
@@ -110,7 +112,7 @@ TEST_DATABASE_URL="postgresql://.../atelier_test?..." bun test
 bun run dev              # Start development server
 bun run build            # Production build
 bun run start            # Start production server
-bun run db:migrate       # Import a JSON snapshot into Postgres
+bun run db:migrate <snapshot.json> [--force] # Import a JSON snapshot into Postgres
 bun run images:migrate   # Upload local product images to S3
 bun run hero:migrate     # Upload local hero video/poster to S3
 bun run test:unit        # Run unit tests (no PostgreSQL required)
