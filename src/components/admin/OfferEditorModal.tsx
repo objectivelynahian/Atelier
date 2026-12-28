@@ -168,7 +168,7 @@ export function OfferEditorModal({
                 ? "Store-Wide Offer"
                 : scope === "collection"
                   ? "Collection Offer"
-                  : "Perfume Offer"}
+                  : "Product Offer"}
             </h2>
           </div>
           <button
@@ -193,7 +193,7 @@ export function OfferEditorModal({
               }}
               className={INPUT_CLASS}
             >
-              <option value="product">Specific Perfume</option>
+              <option value="product">Specific Product</option>
               <option value="collection">Specific Collection</option>
               <option value="store">Entire Store</option>
             </select>
@@ -205,13 +205,13 @@ export function OfferEditorModal({
 
           {scope === "product" && (
             <div>
-              <label className="block text-xs font-semibold">Perfume</label>
+              <label className="block text-xs font-semibold">Product</label>
               <select
                 value={targetId}
                 onChange={(event) => setTargetId(event.target.value)}
                 className={INPUT_CLASS}
               >
-                <option value="">Select a perfume…</option>
+                <option value="">Select a product…</option>
                 {products.map((product) => (
                   <option key={product.id} value={product.id}>
                     {product.brand} {product.name}

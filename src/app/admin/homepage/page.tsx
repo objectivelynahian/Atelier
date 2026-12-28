@@ -63,31 +63,31 @@ export default function AdminHomepagePage() {
       title: initial.sectionMeta?.collections?.title ?? "Collections",
       subtitle:
         initial.sectionMeta?.collections?.subtitle ??
-        "Curated fragrance wardrobes tailored for Bangladesh's climate and every occasion.",
+        "Curated categories tailored for everyday living.",
     },
     featured: {
       title: initial.sectionMeta?.featured?.title ?? "Featured Picks",
       subtitle:
         initial.sectionMeta?.featured?.subtitle ??
-        "Hand-picked signature scents curated by Atelier.",
+        "Hand-picked highlights from our current catalog.",
     },
     newArrivals: {
       title: initial.sectionMeta?.newArrivals?.title ?? "New Arrivals",
       subtitle:
         initial.sectionMeta?.newArrivals?.subtitle ??
-        "Freshly arrived designer and niche flacons ready to decant.",
+        "Freshly added pieces from our latest release.",
     },
     bestSellers: {
       title: initial.sectionMeta?.bestSellers?.title ?? "Best Sellers",
       subtitle:
         initial.sectionMeta?.bestSellers?.subtitle ??
-        "Bangladesh's most-requested luxury fragrance decants.",
+        "Our most-requested studio essentials.",
     },
     testimonials: {
       title: initial.sectionMeta?.testimonials?.title ?? "Testimonials",
       subtitle:
         initial.sectionMeta?.testimonials?.subtitle ??
-        "Authentic impressions from fragrance lovers across Bangladesh.",
+        "Notes and impressions from our customers.",
     },
   });
   const [featuredIds, setFeaturedIds] = useState<string[]>(
@@ -301,7 +301,7 @@ export default function AdminHomepagePage() {
       ...prev,
       {
         id: `bn-${Date.now()}`,
-        text: "New Atelier Announcement",
+        text: "New Announcement",
         link: "/shop",
         active: true,
         sortOrder: prev.length + 1,
@@ -632,7 +632,7 @@ export default function AdminHomepagePage() {
               type="text"
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
-              placeholder="Perfume is the art that makes memory speak."
+              placeholder="Good design is as little design as possible."
               className="mt-1 h-10 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-sm"
             />
             <p className="mt-1 text-[10px] text-brand-bg/50">

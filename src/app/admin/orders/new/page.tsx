@@ -173,7 +173,7 @@ export default function AdminCreateOrderPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (lines.length === 0) {
-      toast.error("Add at least one perfume to this order.");
+      toast.error("Add at least one product to this order.");
       return;
     }
     if (!customerName.trim() || !phone.trim() || !address.trim()) {
@@ -251,7 +251,7 @@ export default function AdminCreateOrderPage() {
                 type="search"
                 value={perfumeQuery}
                 onChange={(e) => setPerfumeQuery(e.target.value)}
-                placeholder="Search perfume or brand to add..."
+                placeholder="Search product or brand to add..."
                 className="h-10 w-full rounded-lg border border-brand-bg/20 bg-[#F7F3EB]/40 pl-9 pr-3 text-sm focus:border-brand-bg focus:bg-white focus:outline-none"
               />
             </div>

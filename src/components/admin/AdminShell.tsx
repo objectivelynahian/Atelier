@@ -55,7 +55,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-[#F7F3EB] text-brand-bg">
         <div className="text-center">
           <p className="font-serif text-3xl tracking-[0.24em] text-brand-bg">
-            ATELIER
+            ADMIN
           </p>
           <p className="mt-2 text-xs text-brand-bg/60">
             Verifying admin session...

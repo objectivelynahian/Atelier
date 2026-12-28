@@ -347,7 +347,7 @@ export default function AdminDashboardPage() {
                           {item.productName}
                         </p>
                         <p className="text-[11px] text-brand-bg/55">
-                          {item.brand} · {item.unitsSold} decant
+                          {item.brand} · {item.unitsSold} unit
                           {item.unitsSold === 1 ? "" : "s"}
                         </p>
                       </div>
@@ -530,7 +530,7 @@ export default function AdminDashboardPage() {
 
             <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-5">
               <h3 className="font-serif text-xl text-brand-bg">
-                Top Decant Sizes
+                Top Sizes
               </h3>
               <div className="mt-4 space-y-2.5 text-xs tabular-nums">
                 {selectedReport.topSizes.map((row) => (
@@ -557,17 +557,17 @@ export default function AdminDashboardPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-xl border border-brand-bg/[0.12] bg-white p-5">
               <h3 className="font-serif text-xl text-brand-bg">
-                Top Perfumes in {selectedReport.label}
+                Top Products in {selectedReport.label}
               </h3>
               {selectedReport.topProducts.length === 0 ? (
                 <p className="mt-4 text-xs text-brand-bg/55">
-                  No delivered perfumes in this month yet.
+                  No delivered products in this month yet.
                 </p>
               ) : (
                 <table className="mt-3 w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-brand-bg/10 text-brand-bg/55">
-                      <th className="py-2">Perfume</th>
+                      <th className="py-2">Product</th>
                       <th className="py-2 text-right">Units</th>
                       <th className="py-2 text-right">Revenue</th>
                       <th className="py-2 text-right">Profit</th>
@@ -650,7 +650,7 @@ export default function AdminDashboardPage() {
                     <th className="py-2.5 pr-3">Order #</th>
                     <th className="py-2.5 pr-3">Date</th>
                     <th className="py-2.5 pr-3">Customer</th>
-                    <th className="py-2.5 pr-3">Perfumes &amp; Sizes</th>
+                    <th className="py-2.5 pr-3">Products &amp; Sizes</th>
                     <th className="py-2.5 pr-3">Source</th>
                     <th className="py-2.5 pr-3">Payment</th>
                     <th className="py-2.5 pr-3 text-right">Amount</th>

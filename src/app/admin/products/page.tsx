@@ -169,7 +169,7 @@ export default function AdminProductsPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search perfume or brand..."
+            placeholder="Search product or brand..."
             className="h-9 w-full rounded-lg border border-brand-bg/[0.18] bg-[#F7F3EB]/40 pl-9 pr-3 text-xs focus:border-brand-bg focus:bg-white focus:outline-none"
           />
         </div>
@@ -277,7 +277,7 @@ export default function AdminProductsPage() {
                     className="h-4 w-4 accent-brand-bg"
                   />
                 </th>
-                <th className="px-3 py-3 font-semibold">Perfume</th>
+                <th className="px-3 py-3 font-semibold">Product</th>
                 <th className="px-3 py-3 font-semibold">Collections</th>
                 <th className="px-3 py-3 text-right font-semibold">
                   Price Range

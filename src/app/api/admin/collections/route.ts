@@ -53,7 +53,7 @@ export async function POST(req: Request) {
       description: (
         body.description ?? `Curated ${name} collection.`
       ).trim(),
-      image: body.image?.trim() || "/images/collections/exclusive.webp",
+      image: body.image?.trim() || "/images/product-placeholder.svg",
     };
 
     db.collections.push(created);

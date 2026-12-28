@@ -15,7 +15,7 @@ const FIELDS: {
     key: "privacyPolicy",
     label: "Privacy Policy",
     description:
-      "What customer information Atelier collects, how it is used, and the choices customers have.",
+      "What customer information is collected, how it is used, and the choices customers have.",
   },
   {
     key: "termsOfService",

@@ -5,7 +5,7 @@
  * backend. Field names use camelCase; the backend can map snake_case columns.
  */
 
-/** Free-form admin-configured size label, e.g. "Small", "10 ml", "Size 1". */
+/** Free-form admin-configured size label, e.g. "Small", "Medium", "Size 1". */
 export type VariantSize = string;
 
 export type ID = string;

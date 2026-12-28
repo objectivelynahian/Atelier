@@ -122,7 +122,7 @@ export async function POST(req: Request) {
  * - bulk_stock: mark selected products in stock / out of stock
  * - bulk_collection: assign selected products to a collection
  * - bulk_delete: delete selected products
- * - bulk_import: CSV bulk import (brand, name, 5/10/15/30 ml prices + matched image)
+ * - bulk_import: CSV bulk import (brand, name, dynamic size prices + matched image)
  */
 export async function PATCH(req: Request) {
   const session = await getAdminSession();

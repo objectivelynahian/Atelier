@@ -102,7 +102,7 @@ export default async function HomePage() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={col.image || "/images/collections/exclusive.webp"}
+                  src={col.image || "/images/product-placeholder.svg"}
                   alt={`${col.name} collection`}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"

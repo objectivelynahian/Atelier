@@ -56,7 +56,7 @@ export function createSeedDatabase(): Database {
       sortOrder: 1,
       tagline: "Everyday Objects",
       description: "Timeless studio staples designed for daily use.",
-      image: "/images/collections/exclusive.webp",
+      image: "/images/product-placeholder.svg",
     },
     {
       id: "col-signature",
@@ -65,7 +65,7 @@ export function createSeedDatabase(): Database {
       sortOrder: 2,
       tagline: "Studio Icons",
       description: "Flagship designs crafted in small batches.",
-      image: "/images/collections/men.webp",
+      image: "/images/product-placeholder.svg",
     },
     {
       id: "col-new-season",
@@ -74,7 +74,7 @@ export function createSeedDatabase(): Database {
       sortOrder: 3,
       tagline: "Latest Releases",
       description: "Fresh arrivals curated for the current season.",
-      image: "/images/collections/summer.webp",
+      image: "/images/product-placeholder.svg",
     },
     {
       id: "col-limited",
@@ -83,7 +83,7 @@ export function createSeedDatabase(): Database {
       sortOrder: 4,
       tagline: "Small Batch",
       description: "Numbered editions available while supplies last.",
-      image: "/images/collections/winter.webp",
+      image: "/images/product-placeholder.svg",
     },
     {
       id: "col-studio",
@@ -92,7 +92,7 @@ export function createSeedDatabase(): Database {
       sortOrder: 5,
       tagline: "Curated Goods",
       description: "Minimalist pieces built for modern workspaces and homes.",
-      image: "/images/collections/unisex.webp",
+      image: "/images/product-placeholder.svg",
     },
   ];
 

@@ -180,7 +180,7 @@ export default function AdminRestockPage() {
                   <div className="min-w-0 space-y-3">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-accent-dark">
-                        Requested fragrance
+                        Requested product
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-2">
                         {effectiveStatus === null && (
