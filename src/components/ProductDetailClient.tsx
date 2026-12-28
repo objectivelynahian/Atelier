@@ -26,7 +26,7 @@ import {
   getEffectivePrice,
   getSprayEstimate,
 } from "@/lib/utils";
-import type { DecantSize, PublicProduct } from "@/types/store";
+import type { VariantSize, PublicProduct } from "@/types/store";
 
 interface ProductDetailClientProps {
   product: PublicProduct;
@@ -44,7 +44,7 @@ export function ProductDetailClient({
   const [activeImg, setActiveImg] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
-  const [selectedSize, setSelectedSize] = useState<DecantSize>(10);
+  const [selectedSize, setSelectedSize] = useState<VariantSize>(250);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [restockOpen, setRestockOpen] = useState(false);
@@ -215,11 +215,11 @@ export function ProductDetailClient({
             >
               {product.brand}
             </Link>
-            {product.concentration && (
+            {product.material && (
               <>
                 <span className="text-brand-bg/30">·</span>
                 <span className="text-xs text-brand-bg/65">
-                  {product.concentration}
+                  {product.material}
                 </span>
               </>
             )}
@@ -229,16 +229,16 @@ export function ProductDetailClient({
             {product.name}
           </h1>
 
-          {(product.gender || product.season) && (
+          {(product.category || product.edition) && (
             <div className="mt-3 flex flex-wrap gap-2">
-              {product.gender && (
+              {product.category && (
                 <span className="rounded-full border border-brand-bg/15 bg-white px-3 py-1 text-[11px] font-medium text-brand-bg">
-                  {product.gender}
+                  {product.category}
                 </span>
               )}
-              {product.season && (
+              {product.edition && (
                 <span className="rounded-full border border-brand-bg/15 bg-white px-3 py-1 text-[11px] font-medium text-brand-bg">
-                  {product.season}
+                  {product.edition}
                 </span>
               )}
             </div>
@@ -396,39 +396,39 @@ export function ProductDetailClient({
             )}
           </div>
 
-          {/* Scent Notes Pyramid */}
-          {product.notes && (
+          {/* Product Specifications */}
+          {product.attributes && (
             <div className="mt-9 rounded-2xl border border-brand-bg/[0.12] bg-white/75 p-6">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-brand-accent-dark" />
                 <h2 className="font-serif text-2xl text-brand-bg">
-                  Olfactory Pyramid
+                  Specifications
                 </h2>
               </div>
 
               <div className="mt-4 divide-y divide-brand-bg/10 text-sm">
                 <div className="grid grid-cols-3 gap-4 py-3">
                   <span className="text-xs font-semibold text-brand-accent-dark">
-                    Top Notes
+                    Primary
                   </span>
                   <span className="col-span-2 text-brand-bg/85">
-                    {product.notes.top.join(", ")}
+                    {product.attributes.primary.join(", ")}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-3">
                   <span className="text-xs font-semibold text-brand-accent-dark">
-                    Heart Notes
+                    Secondary
                   </span>
                   <span className="col-span-2 text-brand-bg/85">
-                    {product.notes.heart.join(", ")}
+                    {product.attributes.secondary.join(", ")}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-3">
                   <span className="text-xs font-semibold text-brand-accent-dark">
-                    Base Notes
+                    Details
                   </span>
                   <span className="col-span-2 text-brand-bg/85">
-                    {product.notes.base.join(", ")}
+                    {product.attributes.details.join(", ")}
                   </span>
                 </div>
               </div>

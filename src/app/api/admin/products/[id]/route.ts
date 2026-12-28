@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
-import { DECANT_SIZES, type Product, type ProductVariant } from "@/types/store";
+import { VARIANT_SIZES, type Product, type ProductVariant } from "@/types/store";
 
 export async function PATCH(
   req: Request,
@@ -62,14 +62,14 @@ export async function PATCH(
       const cleaned = body.images.map((u) => u.trim()).filter(Boolean);
       if (cleaned.length > 0) prod.images = cleaned;
     }
-    if (body.gender !== undefined) prod.gender = body.gender;
-    if (body.season !== undefined) prod.season = body.season;
-    if (body.concentration !== undefined) prod.concentration = body.concentration;
+    if (body.category !== undefined) prod.category = body.category;
+    if (body.edition !== undefined) prod.edition = body.edition;
+    if (body.material !== undefined) prod.material = body.material;
     if (body.tagline !== undefined) prod.tagline = body.tagline;
-    if (body.notes !== undefined) prod.notes = body.notes;
+    if (body.attributes !== undefined) prod.attributes = body.attributes;
 
     if (Array.isArray(body.variants)) {
-      prod.variants = DECANT_SIZES.map((size) => {
+      prod.variants = VARIANT_SIZES.map((size) => {
         const incoming = body.variants!.find((v) => Number(v.size) === size);
         const existing = prod.variants.find((v) => v.size === size);
         const price = Math.max(

@@ -46,8 +46,8 @@ const DEFAULT_SETTINGS: Settings = {
   instagramUrl: "https://instagram.com",
   whatsappNumber: "+880 1711-000000",
   ribbonEnabled: true,
-  ribbonBackground: "#031917",
-  ribbonTextColor: "#ebd39e",
+  ribbonBackground: "#0E1A2B",
+  ribbonTextColor: "#EBD39E",
 };
 
 const DEFAULT_HOMEPAGE: HomepageConfig = {

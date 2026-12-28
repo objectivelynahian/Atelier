@@ -12,13 +12,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  DECANT_SIZES,
+  VARIANT_SIZES,
   type Collection,
-  type DecantSize,
-  type Gender,
+  type VariantSize,
   type Product,
+  type ProductCategory,
   type ProductCollection,
-  type Season,
+  type ProductEdition,
 } from "@/types/store";
 
 interface ProductEditorModalProps {
@@ -30,7 +30,7 @@ interface ProductEditorModalProps {
 }
 
 interface VariantDraft {
-  size: DecantSize;
+  size: VariantSize;
   price: string;
   costPrice: string;
 }
@@ -46,23 +46,25 @@ export function ProductEditorModal({
 
   const [name, setName] = useState(product?.name ?? "");
   const [brand, setBrand] = useState(product?.brand ?? "");
-  const [concentration, setConcentration] = useState(
-    product?.concentration ?? "Eau de Parfum"
+  const [material, setMaterial] = useState(
+    product?.material ?? ""
   );
   const [tagline, setTagline] = useState(product?.tagline ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
-  const [gender, setGender] = useState<Gender | "">(product?.gender ?? "Unisex");
-  const [season, setSeason] = useState<Season | "">(
-    product?.season ?? "All-Season"
+  const [category, setCategory] = useState<ProductCategory | "">(
+    product?.category ?? "Signature"
   );
-  const [topNotes, setTopNotes] = useState(
-    product?.notes?.top.join(", ") ?? ""
+  const [edition, setEdition] = useState<ProductEdition | "">(
+    product?.edition ?? "Core"
   );
-  const [heartNotes, setHeartNotes] = useState(
-    product?.notes?.heart.join(", ") ?? ""
+  const [primaryAttrs, setPrimaryAttrs] = useState(
+    product?.attributes?.primary.join(", ") ?? ""
   );
-  const [baseNotes, setBaseNotes] = useState(
-    product?.notes?.base.join(", ") ?? ""
+  const [secondaryAttrs, setSecondaryAttrs] = useState(
+    product?.attributes?.secondary.join(", ") ?? ""
+  );
+  const [detailAttrs, setDetailAttrs] = useState(
+    product?.attributes?.details.join(", ") ?? ""
   );
 
   const [inStock, setInStock] = useState(product?.inStock ?? true);
@@ -86,7 +88,7 @@ export function ProductEditorModal({
   const [uploading, setUploading] = useState(false);
 
   const [variants, setVariants] = useState<VariantDraft[]>(() =>
-    DECANT_SIZES.map((size) => {
+    VARIANT_SIZES.map((size) => {
       const found = product?.variants.find((v) => v.size === size);
       return {
         size,
@@ -225,20 +227,21 @@ export function ProductEditorModal({
         .map((s) => s.trim())
         .filter(Boolean);
 
-    const hasNotes = topNotes.trim() || heartNotes.trim() || baseNotes.trim();
+    const hasAttrs =
+      primaryAttrs.trim() || secondaryAttrs.trim() || detailAttrs.trim();
     const payload = {
       name: name.trim(),
       brand: brand.trim(),
-      concentration: concentration.trim() || null,
+      material: material.trim() || null,
       tagline: tagline.trim() || null,
       description: description.trim(),
-      gender: gender || null,
-      season: season || null,
-      notes: hasNotes
+      category: category || null,
+      edition: edition || null,
+      attributes: hasAttrs
         ? {
-            top: parseList(topNotes),
-            heart: parseList(heartNotes),
-            base: parseList(baseNotes),
+            primary: parseList(primaryAttrs),
+            secondary: parseList(secondaryAttrs),
+            details: parseList(detailAttrs),
           }
         : null,
       inStock,
@@ -322,38 +325,38 @@ export function ProductEditorModal({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-semibold">Concentration</label>
+              <label className="block text-xs font-semibold">Material / Spec</label>
               <input
                 type="text"
-                value={concentration}
-                onChange={(e) => setConcentration(e.target.value)}
-                placeholder="Eau de Parfum"
+                value={material}
+                onChange={(e) => setMaterial(e.target.value)}
+                placeholder="e.g. Stoneware Ceramic"
                 className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold">Gender Tag</label>
+              <label className="block text-xs font-semibold">Category</label>
               <select
-                value={gender}
-                onChange={(e) => setGender(e.target.value as Gender | "")}
+                value={category}
+                onChange={(e) => setCategory(e.target.value as ProductCategory | "")}
                 className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               >
                 <option value="">None</option>
-                <option value="Men">Men</option>
-                <option value="Women">Women</option>
-                <option value="Unisex">Unisex</option>
+                <option value="Essential">Essential</option>
+                <option value="Signature">Signature</option>
+                <option value="Limited">Limited</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold">Season Tag</label>
+              <label className="block text-xs font-semibold">Edition</label>
               <select
-                value={season}
-                onChange={(e) => setSeason(e.target.value as Season | "")}
+                value={edition}
+                onChange={(e) => setEdition(e.target.value as ProductEdition | "")}
                 className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               >
                 <option value="">None</option>
-                <option value="Summer">Summer</option>
-                <option value="Winter">Winter</option>
+                <option value="Core">Core</option>
+                <option value="Seasonal">Seasonal</option>
                 <option value="All-Season">All-Season</option>
               </select>
             </div>
@@ -365,7 +368,7 @@ export function ProductEditorModal({
               type="text"
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
-              placeholder="e.g. Smoked pineapple, birch & royal ambergris"
+              placeholder="e.g. Minimalist matte stoneware"
               className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-3 text-xs"
             />
           </div>
@@ -380,37 +383,39 @@ export function ProductEditorModal({
             />
           </div>
 
-          {/* Scent Notes */}
+          {/* Product Attributes */}
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="block text-[11px] font-semibold">
-                Top Notes (comma-separated)
+                Primary Attributes (comma-separated)
               </label>
               <input
                 type="text"
-                value={topNotes}
-                onChange={(e) => setTopNotes(e.target.value)}
-                placeholder="Bergamot, Pineapple"
+                value={primaryAttrs}
+                onChange={(e) => setPrimaryAttrs(e.target.value)}
+                placeholder="Stoneware, Matte Glaze"
                 className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold">Heart Notes</label>
+              <label className="block text-[11px] font-semibold">
+                Secondary Attributes
+              </label>
               <input
                 type="text"
-                value={heartNotes}
-                onChange={(e) => setHeartNotes(e.target.value)}
-                placeholder="Birch, Jasmine"
+                value={secondaryAttrs}
+                onChange={(e) => setSecondaryAttrs(e.target.value)}
+                placeholder="Hand-finished, Kiln-fired"
                 className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold">Base Notes</label>
+              <label className="block text-[11px] font-semibold">Details</label>
               <input
                 type="text"
-                value={baseNotes}
-                onChange={(e) => setBaseNotes(e.target.value)}
-                placeholder="Oakmoss, Ambergris"
+                value={detailAttrs}
+                onChange={(e) => setDetailAttrs(e.target.value)}
+                placeholder="Indoor use, Wipe clean"
                 className="mt-1 h-9 w-full rounded-lg border border-brand-bg/20 bg-white px-2.5 text-xs"
               />
             </div>

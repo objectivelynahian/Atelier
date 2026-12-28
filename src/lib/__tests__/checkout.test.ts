@@ -168,7 +168,7 @@ describe("Order Service: Empty Cart, OOS, Price Integrity, and Idempotency", () 
     const dbJson = JSON.parse(
       originalDbRaw ?? (await fs.readFile(DB_PATH, "utf8"))
     ) as {
-      products: { id: string; inStock: boolean; variants: { size: 5 | 10 | 15 | 30 }[] }[];
+      products: { id: string; inStock: boolean; variants: { size: 100 | 250 | 500 | 1000 }[] }[];
     };
     const inStockProduct = dbJson.products.find((p) => p.inStock);
     expect(inStockProduct).toBeDefined();

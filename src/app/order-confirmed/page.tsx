@@ -16,10 +16,11 @@ import { formatBDT } from "@/lib/utils";
 function OrderConfirmedInner() {
   const params = useSearchParams();
   const orderNumber = params.get("order")?.trim() ?? "";
+  const accessToken = params.get("token")?.trim() ?? "";
 
   const [order, setOrder] = useState<PublicOrder | null>(null);
-  const [loading, setLoading] = useState(Boolean(orderNumber));
-  const [notFound, setNotFound] = useState(!orderNumber);
+  const [loading, setLoading] = useState(Boolean(orderNumber && accessToken));
+  const [notFound, setNotFound] = useState(!orderNumber || !accessToken);
   const [receiptState, setReceiptState] = useState<
     "idle" | "creating" | "ready" | "error"
   >("idle");
@@ -27,7 +28,7 @@ function OrderConfirmedInner() {
   const [receiptAttempt, setReceiptAttempt] = useState(0);
 
   useEffect(() => {
-    if (!orderNumber) {
+    if (!orderNumber || !accessToken) {
       setLoading(false);
       setNotFound(true);
       return;
@@ -35,7 +36,9 @@ function OrderConfirmedInner() {
 
     let cancelled = false;
     setLoading(true);
-    fetch(`/api/orders/${encodeURIComponent(orderNumber)}`)
+    fetch(
+      `/api/orders/${encodeURIComponent(orderNumber)}?token=${encodeURIComponent(accessToken)}`
+    )
       .then(async (res) => {
         if (!res.ok) throw new Error("Order not found");
         const data = (await res.json()) as { order?: PublicOrder };
@@ -56,19 +59,21 @@ function OrderConfirmedInner() {
     return () => {
       cancelled = true;
     };
-  }, [orderNumber]);
+  }, [orderNumber, accessToken]);
 
   // Build the PDF in the background as soon as the order is known so the
   // customer sees a ready "Download Receipt" button without waiting.
   useEffect(() => {
-    if (!order) return;
+    if (!order || !accessToken) return;
 
     let cancelled = false;
     let objectUrl: string | null = null;
     setReceiptState("creating");
     setReceiptUrl(null);
 
-    fetch(`/api/orders/${encodeURIComponent(order.orderNumber)}/receipt`)
+    fetch(
+      `/api/orders/${encodeURIComponent(order.orderNumber)}/receipt?token=${encodeURIComponent(accessToken)}`
+    )
       .then(async (res) => {
         if (!res.ok) throw new Error(`Receipt request failed (${res.status})`);
         return res.blob();

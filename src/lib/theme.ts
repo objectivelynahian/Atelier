@@ -1,12 +1,12 @@
-export const DEFAULT_BRAND_BG = "#052623";
-export const DEFAULT_BRAND_TEXT = "#F7F3EB";
-export const DEFAULT_BRAND_ACCENT = "#C8A253";
+export const DEFAULT_BRAND_BG = "#0E1A2B";
+export const DEFAULT_BRAND_TEXT = "#F4F1EA";
+export const DEFAULT_BRAND_ACCENT = "#C89B6E";
 
-export const DEFAULT_BRAND_BG_RGB = "5 38 35";
-export const DEFAULT_BRAND_TEXT_RGB = "247 243 235";
-export const DEFAULT_BRAND_ACCENT_RGB = "200 162 83";
-export const DEFAULT_BRAND_ACCENT_DARK = "#8C6D2E";
-export const DEFAULT_BRAND_ACCENT_DARK_RGB = "140 109 46";
+export const DEFAULT_BRAND_BG_RGB = "14 26 43";
+export const DEFAULT_BRAND_TEXT_RGB = "244 241 234";
+export const DEFAULT_BRAND_ACCENT_RGB = "200 155 110";
+export const DEFAULT_BRAND_ACCENT_DARK = "#88694B";
+export const DEFAULT_BRAND_ACCENT_DARK_RGB = "136 105 75";
 
 function parseHex(hex: string): [number, number, number] | null {
   const m = hex.trim().match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);

@@ -14,12 +14,12 @@ import { useStorefront } from "@/context/StorefrontContext";
 import { getEffectivePrice, MAX_ITEM_QUANTITY } from "@/lib/utils";
 import type {
   CartLine,
-  DecantSize,
+  VariantSize,
   DeliveryArea,
   PublicProduct,
   PublicVariant,
 } from "@/types/store";
-import { DECANT_SIZES } from "@/types/store";
+import { VARIANT_SIZES } from "@/types/store";
 
 const STORAGE_KEY = "atelier_cart_v2";
 
@@ -38,8 +38,8 @@ function normalizePersistedCartItems(raw: unknown): CartLine[] {
     if (typeof item.productId !== "string" || !item.productId) continue;
 
     const rawSize = Number(item.size);
-    const size = (rawSize === 6 ? 5 : rawSize) as DecantSize;
-    if (!DECANT_SIZES.includes(size)) continue;
+    const size = (rawSize === 6 ? 5 : rawSize) as VariantSize;
+    if (!VARIANT_SIZES.includes(size)) continue;
 
     const rawQty = Number(item.quantity);
     const quantity = Math.max(
@@ -90,16 +90,16 @@ interface CartContextValue {
   closeDrawer: () => void;
   addItem: (
     productId: string,
-    size: DecantSize,
+    size: VariantSize,
     quantity?: number,
     options?: { openCart?: boolean; silent?: boolean }
   ) => void;
-  removeItem: (productId: string, size: DecantSize) => void;
-  updateQuantity: (productId: string, size: DecantSize, quantity: number) => void;
+  removeItem: (productId: string, size: VariantSize) => void;
+  updateQuantity: (productId: string, size: VariantSize, quantity: number) => void;
   updateItemSize: (
     productId: string,
-    oldSize: DecantSize,
-    newSize: DecantSize
+    oldSize: VariantSize,
+    newSize: VariantSize
   ) => void;
   clearCart: () => void;
   hasOutOfStockItems: boolean;
@@ -214,7 +214,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addItem = useCallback(
     (
       productId: string,
-      size: DecantSize,
+      size: VariantSize,
       quantity = 1,
       options?: { openCart?: boolean; silent?: boolean }
     ) => {
@@ -260,14 +260,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [products]
   );
 
-  const removeItem = useCallback((productId: string, size: DecantSize) => {
+  const removeItem = useCallback((productId: string, size: VariantSize) => {
     setRawItems((prev) =>
       prev.filter((i) => !(i.productId === productId && i.size === size))
     );
   }, []);
 
   const updateQuantity = useCallback(
-    (productId: string, size: DecantSize, quantity: number) => {
+    (productId: string, size: VariantSize, quantity: number) => {
       if (!Number.isFinite(quantity)) return;
       const floored = Math.floor(quantity);
       if (floored <= 0) {
@@ -290,7 +290,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const updateItemSize = useCallback(
-    (productId: string, oldSize: DecantSize, newSize: DecantSize) => {
+    (productId: string, oldSize: VariantSize, newSize: VariantSize) => {
       if (oldSize === newSize) return;
       setRawItems((prev) => {
         const current = prev.find(

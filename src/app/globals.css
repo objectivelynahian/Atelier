@@ -10,14 +10,14 @@
   --atelier-gold: #d4af63;
   --atelier-gold-light: #ebd39e;
   --atelier-ivory: #f6f2e9;
-  --brand-bg: #052623;
-  --brand-text: #f7f3eb;
-  --brand-accent: #c8a253;
-  --brand-accent-dark: #8c6d2e;
-  --brand-bg-rgb: 5 38 35;
-  --brand-text-rgb: 247 243 235;
-  --brand-accent-rgb: 200 162 83;
-  --brand-accent-dark-rgb: 140 109 46;
+  --brand-bg: #0e1a2b;
+  --brand-text: #f4f1ea;
+  --brand-accent: #c89b6e;
+  --brand-accent-dark: #88694b;
+  --brand-bg-rgb: 14 26 43;
+  --brand-text-rgb: 244 241 234;
+  --brand-accent-rgb: 200 155 110;
+  --brand-accent-dark-rgb: 136 105 75;
 }
 
 html {

@@ -1,5 +1,5 @@
 import type {
-  DecantSize,
+  VariantSize,
   Offer,
   ProductVariant,
 } from "@/types/store";
@@ -116,6 +116,6 @@ export function getMaxDiscountPercent(
   );
 }
 
-export function offerHasSizePrice(offer: Offer, size: DecantSize): boolean {
+export function offerHasSizePrice(offer: Offer, size: VariantSize): boolean {
   return offer.prices.some((entry) => entry.size === size);
 }

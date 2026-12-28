@@ -1,7 +1,7 @@
-import { DECANT_SIZES } from "@/types/store";
+import { VARIANT_SIZES } from "@/types/store";
 import type {
   Database,
-  DecantSize,
+  VariantSize,
   Offer,
   OfferDiscountType,
   OfferScope,
@@ -116,8 +116,8 @@ export function validateOfferInput(
       return { error: "Invalid size price." };
     }
     const candidate = entry as { size?: unknown; price?: unknown };
-    const size = Number(candidate.size) as DecantSize;
-    if (!DECANT_SIZES.includes(size)) {
+    const size = Number(candidate.size) as VariantSize;
+    if (!VARIANT_SIZES.includes(size)) {
       return { error: "Invalid decant size in the offer." };
     }
     if (prices.some((price) => price.size === size)) {

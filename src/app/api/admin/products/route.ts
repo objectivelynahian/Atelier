@@ -3,10 +3,10 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
 import { slugify } from "@/lib/utils";
-import { DECANT_SIZES, type Product, type ProductVariant } from "@/types/store";
+import { VARIANT_SIZES, type Product, type ProductVariant } from "@/types/store";
 
 function normalizeVariants(raw: Partial<ProductVariant>[]): ProductVariant[] {
-  return DECANT_SIZES.map((size) => {
+  return VARIANT_SIZES.map((size) => {
     const found = raw.find((v) => Number(v.size) === size);
     const price = Math.max(0, Math.round(Number(found?.price) || 0));
     const costRaw =
@@ -44,11 +44,11 @@ export async function POST(req: Request) {
     isBestSeller?: boolean;
     variants?: Partial<ProductVariant>[];
     collectionIds?: string[];
-    gender?: Product["gender"];
-    season?: Product["season"];
-    concentration?: string | null;
+    category?: Product["category"];
+    edition?: Product["edition"];
+    material?: string | null;
     tagline?: string | null;
-    notes?: Product["notes"];
+    attributes?: Product["attributes"];
   };
 
   try {
@@ -102,10 +102,10 @@ export async function POST(req: Request) {
       isFeatured: Boolean(body.isFeatured),
       isBestSeller: Boolean(body.isBestSeller),
       variants,
-      notes: body.notes ?? null,
-      gender: body.gender ?? null,
-      season: body.season ?? null,
-      concentration: body.concentration?.trim() || "Eau de Parfum",
+      attributes: body.attributes ?? null,
+      category: body.category ?? null,
+      edition: body.edition ?? null,
+      material: body.material?.trim() || null,
       tagline: body.tagline?.trim() || null,
       createdAt: now,
       updatedAt: now,
@@ -261,7 +261,7 @@ export async function PATCH(req: Request) {
           slug,
           name,
           brand,
-          description: `${brand} ${name} authentic luxury perfume decant.`,
+          description: `${brand} ${name}.`,
           images: [
             row.imageUrl?.trim() || "/images/products/creed-aventus-main.webp",
           ],
@@ -269,15 +269,15 @@ export async function PATCH(req: Request) {
           isFeatured: false,
           isBestSeller: false,
           variants: [
-            { size: 5, price: Math.round(Number(row.price5)), costPrice: null },
-            { size: 10, price: Math.round(Number(row.price10)), costPrice: null },
-            { size: 15, price: Math.round(Number(row.price15)), costPrice: null },
-            { size: 30, price: Math.round(Number(row.price30)), costPrice: null },
+            { size: 100, price: Math.round(Number(row.price5)), costPrice: null },
+            { size: 250, price: Math.round(Number(row.price10)), costPrice: null },
+            { size: 500, price: Math.round(Number(row.price15)), costPrice: null },
+            { size: 1000, price: Math.round(Number(row.price30)), costPrice: null },
           ],
-          notes: null,
-          gender: null,
-          season: null,
-          concentration: "Eau de Parfum",
+          attributes: null,
+          category: null,
+          edition: null,
+          material: null,
           tagline: null,
           createdAt: now,
           updatedAt: now,

@@ -8,8 +8,8 @@ import { useAdmin } from "@/context/AdminContext";
 import { formatBDT, getEffectivePrice } from "@/lib/utils";
 import { resolveOfferForProduct } from "@/lib/offers";
 import {
-  DECANT_SIZES,
-  type DecantSize,
+  VARIANT_SIZES,
+  type VariantSize,
   type DeliveryArea,
   type OrderSource,
   type OrderStatus,
@@ -21,7 +21,7 @@ interface DraftLine {
   productId: string;
   productName: string;
   brand: string;
-  size: DecantSize;
+  size: VariantSize;
   quantity: number;
   unitPrice: number;
   costPrice: number;
@@ -102,7 +102,7 @@ export default function AdminCreateOrderPage() {
       .slice(0, 8);
   }, [perfumeQuery, products]);
 
-  const addProductLine = (productId: string, size: DecantSize = 10) => {
+  const addProductLine = (productId: string, size: VariantSize = 250) => {
     const prod = products.find((p) => p.id === productId);
     if (!prod) return;
     const variant = prod.variants.find((v) => v.size === size) ?? prod.variants[0];
@@ -128,7 +128,7 @@ export default function AdminCreateOrderPage() {
     setPerfumeQuery("");
   };
 
-  const updateLineSize = (idx: number, nextSize: DecantSize) => {
+  const updateLineSize = (idx: number, nextSize: VariantSize) => {
     setLines((prev) =>
       prev.map((line, i) => {
         if (i !== idx) return line;
@@ -260,7 +260,7 @@ export default function AdminCreateOrderPage() {
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => addProductLine(p.id, 10)}
+                  onClick={() => addProductLine(p.id, 250)}
                   className="flex items-center justify-between rounded-lg border border-brand-bg/10 bg-[#F7F3EB]/50 px-3 py-2 text-left text-xs transition hover:border-brand-accent hover:bg-white"
                 >
                   <span className="truncate">
@@ -303,12 +303,12 @@ export default function AdminCreateOrderPage() {
                             onChange={(e) =>
                               updateLineSize(
                                 idx,
-                                Number(e.target.value) as DecantSize
+                                Number(e.target.value) as VariantSize
                               )
                             }
                             className="h-8 rounded border border-brand-bg/20 bg-white px-2 text-xs"
                           >
-                            {DECANT_SIZES.map((s) => (
+                            {VARIANT_SIZES.map((s) => (
                               <option key={s} value={s}>
                                 {s} ml
                               </option>

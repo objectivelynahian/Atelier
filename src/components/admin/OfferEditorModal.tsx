@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { formatBDT } from "@/lib/utils";
-import { DECANT_SIZES } from "@/types/store";
+import { VARIANT_SIZES } from "@/types/store";
 import type {
   Collection,
-  DecantSize,
+  VariantSize,
   Offer,
   OfferScope,
   Product,
@@ -47,9 +47,9 @@ export function OfferEditorModal({
       ? String(offer.percentage)
       : ""
   );
-  const [prices, setPrices] = useState<Record<DecantSize, string>>(() => {
-    const initial = { 5: "", 10: "", 15: "", 30: "" } as Record<
-      DecantSize,
+  const [prices, setPrices] = useState<Record<VariantSize, string>>(() => {
+    const initial = { 100: "", 250: "", 500: "", 1000: "" } as Record<
+      VariantSize,
       string
     >;
     for (const entry of offer?.prices ?? []) {
@@ -105,7 +105,7 @@ export function OfferEditorModal({
         return;
       }
       const sizePrices = [];
-      for (const size of DECANT_SIZES) {
+      for (const size of VARIANT_SIZES) {
         const raw = prices[size].trim();
         if (!raw) continue;
         const value = Number(raw);
@@ -311,7 +311,7 @@ export function OfferEditorModal({
                 the normal price also means no discount.
               </p>
               <div className="mt-2 space-y-2 rounded-lg border border-brand-bg/10 bg-white p-3">
-                {DECANT_SIZES.map((size) => {
+                {VARIANT_SIZES.map((size) => {
                   const base = selectedProduct?.variants.find(
                     (variant) => variant.size === size
                   );

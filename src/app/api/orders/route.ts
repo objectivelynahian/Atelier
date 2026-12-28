@@ -15,9 +15,12 @@ export async function POST(req: Request) {
 
   try {
     const headerKey = req.headers.get("Idempotency-Key");
-    const { order, deduplicated } = await createPublicOrder(body, headerKey);
+    const { order, accessToken, deduplicated } = await createPublicOrder(
+      body,
+      headerKey
+    );
     return NextResponse.json(
-      { order, deduplicated },
+      { order, accessToken, deduplicated },
       { status: deduplicated ? 200 : 201 }
     );
   } catch (err) {

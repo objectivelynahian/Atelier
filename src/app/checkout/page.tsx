@@ -27,7 +27,7 @@ import {
   getEffectivePrice,
   MAX_ITEM_QUANTITY,
 } from "@/lib/utils";
-import type { DecantSize } from "@/types/store";
+import type { VariantSize } from "@/types/store";
 
 const DRAFT_STORAGE_KEY = "atelier_checkout_draft_v1";
 const LAST_ORDER_STORAGE_KEY = "atelier_last_order_number";
@@ -64,7 +64,7 @@ function CheckoutInner() {
 
   // Support PRD §3.5 Buy Now (skips cart & goes straight to checkout with one item)
   const buyNowProductId = params.get("buyNow");
-  const buyNowSize = Number(params.get("size")) as DecantSize;
+  const buyNowSize = Number(params.get("size")) as VariantSize;
   const buyNowQty = Math.max(
     1,
     Math.min(MAX_ITEM_QUANTITY, Math.floor(Number(params.get("qty")) || 1))
@@ -166,8 +166,16 @@ function CheckoutInner() {
       try {
         const lastOrder = window.sessionStorage.getItem(LAST_ORDER_STORAGE_KEY);
         if (lastOrder) {
-          router.replace(`/order-confirmed?order=${encodeURIComponent(lastOrder)}`);
-          return;
+          const parsedLast = JSON.parse(lastOrder) as {
+            orderNumber?: string;
+            token?: string;
+          };
+          if (parsedLast.orderNumber && parsedLast.token) {
+            router.replace(
+              `/order-confirmed?order=${encodeURIComponent(parsedLast.orderNumber)}&token=${encodeURIComponent(parsedLast.token)}`
+            );
+            return;
+          }
         }
       } catch {
         // ignore storage errors
@@ -310,9 +318,10 @@ function CheckoutInner() {
 
       const data = (await res.json()) as {
         order?: PublicOrder;
+        accessToken?: string;
         error?: string;
       };
-      if (!res.ok || !data.order) {
+      if (!res.ok || !data.order || !data.accessToken) {
         toast.error(data.error || "Could not place order. Please try again.");
         submittingRef.current = false;
         setSubmitting(false);
@@ -324,7 +333,10 @@ function CheckoutInner() {
         window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
         window.sessionStorage.setItem(
           LAST_ORDER_STORAGE_KEY,
-          data.order.orderNumber
+          JSON.stringify({
+            orderNumber: data.order.orderNumber,
+            token: data.accessToken,
+          })
         );
       } catch {
         // ignore storage errors
@@ -336,7 +348,7 @@ function CheckoutInner() {
 
       toast.success(`Order ${data.order.orderNumber} placed!`);
       router.replace(
-        `/order-confirmed?order=${encodeURIComponent(data.order.orderNumber)}`
+        `/order-confirmed?order=${encodeURIComponent(data.order.orderNumber)}&token=${encodeURIComponent(data.accessToken)}`
       );
     } catch {
       toast.error("Network error while placing your order.");

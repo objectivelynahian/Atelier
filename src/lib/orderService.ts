@@ -1,9 +1,10 @@
+import crypto from "node:crypto";
 import { checkoutFormSchema } from "@/lib/checkoutValidation";
 import { mutateDb } from "@/lib/db";
 import { getEffectivePrice, resolveOfferForProduct } from "@/lib/offers";
 import { MAX_ITEM_QUANTITY } from "@/lib/utils";
 import type {
-  DecantSize,
+  VariantSize,
   DeliveryArea,
   Order,
   OrderItem,
@@ -22,15 +23,39 @@ export interface PublicOrderInput {
   paymentMethod?: PaymentMethod;
   bkashSenderNumber?: string;
   bkashTxnId?: string;
-  items?: { productId: string; size: DecantSize; quantity: number }[];
+  items?: { productId: string; size: VariantSize; quantity: number }[];
 }
 
-export type PublicOrder = Omit<Order, "items" | "idempotencyKey"> & {
+export type PublicOrder = Omit<
+  Order,
+  "items" | "idempotencyKey" | "accessTokenHash"
+> & {
   items: Omit<OrderItem, "costPrice">[];
 };
 
+export function generateOrderAccessToken(): string {
+  return crypto.randomBytes(24).toString("base64url");
+}
+
+export function hashOrderAccessToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+export function verifyOrderAccessToken(
+  providedToken: string | null | undefined,
+  storedHash: string | null | undefined
+): boolean {
+  if (!providedToken || !storedHash) return false;
+  const trimmed = providedToken.trim();
+  if (!trimmed) return false;
+  const expectedBuf = Buffer.from(storedHash, "hex");
+  const actualBuf = Buffer.from(hashOrderAccessToken(trimmed), "hex");
+  if (expectedBuf.length !== actualBuf.length) return false;
+  return crypto.timingSafeEqual(expectedBuf, actualBuf);
+}
+
 export function toPublicOrder(order: Order): PublicOrder {
-  const { idempotencyKey: _k, items, ...rest } = order;
+  const { idempotencyKey: _k, accessTokenHash: _t, items, ...rest } = order;
   return {
     ...rest,
     items: items.map(({ costPrice: _c, ...itemRest }) => itemRest),
@@ -48,7 +73,7 @@ export class OrderValidationError extends Error {
 export async function createPublicOrder(
   body: PublicOrderInput,
   headerIdempotencyKey?: string | null
-): Promise<{ order: PublicOrder; deduplicated: boolean }> {
+): Promise<{ order: PublicOrder; accessToken: string; deduplicated: boolean }> {
   const idempotencyKey = (
     body.idempotencyKey ??
     headerIdempotencyKey ??
@@ -90,7 +115,9 @@ export async function createPublicOrder(
         (o) => o.idempotencyKey && o.idempotencyKey === idempotencyKey
       );
       if (existing) {
-        return { order: existing, deduplicated: true };
+        const accessToken = generateOrderAccessToken();
+        existing.accessTokenHash = hashOrderAccessToken(accessToken);
+        return { order: existing, accessToken, deduplicated: true };
       }
     }
 
@@ -162,10 +189,12 @@ export async function createPublicOrder(
       ? `${data.address}, ${data.areaDistrict}`
       : data.address;
 
+    const accessToken = generateOrderAccessToken();
     const order: Order = {
       id: `ord-${db.orderSequence}`,
       orderNumber,
       idempotencyKey: idempotencyKey || null,
+      accessTokenHash: hashOrderAccessToken(accessToken),
       customerName: data.fullName,
       phone: data.phone,
       email: data.email || undefined,
@@ -194,11 +223,12 @@ export async function createPublicOrder(
     };
 
     db.orders.unshift(order);
-    return { order, deduplicated: false };
+    return { order, accessToken, deduplicated: false };
   });
 
   return {
     order: toPublicOrder(result.order),
+    accessToken: result.accessToken,
     deduplicated: result.deduplicated,
   };
 }

@@ -123,8 +123,12 @@ export function ShopCatalog({
 
       if (q) {
         const hay = `${p.brand} ${p.name} ${p.tagline ?? ""} ${
-          p.notes
-            ? [...p.notes.top, ...p.notes.heart, ...p.notes.base].join(" ")
+          p.attributes
+            ? [
+                ...p.attributes.primary,
+                ...p.attributes.secondary,
+                ...p.attributes.details,
+              ].join(" ")
             : ""
         }`.toLowerCase();
         if (!hay.includes(q)) return false;

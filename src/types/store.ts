@@ -5,8 +5,8 @@
  * backend. Field names use camelCase; the backend can map snake_case columns.
  */
 
-export const DECANT_SIZES = [5, 10, 15, 30] as const;
-export type DecantSize = (typeof DECANT_SIZES)[number];
+export const VARIANT_SIZES = [100, 250, 500, 1000] as const;
+export type VariantSize = (typeof VARIANT_SIZES)[number];
 
 export type ID = string;
 export type ISODate = string;
@@ -16,21 +16,21 @@ export type ISODate = string;
 /* ------------------------------------------------------------------ */
 
 export interface ProductVariant {
-  size: DecantSize;
+  size: VariantSize;
   /** Normal (list) price in BDT. */
   price: number;
   /** ADMIN-ONLY cost price in BDT, used for profit. Never exposed to the storefront. */
   costPrice: number | null;
 }
 
-export interface ScentNotes {
-  top: string[];
-  heart: string[];
-  base: string[];
+export interface ProductAttributes {
+  primary: string[];
+  secondary: string[];
+  details: string[];
 }
 
-export type Gender = "Men" | "Women" | "Unisex";
-export type Season = "Summer" | "Winter" | "All-Season";
+export type ProductCategory = "Essential" | "Signature" | "Limited";
+export type ProductEdition = "Core" | "Seasonal" | "All-Season";
 
 export interface Product {
   id: ID;
@@ -45,10 +45,10 @@ export interface Product {
   isBestSeller: boolean;
   variants: ProductVariant[];
   /** Optional storefront enrichments. */
-  notes: ScentNotes | null;
-  gender: Gender | null;
-  season: Season | null;
-  concentration: string | null;
+  attributes: ProductAttributes | null;
+  category: ProductCategory | null;
+  edition: ProductEdition | null;
+  material: string | null;
   tagline: string | null;
   createdAt: ISODate;
   updatedAt: ISODate;
@@ -111,7 +111,7 @@ export interface OrderItem {
   productName: string;
   brand: string;
   image: string | null;
-  size: DecantSize;
+  size: VariantSize;
   /** Listed price at order time (before sale / manual adjustment). */
   listUnitPrice: number;
   /** Price actually charged per unit. */
@@ -131,6 +131,8 @@ export interface Order {
   id: ID;
   orderNumber: string;
   idempotencyKey?: string | null;
+  /** SHA-256 hash of the cryptographically random public order-access token. Never exposed. */
+  accessTokenHash?: string | null;
   customerName: string;
   phone: string;
   email?: string;
@@ -180,7 +182,7 @@ export type OfferScope = "product" | "collection" | "store";
 export type OfferDiscountType = "percentage" | "price";
 
 export interface OfferSizePrice {
-  size: DecantSize;
+  size: VariantSize;
   /** Fixed sale price in BDT for this size. */
   price: number;
 }
@@ -354,6 +356,6 @@ export interface Database {
 
 export interface CartLine {
   productId: ID;
-  size: DecantSize;
+  size: VariantSize;
   quantity: number;
 }

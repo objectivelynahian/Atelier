@@ -1,5 +1,5 @@
 import type {
-  DecantSize,
+  VariantSize,
   Order,
   OrderSource,
   OrderStatus,
@@ -70,7 +70,7 @@ export interface PerfumeSalesRow {
 }
 
 export interface SizeSalesRow {
-  size: DecantSize;
+  size: VariantSize;
   unitsSold: number;
   revenue: number;
 }
@@ -175,11 +175,11 @@ export function computeMonthlyReport(
 
   const customerMap = new Map<string, CustomerMonthSummary>();
   const perfumeMap = new Map<string, PerfumeSalesRow>();
-  const sizeMap = new Map<DecantSize, SizeSalesRow>([
-    [5, { size: 5, unitsSold: 0, revenue: 0 }],
-    [10, { size: 10, unitsSold: 0, revenue: 0 }],
-    [15, { size: 15, unitsSold: 0, revenue: 0 }],
-    [30, { size: 30, unitsSold: 0, revenue: 0 }],
+  const sizeMap = new Map<VariantSize, SizeSalesRow>([
+    [100, { size: 100, unitsSold: 0, revenue: 0 }],
+    [250, { size: 250, unitsSold: 0, revenue: 0 }],
+    [500, { size: 500, unitsSold: 0, revenue: 0 }],
+    [1000, { size: 1000, unitsSold: 0, revenue: 0 }],
   ]);
 
   const sourceMap = new Map<

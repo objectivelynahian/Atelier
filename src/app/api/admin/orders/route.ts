@@ -3,7 +3,7 @@ import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
 import { getEffectivePrice, resolveOfferForProduct } from "@/lib/offers";
 import type {
-  DecantSize,
+  VariantSize,
   DeliveryArea,
   Order,
   OrderItem,
@@ -29,7 +29,7 @@ interface AdminCreateOrderBody {
   discount?: number;
   items?: {
     productId: string;
-    size: DecantSize;
+    size: VariantSize;
     quantity: number;
     unitPrice?: number;
   }[];

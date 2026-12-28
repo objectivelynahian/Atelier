@@ -85,7 +85,6 @@ On an empty Postgres database, `src/lib/db.ts` automatically creates the schema 
 bun run dev            # Start development server
 bun run build          # Production build
 bun run start          # Start production server
-bun run lint           # Run ESLint
 bun run db:migrate     # Import a JSON snapshot into Postgres
 bun run images:migrate # Upload local product images to S3
 bun run hero:migrate   # Upload local hero video/poster to S3
