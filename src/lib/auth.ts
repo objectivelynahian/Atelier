@@ -4,9 +4,22 @@ import type { AdminAccount } from "@/types/store";
 
 export const SESSION_COOKIE_NAME = "atelier_admin_session";
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
-const SESSION_SECRET =
-  process.env.SESSION_SECRET ||
-  "atelier-local-dev-secret-change-in-production";
+const MIN_SESSION_SECRET_LENGTH = 32;
+
+function resolveSessionSecret(): string {
+  const configured = process.env.SESSION_SECRET?.trim();
+  if (configured && configured.length >= MIN_SESSION_SECRET_LENGTH) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      `SESSION_SECRET must be set to a random string of at least ${MIN_SESSION_SECRET_LENGTH} characters in production.`
+    );
+  }
+  return configured || "atelier-local-dev-secret-change-in-production";
+}
+
+const SESSION_SECRET = resolveSessionSecret();
 
 /* ------------------------------------------------------------------ */
 /* Password hashing (Node crypto.scryptSync)                           */
