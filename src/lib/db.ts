@@ -1,7 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolClient } from "pg";
-import { computeDeliveredProductCounts } from "@/lib/analytics";
 import { DEFAULT_ABOUT } from "@/lib/about";
 import { DEFAULT_POLICIES } from "@/lib/policies";
 import { DEFAULT_TESTIMONIALS } from "@/lib/testimonials";
@@ -258,7 +257,8 @@ type Row = Record<string, unknown>;
 
 function toIso(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
-  return String(value);
+  const date = new Date(String(value));
+  return Number.isNaN(date.getTime()) ? String(value) : date.toISOString();
 }
 
 function asNullableString(value: unknown): string | null {
@@ -1576,27 +1576,159 @@ export interface PublicStorefrontPayload {
  * Safe public projection for all storefront pages & APIs.
  * Explicitly strips admin-only `costPrice` and `admin` credentials.
  */
+
 export async function getPublicStorefrontData(): Promise<PublicStorefrontPayload> {
-  const db = await readDb();
-  const offers = [...db.offers].sort((a, b) => a.sortOrder - b.sortOrder);
-  const products = db.products.map((p) =>
-    toPublicProduct(p, db.productCollections, offers)
+  await ensureSchema();
+
+  // Retrieve the complete public storefront projection in one database
+  // round trip. A single statement also gives us a consistent snapshot.
+  const result = await getPool().query(`
+    SELECT
+      EXISTS (
+        SELECT 1 FROM app_meta WHERE key = 'state'
+      ) AS initialized,
+
+      EXISTS (
+        SELECT 1 FROM admin WHERE id = 1
+      ) AS admin_exists,
+
+      COALESCE(
+        (
+          SELECT jsonb_agg(
+            to_jsonb(p) ORDER BY p.sort_order ASC, p.id ASC
+          )
+          FROM products p
+        ),
+        '[]'::jsonb
+      ) AS products,
+
+      COALESCE(
+        (
+          SELECT jsonb_agg(
+            to_jsonb(c) ORDER BY c.sort_order ASC, c.id ASC
+          )
+          FROM collections c
+        ),
+        '[]'::jsonb
+      ) AS collections,
+
+      COALESCE(
+        (
+          SELECT jsonb_agg(
+            to_jsonb(pc) ORDER BY pc.product_id, pc.collection_id
+          )
+          FROM product_collections pc
+        ),
+        '[]'::jsonb
+      ) AS product_collections,
+
+      COALESCE(
+        (
+          SELECT jsonb_agg(
+            to_jsonb(b) ORDER BY b.sort_order ASC, b.id ASC
+          )
+          FROM banners b
+          WHERE b.active = true
+        ),
+        '[]'::jsonb
+      ) AS banners,
+
+      COALESCE(
+        (
+          SELECT jsonb_agg(
+            to_jsonb(o) ORDER BY o.sort_order ASC, o.id ASC
+          )
+          FROM offers o
+        ),
+        '[]'::jsonb
+      ) AS offers,
+
+      (
+        SELECT data FROM settings WHERE id = 1
+      ) AS settings,
+
+      (
+        SELECT data FROM homepage WHERE id = 1
+      ) AS homepage,
+
+      COALESCE(
+        (
+          SELECT jsonb_object_agg(
+            delivered.product_id,
+            delivered.units_sold
+          )
+          FROM (
+            SELECT
+              item->>'productId' AS product_id,
+              SUM((item->>'quantity')::integer) AS units_sold
+            FROM orders AS o
+            CROSS JOIN LATERAL
+              jsonb_array_elements(o.items) AS elements(item)
+            WHERE o.status = 'delivered'
+            GROUP BY item->>'productId'
+          ) AS delivered
+          WHERE delivered.product_id IS NOT NULL
+        ),
+        '{}'::jsonb
+      ) AS delivered_counts
+  `);
+
+  const row = result.rows[0] as Row;
+
+  // Preserve the existing first-run database initialization behaviour.
+  if (!row.initialized) {
+    await readDb();
+    return getPublicStorefrontData();
+  }
+
+  const settings = row.settings as Settings | null;
+  const homepage = row.homepage as HomepageConfig | null;
+
+  if (!settings || !homepage || !row.admin_exists) {
+    throw new Error(
+      "Postgres store is partially initialized (missing settings, homepage, or admin row)."
+    );
+  }
+
+  const offers = (row.offers as Row[]).map(mapOffer);
+
+  const products = (row.products as Row[]).map((productRow) =>
+    toPublicProduct(
+      mapProduct(productRow),
+      (row.product_collections as Row[]).map((link) => ({
+        productId: String(link.product_id),
+        collectionId: String(link.collection_id),
+      })),
+      offers
+    )
   );
-  const collections = [...db.collections].sort(
-    (a, b) => a.sortOrder - b.sortOrder
+
+  const collections = (row.collections as Row[]).map(mapCollection);
+
+  const banners = (row.banners as Row[]).map(
+    (banner): BannerMessage => ({
+      id: String(banner.id),
+      text: String(banner.text),
+      link: asNullableString(banner.link),
+      active: Boolean(banner.active),
+      sortOrder: Number(banner.sort_order),
+    })
   );
-  const banners = [...db.banners]
-    .filter((b) => b.active)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
-  const deliveredCounts = computeDeliveredProductCounts(db.orders);
+
+  const deliveredCounts = Object.fromEntries(
+    Object.entries(
+      (row.delivered_counts ?? {}) as Record<string, unknown>
+    ).map(([productId, count]) => [productId, Number(count)])
+  );
 
   return {
     products,
     collections,
     banners,
     offers,
-    settings: db.settings,
-    homepage: db.homepage,
+    settings,
+    homepage: normalizeHomepage(homepage),
     deliveredCounts,
   };
 }
+
