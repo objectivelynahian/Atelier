@@ -397,6 +397,35 @@ function normalizeHomepage(homepage: HomepageConfig): HomepageConfig {
   };
 }
 
+async function hasStoreData(client: PoolClient): Promise<boolean> {
+  const result = await client.query(`
+    SELECT (
+      EXISTS (SELECT 1 FROM products LIMIT 1)
+      OR EXISTS (SELECT 1 FROM collections LIMIT 1)
+      OR EXISTS (SELECT 1 FROM product_collections LIMIT 1)
+      OR EXISTS (SELECT 1 FROM orders LIMIT 1)
+      OR EXISTS (SELECT 1 FROM banners LIMIT 1)
+      OR EXISTS (SELECT 1 FROM restock_requests LIMIT 1)
+      OR EXISTS (SELECT 1 FROM offers LIMIT 1)
+      OR EXISTS (SELECT 1 FROM settings LIMIT 1)
+      OR EXISTS (SELECT 1 FROM homepage LIMIT 1)
+      OR EXISTS (SELECT 1 FROM policies LIMIT 1)
+      OR EXISTS (SELECT 1 FROM about LIMIT 1)
+      OR EXISTS (SELECT 1 FROM admin LIMIT 1)
+      OR EXISTS (SELECT 1 FROM app_meta LIMIT 1)
+    ) AS has_data
+  `);
+  return Boolean(result.rows[0]?.has_data);
+}
+
+async function assertSeedable(client: PoolClient): Promise<void> {
+  if (await hasStoreData(client)) {
+    throw new Error(
+      "Refusing to seed: store tables contain data but the app_meta 'state' marker is missing. Restore app_meta, or run db:migrate with --force if overwriting is intentional."
+    );
+  }
+}
+
 async function loadDatabase(client: PoolClient): Promise<Database | null> {
   // Queries are sequential on purpose: a PoolClient is a single connection and
   // must not execute overlapping queries.
@@ -1362,6 +1391,7 @@ async function seedIfEmpty(): Promise<Database> {
       await client.query("COMMIT");
       return existing;
     }
+    await assertSeedable(client);
 
     const seeded = createSeedDatabase();
     await writeDatabase(client, seeded);
@@ -1467,6 +1497,9 @@ export async function mutateDb<T>(
     await client.query("SELECT pg_advisory_xact_lock($1)", [LOCK_KEY]);
 
     const before = await loadDatabase(client);
+    if (!before) {
+      await assertSeedable(client);
+    }
     const db = before ? structuredClone(before) : createSeedDatabase();
     const result = await mutator(db);
     if (before) {
@@ -1544,6 +1577,14 @@ export async function importDatabase(
       return {
         imported: false,
         reason: "Postgres already contains store data; pass --force to overwrite.",
+      };
+    }
+    if (!existing && !options.force && (await hasStoreData(client))) {
+      await client.query("COMMIT");
+      return {
+        imported: false,
+        reason:
+          "Postgres contains store data without the app_meta 'state' marker; pass --force to overwrite.",
       };
     }
 
