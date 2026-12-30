@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getPublicStorefrontData } from "@/lib/db";
 import { StorefrontProvider } from "@/context/StorefrontContext";
 import { CartProvider } from "@/context/CartContext";
@@ -87,6 +88,7 @@ export default async function RootLayout({
             />
           </CartProvider>
         </StorefrontProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
