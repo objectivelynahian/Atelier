@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
-import { readDb } from "@/lib/db";
+import { getPoliciesPageData } from "@/lib/db";
 import { applyStoreName } from "@/lib/utils";
 import {
   POLICY_SECTIONS,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/policies";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { settings } = await readDb();
+  const { settings } = await getPoliciesPageData();
   const storeName = settings.storeName?.trim() || "Atelier";
   return {
     title: "Policies",
@@ -75,7 +75,7 @@ function PolicyBlocks({
 }
 
 export default async function PoliciesPage() {
-  const { policies, settings } = await readDb();
+  const { policies, settings } = await getPoliciesPageData();
   const storeName = settings.storeName?.trim() || "Atelier";
 
   return (

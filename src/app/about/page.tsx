@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Droplets, ShieldCheck, Sparkles } from "lucide-react";
-import { readDb } from "@/lib/db";
+import { getAboutPageData } from "@/lib/db";
 import { applyStoreName } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { settings } = await readDb();
+  const { settings } = await getAboutPageData();
   const storeName = settings.storeName?.trim() || "Atelier";
   return {
     title: "About",
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const PILLAR_ICONS = [ShieldCheck, Droplets, Sparkles];
 
 export default async function AboutPage() {
-  const { about, settings } = await readDb();
+  const { about, settings } = await getAboutPageData();
   const storeName = settings.storeName?.trim() || "Atelier";
 
   return (

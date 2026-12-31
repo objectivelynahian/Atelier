@@ -4,10 +4,13 @@ import type { Metadata } from "next";
 import { ShopCatalog } from "@/components/ShopCatalog";
 import { getPublicStorefrontData } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
-
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const { collections } = await getPublicStorefrontData();
+  return collections.map((collection) => ({ slug: collection.slug }));
 }
 
 export async function generateMetadata({

@@ -4,10 +4,13 @@ import { ProductDetailClient } from "@/components/ProductDetailClient";
 import { getPublicStorefrontData } from "@/lib/db";
 import { getRelatedProducts } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
-
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const { products } = await getPublicStorefrontData();
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({

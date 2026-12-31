@@ -12,7 +12,7 @@ import {
   getStartingVariant,
   productHasDiscount,
 } from "@/lib/utils";
-import { type PublicProduct } from "@/types/store";
+import type { StorefrontProduct } from "@/types/store";
 
 type BudgetKey = "all" | "under-500" | "500-1500" | "1500-3000" | "3000-plus";
 type SortKey = "featured" | "newest" | "best-selling" | "price-asc" | "price-desc";
@@ -98,7 +98,7 @@ export function ShopCatalog({
     setSortBy("featured");
   };
 
-  const getMatchPrice = (p: PublicProduct): number => {
+  const getMatchPrice = (p: StorefrontProduct): number => {
     return getEffectivePrice(getStartingVariant(p, p.offer), p.offer);
   };
 

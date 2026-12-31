@@ -40,7 +40,10 @@ function commonHeaders(contentType?: string, contentLength?: number, etag?: stri
   if (etag) {
     headers.set("ETag", etag);
   }
-  headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  headers.set(
+    "Cache-Control",
+    "public, max-age=31536000, immutable, s-maxage=31536000"
+  );
   return headers;
 }
 
@@ -95,11 +98,13 @@ async function loadMedia(req: Request, key: string): Promise<Response> {
     // direct delivery also gives native Range support without function cost.
     if (isVideoKey(key)) {
       const signedUrl = await getPresignedMediaUrl(key);
+      // Presigned URLs live for 1 hour. Cache the redirect for 5 minutes at
+      // the edge/browser so repeat page views do not invoke the function.
       return new Response(null, {
         status: 307,
         headers: {
           Location: signedUrl,
-          "Cache-Control": "no-store",
+          "Cache-Control": "public, max-age=300, s-maxage=300",
         },
       });
     }

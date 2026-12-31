@@ -6,8 +6,6 @@ import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { getPublicStorefrontData } from "@/lib/db";
 import { applyStoreName } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
-
 /**
  * Atelier Homepage — PRD §3.2 exact section order, controlled by admin settings:
  * 1. Hero section

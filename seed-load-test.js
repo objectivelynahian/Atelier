@@ -3,8 +3,25 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Trend } from 'k6/metrics';
 
-// Per-page response-time measurements.
-const pageDuration = new Trend('page_duration', true);
+// Per-page response-time measurements. k6's summary data only exposes the base
+// Trend metric, not tagged submetrics, so each page gets its own named Trend.
+const PAGE_NAMES = [
+  'homepage',
+  'shop',
+  'collection',
+  'product',
+  'about',
+  'policies',
+  'contact',
+  'cart',
+];
+
+const PAGE_DURATIONS = Object.fromEntries(
+  PAGE_NAMES.map((page) => [
+    page,
+    new Trend(`page_duration_${page}`, true),
+  ])
+);
 
 
 export const options = {
@@ -44,9 +61,7 @@ function visit(path, pageName) {
     tags: { page: pageName },
   });
 
-  pageDuration.add(response.timings.duration, {
-    page: pageName,
-  });
+  PAGE_DURATIONS[pageName]?.add(response.timings.duration);
 
   check(response, {
     [`${pageName} returns 200`]: (r) => r.status === 200,
@@ -122,28 +137,10 @@ export default function () {
 }
 
 export function handleSummary(data) {
-  const pages = [
-    'homepage',
-    'shop',
-    'collection',
-    'product',
-    'about',
-    'policies',
-    'contact',
-    'cart',
-  ];
-
   let output = '\n--- PER-PAGE RESPONSE TIMES ---\n';
 
-  for (const page of pages) {
-    const metric = data.metrics.page_duration;
-
-    if (!metric) continue;
-
-    const tagged = metric.values;
-
-    // Tagged metrics are reported separately by k6.
-    const pageMetric = data.metrics[`page_duration{page:${page}}`];
+  for (const page of PAGE_NAMES) {
+    const pageMetric = data.metrics[`page_duration_${page}`];
 
     if (pageMetric) {
       output += `${page}: avg=${pageMetric.values.avg.toFixed(2)}ms, p95=${pageMetric.values['p(95)'].toFixed(2)}ms, max=${pageMetric.values.max.toFixed(2)}ms\n`;

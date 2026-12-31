@@ -64,6 +64,26 @@ export type PublicProduct = Omit<Product, "variants"> & {
   offer: Offer | null;
 };
 
+/**
+ * Lean product shape sent to the client storefront context. Detail-only fields
+ * (description, category, edition, material, updatedAt) stay on the product
+ * page's server-rendered product/related props instead of every page payload.
+ */
+export type StorefrontProduct = Omit<
+  PublicProduct,
+  "description" | "category" | "edition" | "material" | "updatedAt"
+>;
+
+/** Client-side storefront payload embedded in every page/app refresh. */
+export interface ClientStorefrontPayload {
+  products: StorefrontProduct[];
+  collections: Collection[];
+  banners: BannerMessage[];
+  settings: Settings;
+  homepage: HomepageConfig;
+  deliveredCounts: Record<string, number>;
+}
+
 export interface Collection {
   id: ID;
   name: string;

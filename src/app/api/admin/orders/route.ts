@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import {
   allocateOrderIdentity,
+  invalidateStorefrontCache,
   insertOrderRow,
   loadOrderPricingContext,
   withOrderTransaction,
@@ -187,6 +188,9 @@ export async function POST(req: Request) {
       return created;
     });
 
+    if (order.status === "delivered") {
+      await invalidateStorefrontCache();
+    }
     return NextResponse.json({ order }, { status: 201 });
   } catch (err) {
     const message =

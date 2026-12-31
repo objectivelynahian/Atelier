@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { getPublicStorefrontData } from "@/lib/db";
+import { toClientStorefrontPayload } from "@/lib/storefront-payload";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function GET() {
-  const data = await getPublicStorefrontData();
-  return NextResponse.json(data, {
-    headers: { "Cache-Control": "no-store" },
+  const data = getPublicStorefrontData();
+  return NextResponse.json(toClientStorefrontPayload(await data), {
+    headers: {
+      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+    },
   });
 }

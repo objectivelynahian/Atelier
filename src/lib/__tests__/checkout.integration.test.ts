@@ -124,6 +124,7 @@ async function resetTestSchema(): Promise<void> {
   await pool.query(`
     TRUNCATE TABLE
       product_collections,
+      product_delivered_counts,
       orders,
       products,
       collections,

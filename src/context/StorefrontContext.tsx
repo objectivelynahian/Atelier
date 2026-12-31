@@ -9,23 +9,21 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { PublicStorefrontPayload } from "@/lib/db";
 import { DEFAULT_TESTIMONIALS } from "@/lib/testimonials";
 import type {
   BannerMessage,
+  ClientStorefrontPayload,
   Collection,
   HomepageConfig,
-  Offer,
-  PublicProduct,
   Settings,
+  StorefrontProduct,
 } from "@/types/store";
 
 interface StorefrontContextValue {
   loading: boolean;
-  products: PublicProduct[];
+  products: StorefrontProduct[];
   collections: Collection[];
   banners: BannerMessage[];
-  offers: Offer[];
   settings: Settings;
   homepage: HomepageConfig;
   deliveredCounts: Record<string, number>;
@@ -85,10 +83,10 @@ export function StorefrontProvider({
   initialData,
   children,
 }: {
-  initialData?: PublicStorefrontPayload;
+  initialData?: ClientStorefrontPayload;
   children: ReactNode;
 }) {
-  const [data, setData] = useState<PublicStorefrontPayload | null>(
+  const [data, setData] = useState<ClientStorefrontPayload | null>(
     initialData ?? null
   );
   const [loading, setLoading] = useState(!initialData);
@@ -97,7 +95,7 @@ export function StorefrontProvider({
     try {
       const res = await fetch("/api/storefront", { cache: "no-store" });
       if (!res.ok) return;
-      const json = (await res.json()) as PublicStorefrontPayload;
+      const json = (await res.json()) as ClientStorefrontPayload;
       setData(json);
     } catch {
       // ignore transient network errors
@@ -118,7 +116,6 @@ export function StorefrontProvider({
       products: data?.products ?? [],
       collections: data?.collections ?? [],
       banners: data?.banners ?? [],
-      offers: data?.offers ?? [],
       settings: data?.settings ?? DEFAULT_SETTINGS,
       homepage: data?.homepage ?? DEFAULT_HOMEPAGE,
       deliveredCounts: data?.deliveredCounts ?? {},

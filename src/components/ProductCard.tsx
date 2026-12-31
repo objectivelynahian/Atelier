@@ -7,10 +7,10 @@ import {
   getEffectivePrice,
   getStartingVariant,
 } from "@/lib/utils";
-import type { PublicProduct } from "@/types/store";
+import type { StorefrontProduct } from "@/types/store";
 
 interface ProductCardProps {
-  product: PublicProduct;
+  product: StorefrontProduct;
 }
 
 export function ProductCard({ product }: ProductCardProps) {

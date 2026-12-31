@@ -16,8 +16,8 @@ import type {
   CartLine,
   VariantSize,
   DeliveryArea,
-  PublicProduct,
   PublicVariant,
+  StorefrontProduct,
 } from "@/types/store";
 
 const STORAGE_KEY = "atelier_cart_v2";
@@ -70,7 +70,7 @@ function normalizePersistedCartItems(raw: unknown): CartLine[] {
 
 export interface HydratedCartItem {
   item: CartLine;
-  product: PublicProduct;
+  product: StorefrontProduct;
   variant: PublicVariant;
   unitOriginalPrice: number;
   unitPrice: number;

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { unstable_cache } from "next/cache";
 import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolClient } from "pg";
 import { DEFAULT_ABOUT } from "@/lib/about";
@@ -42,6 +43,10 @@ import type {
 
 const LOCK_KEY = 728394001;
 const ORDER_LOCK_KEY = 728394002;
+
+/** Tag shared by all public storefront reads; invalidated by admin writes. */
+export const STOREFRONT_CACHE_TAG = "storefront";
+const STOREFRONT_CACHE_REVALIDATE_SECONDS = 300;
 
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS products (
@@ -189,6 +194,77 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 );
 
 CREATE INDEX IF NOT EXISTS rate_limits_reset_at_idx ON rate_limits (reset_at);
+
+CREATE INDEX IF NOT EXISTS orders_delivered_status_idx
+  ON orders (status) WHERE status = 'delivered';
+
+/* Precomputed units sold per product for delivered orders. Kept in sync by
+ * trigger so storefront reads never scan/explode the full orders table. */
+CREATE TABLE IF NOT EXISTS product_delivered_counts (
+  product_id text PRIMARY KEY,
+  units_sold integer NOT NULL DEFAULT 0
+);
+
+CREATE OR REPLACE FUNCTION refresh_product_delivered_counts()
+RETURNS trigger AS $$
+BEGIN
+  IF TG_OP IN ('UPDATE', 'DELETE') AND OLD.status = 'delivered' THEN
+    UPDATE product_delivered_counts AS c
+    SET units_sold = GREATEST(0, c.units_sold - d.units)
+    FROM (
+      SELECT
+        item->>'productId' AS product_id,
+        SUM((item->>'quantity')::integer) AS units
+      FROM jsonb_array_elements(OLD.items) AS elements(item)
+      WHERE item->>'productId' IS NOT NULL
+      GROUP BY item->>'productId'
+    ) AS d
+    WHERE c.product_id = d.product_id;
+  END IF;
+
+  IF TG_OP IN ('INSERT', 'UPDATE') AND NEW.status = 'delivered' THEN
+    INSERT INTO product_delivered_counts (product_id, units_sold)
+    SELECT
+      item->>'productId' AS product_id,
+      SUM((item->>'quantity')::integer) AS units
+    FROM jsonb_array_elements(NEW.items) AS elements(item)
+    WHERE item->>'productId' IS NOT NULL
+    GROUP BY item->>'productId'
+    ON CONFLICT (product_id) DO UPDATE
+      SET units_sold = product_delivered_counts.units_sold + EXCLUDED.units_sold;
+  END IF;
+
+  RETURN COALESCE(NEW, OLD);
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS orders_delivered_counts_trg ON orders;
+CREATE TRIGGER orders_delivered_counts_trg
+  AFTER INSERT OR UPDATE OF status, items OR DELETE ON orders
+  FOR EACH ROW EXECUTE FUNCTION refresh_product_delivered_counts();
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM app_meta WHERE key = 'delivered_counts_backfilled'
+  ) THEN
+    INSERT INTO product_delivered_counts (product_id, units_sold)
+    SELECT
+      item->>'productId' AS product_id,
+      SUM((item->>'quantity')::integer) AS units
+    FROM orders AS o
+    CROSS JOIN LATERAL jsonb_array_elements(o.items) AS elements(item)
+    WHERE o.status = 'delivered' AND item->>'productId' IS NOT NULL
+    GROUP BY item->>'productId'
+    ON CONFLICT (product_id) DO UPDATE
+      SET units_sold = EXCLUDED.units_sold;
+
+    INSERT INTO app_meta (key, value)
+    VALUES ('delivered_counts_backfilled', 'true'::jsonb)
+    ON CONFLICT (key) DO NOTHING;
+  END IF;
+END;
+$$;
 `;
 
 /* ------------------------------------------------------------------ */
@@ -210,7 +286,7 @@ export function getPool(): Pool {
 
     const pool = new Pool({
       connectionString,
-      max: Number(process.env.PG_POOL_MAX ?? 5),
+      max: Number(process.env.PG_POOL_MAX ?? 10),
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
     });
@@ -227,26 +303,61 @@ export function getPool(): Pool {
 
 let schemaPromise: Promise<void> | null = null;
 
+async function runSchemaSetup(): Promise<void> {
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(SCHEMA_SQL);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Schema DDL is applied at deploy time (`bun run db:ensure`) on Vercel so
+ * request-time cold starts do not run DDL. Local dev and tests still
+ * auto-ensure the schema.
+ */
 export async function ensureSchema(): Promise<void> {
+  if (process.env.VERCEL && process.env.ATELIER_RUNTIME_SCHEMA !== "1") {
+    return;
+  }
+  await ensureSchemaNow();
+}
+
+/** Unconditionally ensure the schema; used by the deploy-time `db:ensure`. */
+export async function ensureSchemaForDeploy(): Promise<void> {
+  await ensureSchemaNow();
+}
+
+async function ensureSchemaNow(): Promise<void> {
   if (!schemaPromise) {
-    schemaPromise = (async () => {
-      const client = await getPool().connect();
-      try {
-        await client.query("BEGIN");
-        await client.query(SCHEMA_SQL);
-        await client.query("COMMIT");
-      } catch (error) {
-        await client.query("ROLLBACK").catch(() => {});
-        throw error;
-      } finally {
-        client.release();
-      }
-    })().catch((error) => {
+    schemaPromise = runSchemaSetup().catch((error) => {
       schemaPromise = null;
       throw error;
     });
   }
   return schemaPromise;
+}
+
+export async function invalidateStorefrontCache(): Promise<void> {
+  try {
+    const { revalidatePath, revalidateTag } = await import("next/cache");
+    // Next 16 accepts a profile/semantics object; Next 15 ignores extra args.
+    (
+      revalidateTag as unknown as (
+        tag: string,
+        profile?: { expire?: number }
+      ) => void
+    )(STOREFRONT_CACHE_TAG, { expire: 0 });
+    revalidatePath("/", "layout");
+  } catch {
+    // Scripts and integration tests run outside a Next.js request context.
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -397,6 +508,23 @@ function normalizeHomepage(homepage: HomepageConfig): HomepageConfig {
   };
 }
 
+function normalizeAbout(about?: AboutConfig | null): AboutConfig {
+  return {
+    ...DEFAULT_ABOUT,
+    ...about,
+    pillars:
+      about?.pillars && about.pillars.length > 0
+        ? about.pillars
+        : DEFAULT_ABOUT.pillars,
+  };
+}
+
+function normalizePolicies(
+  policies?: PoliciesConfig | null
+): PoliciesConfig {
+  return { ...DEFAULT_POLICIES, ...policies };
+}
+
 async function hasStoreData(client: PoolClient): Promise<boolean> {
   const result = await client.query(`
     SELECT (
@@ -516,15 +644,8 @@ async function loadDatabase(client: PoolClient): Promise<Database | null> {
     offers: offerResult.rows.map(mapOffer),
     settings,
     homepage: normalizeHomepage(homepage),
-    policies: { ...DEFAULT_POLICIES, ...storedPolicies },
-    about: {
-      ...DEFAULT_ABOUT,
-      ...storedAbout,
-      pillars:
-        storedAbout?.pillars && storedAbout.pillars.length > 0
-          ? storedAbout.pillars
-          : DEFAULT_ABOUT.pillars,
-    },
+    policies: normalizePolicies(storedPolicies),
+    about: normalizeAbout(storedAbout),
     admin: {
       identifier: String(adminRow.identifier),
       passwordHash: String(adminRow.password_hash),
@@ -1316,7 +1437,7 @@ export async function mutateOrderById(
   id: string,
   mutator: (order: Order) => void | Promise<void>
 ): Promise<Order | null> {
-  return withOrderTransaction(async (client) => {
+  const updated = await withOrderTransaction(async (client) => {
     const result = await client.query(
       "SELECT * FROM orders WHERE id = $1 FOR UPDATE",
       [id]
@@ -1328,6 +1449,10 @@ export async function mutateOrderById(
     await updateOrderRow(client, order);
     return order;
   });
+  if (updated) {
+    await invalidateStorefrontCache();
+  }
+  return updated;
 }
 
 export async function createRestockRequestForProduct(
@@ -1508,6 +1633,7 @@ export async function mutateDb<T>(
       await writeDatabase(client, db);
     }
     await client.query("COMMIT");
+    await invalidateStorefrontCache();
     return result;
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
@@ -1547,6 +1673,7 @@ export async function mutateHomepage<T>(
       JSON.stringify(homepage),
     ]);
     await client.query("COMMIT");
+    await invalidateStorefrontCache();
     return result;
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
@@ -1607,18 +1734,26 @@ export interface PublicStorefrontPayload {
   products: PublicProduct[];
   collections: Collection[];
   banners: BannerMessage[];
-  offers: Offer[];
   settings: Settings;
   homepage: HomepageConfig;
   deliveredCounts: Record<string, number>;
+}
+
+export interface AboutPageData {
+  about: AboutConfig;
+  settings: Settings;
+}
+
+export interface PoliciesPageData {
+  policies: PoliciesConfig;
+  settings: Settings;
 }
 
 /**
  * Safe public projection for all storefront pages & APIs.
  * Explicitly strips admin-only `costPrice` and `admin` credentials.
  */
-
-export async function getPublicStorefrontData(): Promise<PublicStorefrontPayload> {
+async function loadPublicStorefrontData(): Promise<PublicStorefrontPayload> {
   await ensureSchema();
 
   // Retrieve the complete public storefront projection in one database
@@ -1698,17 +1833,8 @@ export async function getPublicStorefrontData(): Promise<PublicStorefrontPayload
             delivered.product_id,
             delivered.units_sold
           )
-          FROM (
-            SELECT
-              item->>'productId' AS product_id,
-              SUM((item->>'quantity')::integer) AS units_sold
-            FROM orders AS o
-            CROSS JOIN LATERAL
-              jsonb_array_elements(o.items) AS elements(item)
-            WHERE o.status = 'delivered'
-            GROUP BY item->>'productId'
-          ) AS delivered
-          WHERE delivered.product_id IS NOT NULL
+          FROM product_delivered_counts AS delivered
+          WHERE delivered.units_sold > 0
         ),
         '{}'::jsonb
       ) AS delivered_counts
@@ -1719,7 +1845,7 @@ export async function getPublicStorefrontData(): Promise<PublicStorefrontPayload
   // Preserve the existing first-run database initialization behaviour.
   if (!row.initialized) {
     await readDb();
-    return getPublicStorefrontData();
+    return loadPublicStorefrontData();
   }
 
   const settings = row.settings as Settings | null;
@@ -1766,10 +1892,89 @@ export async function getPublicStorefrontData(): Promise<PublicStorefrontPayload
     products,
     collections,
     banners,
-    offers,
     settings,
     homepage: normalizeHomepage(homepage),
     deliveredCounts,
   };
+}
+
+const getCachedPublicStorefrontData = unstable_cache(
+  loadPublicStorefrontData,
+  ["storefront-public-v1"],
+  {
+    tags: [STOREFRONT_CACHE_TAG],
+    revalidate: STOREFRONT_CACHE_REVALIDATE_SECONDS,
+  }
+);
+
+export async function getPublicStorefrontData(): Promise<PublicStorefrontPayload> {
+  return getCachedPublicStorefrontData();
+}
+
+async function loadAboutPageData(): Promise<AboutPageData> {
+  await ensureSchema();
+  const result = await getPool().query(`
+    SELECT
+      (SELECT data FROM about WHERE id = 1) AS about,
+      (SELECT data FROM settings WHERE id = 1) AS settings
+  `);
+  const row = result.rows[0] as Row | undefined;
+  const settings = row?.settings as Settings | null | undefined;
+  if (!settings) {
+    // Brand-new database: run the normal first-run initialization path.
+    await readDb();
+    return loadAboutPageData();
+  }
+  return {
+    about: normalizeAbout(row?.about as AboutConfig | null | undefined),
+    settings,
+  };
+}
+
+const getCachedAboutPageData = unstable_cache(
+  loadAboutPageData,
+  ["storefront-about-v1"],
+  {
+    tags: [STOREFRONT_CACHE_TAG],
+    revalidate: STOREFRONT_CACHE_REVALIDATE_SECONDS,
+  }
+);
+
+export async function getAboutPageData(): Promise<AboutPageData> {
+  return getCachedAboutPageData();
+}
+
+async function loadPoliciesPageData(): Promise<PoliciesPageData> {
+  await ensureSchema();
+  const result = await getPool().query(`
+    SELECT
+      (SELECT data FROM policies WHERE id = 1) AS policies,
+      (SELECT data FROM settings WHERE id = 1) AS settings
+  `);
+  const row = result.rows[0] as Row | undefined;
+  const settings = row?.settings as Settings | null | undefined;
+  if (!settings) {
+    await readDb();
+    return loadPoliciesPageData();
+  }
+  return {
+    policies: normalizePolicies(
+      row?.policies as PoliciesConfig | null | undefined
+    ),
+    settings,
+  };
+}
+
+const getCachedPoliciesPageData = unstable_cache(
+  loadPoliciesPageData,
+  ["storefront-policies-v1"],
+  {
+    tags: [STOREFRONT_CACHE_TAG],
+    revalidate: STOREFRONT_CACHE_REVALIDATE_SECONDS,
+  }
+);
+
+export async function getPoliciesPageData(): Promise<PoliciesPageData> {
+  return getCachedPoliciesPageData();
 }
 

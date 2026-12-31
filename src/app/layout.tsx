@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { getPublicStorefrontData } from "@/lib/db";
+import { toClientStorefrontPayload } from "@/lib/storefront-payload";
 import { StorefrontProvider } from "@/context/StorefrontContext";
 import { CartProvider } from "@/context/CartContext";
 import { AppShell } from "@/components/AppShell";
 import { buildBrandCssVars } from "@/lib/theme";
 import "./globals.css";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getPublicStorefrontData();
@@ -43,6 +44,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const storefrontData = await getPublicStorefrontData();
+  const clientStorefrontData = toClientStorefrontPayload(storefrontData);
   const brandVars = buildBrandCssVars(storefrontData.settings);
 
   return (
@@ -71,7 +73,7 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="min-h-screen bg-[#F7F3EB] text-brand-bg antialiased selection:bg-brand-accent/25 selection:text-brand-bg"
       >
-        <StorefrontProvider initialData={storefrontData}>
+        <StorefrontProvider initialData={clientStorefrontData}>
           <CartProvider>
             <AppShell>{children}</AppShell>
             <Toaster
