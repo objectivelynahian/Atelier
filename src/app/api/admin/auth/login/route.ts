@@ -4,11 +4,17 @@ import {
   setAdminSessionCookie,
   verifyPassword,
 } from "@/lib/auth";
-import { readDb } from "@/lib/db";
-import { consumeRateLimit, resetRateLimit } from "@/lib/rateLimit";
+import { getAdminAccount } from "@/lib/db";
+import {
+  consumeRateLimit,
+  getClientIp,
+  resetRateLimit,
+} from "@/lib/rateLimit";
 
 const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+const MAX_LOGIN_IDENTIFIER_LENGTH = 254;
+const MAX_LOGIN_PASSWORD_LENGTH = 1024;
 
 export async function POST(req: Request) {
   let body: { identifier?: string; password?: string };
@@ -20,9 +26,8 @@ export async function POST(req: Request) {
 
   const identifier = (body.identifier ?? "").trim().toLowerCase();
   const password = body.password ?? "";
-  const clientIp =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const rateKey = `login:${clientIp}:${identifier || "unknown"}`;
+  const clientIp = getClientIp(req);
+  const rateKey = `login:${clientIp}`;
 
   const limit = await consumeRateLimit({
     key: rateKey,
@@ -44,8 +49,18 @@ export async function POST(req: Request) {
     );
   }
 
-  const db = await readDb();
-  if (!isAdminConfigured(db.admin)) {
+  if (
+    identifier.length > MAX_LOGIN_IDENTIFIER_LENGTH ||
+    password.length > MAX_LOGIN_PASSWORD_LENGTH
+  ) {
+    return NextResponse.json(
+      { error: "Invalid credentials." },
+      { status: 401 }
+    );
+  }
+
+  const account = await getAdminAccount();
+  if (!account || !isAdminConfigured(account)) {
     return NextResponse.json(
       {
         error: "Admin account has not been set up yet. Complete first-run setup first.",
@@ -56,13 +71,13 @@ export async function POST(req: Request) {
   }
 
   const validIdentifiers = [
-    db.admin.identifier.toLowerCase(),
+    account.identifier.toLowerCase(),
     "admin",
-    db.admin.identifier.split("@")[0].toLowerCase(),
+    account.identifier.split("@")[0].toLowerCase(),
   ];
 
   const idOk = validIdentifiers.includes(identifier);
-  const passOk = verifyPassword(password, db.admin);
+  const passOk = verifyPassword(password, account);
 
   if (!idOk || !passOk) {
     const locked = limit.remaining === 0;
@@ -80,11 +95,11 @@ export async function POST(req: Request) {
   }
 
   await resetRateLimit(rateKey);
-  const expiresAt = await setAdminSessionCookie(db.admin);
+  const expiresAt = await setAdminSessionCookie(account);
 
   return NextResponse.json({
     ok: true,
-    admin: { identifier: db.admin.identifier },
+    admin: { identifier: account.identifier },
     expiresAt,
   });
 }

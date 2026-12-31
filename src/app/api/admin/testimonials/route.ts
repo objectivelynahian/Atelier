@@ -55,6 +55,15 @@ function cleanTestimonials(value: unknown): Testimonial[] | { error: string } {
     if (photo && photo.length > MAX_PHOTO_LENGTH) {
       return { error: "Testimonial photo URLs are too long." };
     }
+    if (
+      photo &&
+      !/^\/api\/images\/media\/testimonials\/[A-Za-z0-9._-]+$/.test(photo) &&
+      !/^\/images\/[A-Za-z0-9._/-]+$/.test(photo)
+    ) {
+      return {
+        error: "Testimonial photos must be uploaded to managed media storage.",
+      };
+    }
 
     const id =
       typeof item.id === "string" && item.id.trim().length > 0

@@ -21,6 +21,27 @@ export const S3_BUCKET = bucket;
  */
 export const PUBLIC_MEDIA_PREFIXES = ["products/", "media/"];
 
+/**
+ * Prefixes owned by each storefront content type:
+ * products -> products/, collections/about/logo/hero/testimonials -> media/...
+ */
+export const MEDIA_DIRECTORIES = {
+  products: "products/",
+  collections: "media/collections/",
+  about: "media/about/",
+  logo: "media/logo/",
+  hero: "media/hero/",
+  testimonials: "media/testimonials/",
+} as const;
+
+const SAFE_MEDIA_KEY_PATTERN = /^[A-Za-z0-9/._-]+$/;
+
+export function isValidPublicMediaKey(key: string): boolean {
+  if (!key || key.startsWith("/") || key.includes("..")) return false;
+  if (!SAFE_MEDIA_KEY_PATTERN.test(key)) return false;
+  return PUBLIC_MEDIA_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
 export function isS3Configured(): boolean {
   return Boolean(
     endpoint && bucket && process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
@@ -71,7 +92,7 @@ const PROXY_PREFIX = "/api/images/";
 export function mediaKeyFromProxyUrl(url: string): string | null {
   if (!url.startsWith(PROXY_PREFIX)) return null;
   const key = url.slice(PROXY_PREFIX.length);
-  return key.startsWith("media/") ? key : null;
+  return key.startsWith("media/") && isValidPublicMediaKey(key) ? key : null;
 }
 
 const VIDEO_KEY_PATTERN = /\.(m4v|mov|mp4|webm)$/i;
@@ -112,6 +133,7 @@ export async function getPresignedMediaUrl(
 export async function getPresignedUploadUrl(
   key: string,
   contentType: string,
+  contentLength: number,
   expiresInSeconds = 15 * 60
 ): Promise<string> {
   return getSignedUrl(
@@ -120,8 +142,12 @@ export async function getPresignedUploadUrl(
       Bucket: S3_BUCKET!,
       Key: key,
       ContentType: contentType,
+      ContentLength: contentLength,
     }),
-    { expiresIn: expiresInSeconds }
+    {
+      expiresIn: expiresInSeconds,
+      signableHeaders: new Set(["content-type", "content-length"]),
+    }
   );
 }
 

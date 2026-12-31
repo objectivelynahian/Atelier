@@ -5,6 +5,13 @@ import { mutateDb } from "@/lib/db";
 import { slugify } from "@/lib/utils";
 import type { Collection } from "@/types/store";
 
+const COLLECTION_IMAGE_PATTERN =
+  /^(?:\/api\/images\/media\/collections\/[A-Za-z0-9._-]+|\/images\/[A-Za-z0-9._/-]+)$/;
+
+function isAllowedCollectionImage(value: string): boolean {
+  return COLLECTION_IMAGE_PATTERN.test(value) && !value.includes("..");
+}
+
 export async function POST(req: Request) {
   const session = await getAdminSession();
   if (!session) {
@@ -27,6 +34,13 @@ export async function POST(req: Request) {
   if (!name) {
     return NextResponse.json(
       { error: "Collection name is required." },
+      { status: 400 }
+    );
+  }
+  const image = typeof body.image === "string" ? body.image.trim() : "";
+  if (image && !isAllowedCollectionImage(image)) {
+    return NextResponse.json(
+      { error: "Invalid collection image URL." },
       { status: 400 }
     );
   }
@@ -53,7 +67,7 @@ export async function POST(req: Request) {
       description: (
         body.description ?? `Curated ${name} collection.`
       ).trim(),
-      image: body.image?.trim() || "/images/product-placeholder.svg",
+      image: image || "/images/product-placeholder.svg",
     };
 
     db.collections.push(created);

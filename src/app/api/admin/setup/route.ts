@@ -4,16 +4,50 @@ import {
   isAdminConfigured,
   setAdminSessionCookie,
 } from "@/lib/auth";
-import { mutateDb, readDb } from "@/lib/db";
+import { getAdminAccount, mutateDb } from "@/lib/db";
+import {
+  consumeRateLimit,
+  getClientIp,
+  resetRateLimit,
+} from "@/lib/rateLimit";
 
 const MIN_ADMIN_PASSWORD_LENGTH = 10;
+const MAX_ADMIN_IDENTIFIER_LENGTH = 254;
+const MAX_ADMIN_PASSWORD_LENGTH = 1024;
+const SETUP_RATE_LIMIT = 10;
+const SETUP_RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
 export async function GET() {
-  const db = await readDb();
-  return NextResponse.json({ configured: isAdminConfigured(db.admin) });
+  const account = await getAdminAccount();
+  return NextResponse.json({ configured: isAdminConfigured(account) });
 }
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const rateKey = `setup:${ip}`;
+  const limit = await consumeRateLimit({
+    key: rateKey,
+    limit: SETUP_RATE_LIMIT,
+    windowMs: SETUP_RATE_WINDOW_MS,
+  });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many setup attempts. Please wait and try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
+    );
+  }
+
+  const existing = await getAdminAccount();
+  if (isAdminConfigured(existing)) {
+    return NextResponse.json(
+      { error: "Admin account is already configured." },
+      { status: 409 }
+    );
+  }
+
   let body: { identifier?: string; password?: string; confirmPassword?: string };
   try {
     body = (await req.json()) as {
@@ -29,15 +63,26 @@ export async function POST(req: Request) {
   const password = body.password ?? "";
   const confirmPassword = body.confirmPassword;
 
-  if (!identifier || identifier.length < 3) {
+  if (
+    !identifier ||
+    identifier.length < 3 ||
+    identifier.length > MAX_ADMIN_IDENTIFIER_LENGTH
+  ) {
     return NextResponse.json(
-      { error: "Please provide a valid admin email or username (at least 3 characters)." },
+      {
+        error: `Please provide a valid admin email or username (3-${MAX_ADMIN_IDENTIFIER_LENGTH} characters).`,
+      },
       { status: 400 }
     );
   }
-  if (password.length < MIN_ADMIN_PASSWORD_LENGTH) {
+  if (
+    password.length < MIN_ADMIN_PASSWORD_LENGTH ||
+    password.length > MAX_ADMIN_PASSWORD_LENGTH
+  ) {
     return NextResponse.json(
-      { error: `Password must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters.` },
+      {
+        error: `Password must be between ${MIN_ADMIN_PASSWORD_LENGTH} and ${MAX_ADMIN_PASSWORD_LENGTH} characters.`,
+      },
       { status: 400 }
     );
   }
@@ -68,6 +113,7 @@ export async function POST(req: Request) {
     );
   }
 
+  await resetRateLimit(rateKey);
   const expiresAt = await setAdminSessionCookie(result.account);
   return NextResponse.json(
     {

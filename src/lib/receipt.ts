@@ -38,11 +38,14 @@ export function receiptFileName(
 export interface ReceiptInput {
   order: PublicOrder;
   settings: Settings;
-  /** Origin used to fetch the logo when the local public file is unavailable. */
-  baseUrl?: string;
-  /** Optional custom logo URL (e.g. /api/images/media/logo/...). */
+  /** Optional custom logo URL (must be an /api/images/ S3 proxy key). */
   logoSrc?: string;
 }
+
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+const LOGO_FETCH_TIMEOUT_MS = 5_000;
+const MEDIA_PROXY_PREFIX = "/api/images/";
+// Only /api/images/<S3 key> URLs are read; arbitrary http(s) URLs are never fetched.
 
 function toPdfText(input: string): string {
   return input
@@ -116,33 +119,48 @@ function wrapText(
   return lines;
 }
 
-async function loadLogoBytes(
-  baseUrl?: string,
-  logoSrc?: string
-): Promise<Uint8Array | null> {
-  if (logoSrc && logoSrc.startsWith("/api/images/")) {
+async function loadLogoBytes(logoSrc?: string): Promise<Uint8Array | null> {
+  // Only read our own S3-backed media proxy keys. Never fetch arbitrary URLs
+  // from the receipt renderer.
+  if (logoSrc && logoSrc.startsWith(MEDIA_PROXY_PREFIX)) {
     try {
+      const key = logoSrc.slice(MEDIA_PROXY_PREFIX.length);
       const { GetObjectCommand } = await import("@aws-sdk/client-s3");
-      const { getS3Client, isS3Configured, mediaKeyFromProxyUrl, S3_BUCKET } =
+      const { getS3Client, isS3Configured, isValidPublicMediaKey, S3_BUCKET } =
         await import("@/lib/s3");
-      const key = mediaKeyFromProxyUrl(logoSrc);
-      if (key && isS3Configured()) {
+      if (isValidPublicMediaKey(key) && isS3Configured()) {
         const res = await getS3Client().send(
-          new GetObjectCommand({ Bucket: S3_BUCKET, Key: key })
+          new GetObjectCommand({
+            Bucket: S3_BUCKET,
+            Key: key,
+            Range: `bytes=0-${MAX_LOGO_BYTES - 1}`,
+          }),
+          { abortSignal: AbortSignal.timeout(LOGO_FETCH_TIMEOUT_MS) }
         );
+
+        const totalSize = res.ContentRange
+          ? Number(/\/(\d+)$/.exec(res.ContentRange)?.[1])
+          : res.ContentLength;
+        if (
+          totalSize !== undefined &&
+          Number.isFinite(totalSize) &&
+          totalSize > MAX_LOGO_BYTES
+        ) {
+          return null;
+        }
         if (res.Body) {
-          return new Uint8Array(await res.Body.transformToByteArray());
+          const body = res.Body as {
+            transformToByteArray?: () => Promise<Uint8Array>;
+          };
+          if (!body.transformToByteArray) return null;
+          const bytes = await body.transformToByteArray();
+          if (bytes.length > 0 && bytes.length <= MAX_LOGO_BYTES) {
+            return bytes;
+          }
         }
       }
     } catch {
-      // Fall through to HTTP / local default below.
-    }
-  } else if (logoSrc && /^https?:\/\//i.test(logoSrc)) {
-    try {
-      const response = await fetch(logoSrc);
-      if (response.ok) return new Uint8Array(await response.arrayBuffer());
-    } catch {
-      // Fall through to local default below.
+      // Fall through to the bundled local logo below.
     }
   }
 
@@ -153,18 +171,6 @@ async function loadLogoBytes(
       path.join(process.cwd(), "public", "images", "atelier-logo.png")
     );
     return new Uint8Array(bytes);
-  } catch {
-    // Fall through to the HTTP fallback below.
-  }
-
-  if (!baseUrl) return null;
-
-  try {
-    const response = await fetch(
-      new URL(logoSrc || "/images/atelier-logo.png", baseUrl).toString()
-    );
-    if (!response.ok) return null;
-    return new Uint8Array(await response.arrayBuffer());
   } catch {
     return null;
   }
@@ -189,7 +195,6 @@ function deliveryAreaLabel(order: PublicOrder): string {
 export async function createReceiptPdf({
   order,
   settings,
-  baseUrl,
   logoSrc,
 }: ReceiptInput): Promise<Uint8Array> {
   const storeName = settings.storeName?.trim() || "Atelier";
@@ -203,7 +208,7 @@ export async function createReceiptPdf({
   const timesItalic = await doc.embedFont(StandardFonts.TimesRomanItalic);
   const timesBold = await doc.embedFont(StandardFonts.TimesRomanBold);
 
-  const logoBytes = await loadLogoBytes(baseUrl, logoSrc);
+  const logoBytes = await loadLogoBytes(logoSrc);
   let logo: PDFImage | null = null;
   if (logoBytes) {
     try {

@@ -14,16 +14,18 @@ import type { PublicOrder } from "@/lib/orderService";
 import { useStorefront } from "@/context/StorefrontContext";
 import { formatBDT } from "@/lib/utils";
 
+const LAST_ORDER_STORAGE_KEY = "atelier_last_order_number";
+
 function OrderConfirmedInner() {
   const params = useSearchParams();
   const { settings } = useStorefront();
   const storeName = settings.storeName?.trim() || "Atelier";
   const orderNumber = params.get("order")?.trim() ?? "";
-  const accessToken = params.get("token")?.trim() ?? "";
 
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [order, setOrder] = useState<PublicOrder | null>(null);
-  const [loading, setLoading] = useState(Boolean(orderNumber && accessToken));
-  const [notFound, setNotFound] = useState(!orderNumber || !accessToken);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [receiptState, setReceiptState] = useState<
     "idle" | "creating" | "ready" | "error"
   >("idle");
@@ -31,6 +33,26 @@ function OrderConfirmedInner() {
   const [receiptAttempt, setReceiptAttempt] = useState(0);
 
   useEffect(() => {
+    let token = "";
+    try {
+      const raw = window.sessionStorage.getItem(LAST_ORDER_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          orderNumber?: string;
+          token?: string;
+        };
+        if (parsed.orderNumber === orderNumber && parsed.token) {
+          token = parsed.token;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    setAccessToken(token);
+  }, [orderNumber]);
+
+  useEffect(() => {
+    if (accessToken === null) return;
     if (!orderNumber || !accessToken) {
       setLoading(false);
       setNotFound(true);
@@ -39,9 +61,10 @@ function OrderConfirmedInner() {
 
     let cancelled = false;
     setLoading(true);
-    fetch(
-      `/api/orders/${encodeURIComponent(orderNumber)}?token=${encodeURIComponent(accessToken)}`
-    )
+    setNotFound(false);
+    fetch(`/api/orders/${encodeURIComponent(orderNumber)}`, {
+      headers: { "x-order-token": accessToken },
+    })
       .then(async (res) => {
         if (!res.ok) throw new Error("Order not found");
         const data = (await res.json()) as { order?: PublicOrder };
@@ -74,9 +97,9 @@ function OrderConfirmedInner() {
     setReceiptState("creating");
     setReceiptUrl(null);
 
-    fetch(
-      `/api/orders/${encodeURIComponent(order.orderNumber)}/receipt?token=${encodeURIComponent(accessToken)}`
-    )
+    fetch(`/api/orders/${encodeURIComponent(order.orderNumber)}/receipt`, {
+      headers: { "x-order-token": accessToken },
+    })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Receipt request failed (${res.status})`);
         return res.blob();
@@ -95,7 +118,7 @@ function OrderConfirmedInner() {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [order, receiptAttempt]);
+  }, [order, accessToken, receiptAttempt]);
 
   if (loading) {
     return (

@@ -6,10 +6,10 @@ import {
   findOrderByIdempotencyKey,
   insertOrderRow,
   loadOrderPricingContext,
-  updateOrderAccessTokenHash,
   withOrderTransaction,
 } from "@/lib/db";
 import { getEffectivePrice, resolveOfferForProduct } from "@/lib/offers";
+import { SESSION_SECRET } from "@/lib/sessionSecret";
 import { MAX_ITEM_QUANTITY } from "@/lib/utils";
 import type {
   VariantSize,
@@ -41,8 +41,20 @@ export type PublicOrder = Omit<
   items: Omit<OrderItem, "costPrice">[];
 };
 
-export function generateOrderAccessToken(): string {
-  return crypto.randomBytes(24).toString("base64url");
+export const MAX_ORDER_ITEMS = 50;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/**
+ * Deterministic per-order access token. Re-deriving it for an idempotent retry
+ * returns the same token without overwriting the stored token hash.
+ */
+export function generateOrderAccessToken(orderId: string): string {
+  return crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(`order-access:${orderId}`)
+    .digest("base64url")
+    .slice(0, 32);
 }
 
 export function hashOrderAccessToken(token: string): string {
@@ -83,11 +95,29 @@ export async function createPublicOrder(
   headerIdempotencyKey?: string | null,
   client?: PoolClient
 ): Promise<{ order: PublicOrder; accessToken: string; deduplicated: boolean }> {
-  const idempotencyKey = (
-    body.idempotencyKey ??
-    headerIdempotencyKey ??
-    ""
-  ).trim();
+  if (
+    body.idempotencyKey !== undefined &&
+    body.idempotencyKey !== null &&
+    typeof body.idempotencyKey !== "string"
+  ) {
+    throw new OrderValidationError("Invalid idempotency key.", 400);
+  }
+  if (
+    headerIdempotencyKey !== undefined &&
+    headerIdempotencyKey !== null &&
+    typeof headerIdempotencyKey !== "string"
+  ) {
+    throw new OrderValidationError("Invalid idempotency key.", 400);
+  }
+  const bodyKey = (body.idempotencyKey ?? "").trim();
+  const headerKey = (headerIdempotencyKey ?? "").trim();
+  if (bodyKey && headerKey && bodyKey !== headerKey) {
+    throw new OrderValidationError("Invalid idempotency key.", 400);
+  }
+  const idempotencyKey = bodyKey || headerKey;
+  if (idempotencyKey && !UUID_PATTERN.test(idempotencyKey)) {
+    throw new OrderValidationError("Invalid idempotency key.", 400);
+  }
 
   const parsed = checkoutFormSchema.safeParse({
     fullName: body.customerName ?? "",
@@ -115,6 +145,12 @@ export async function createPublicOrder(
   if (rawItems.length === 0) {
     throw new OrderValidationError("Your cart is empty.", 400);
   }
+  if (rawItems.length > MAX_ORDER_ITEMS) {
+    throw new OrderValidationError(
+      `An order can contain at most ${MAX_ORDER_ITEMS} items.`,
+      400
+    );
+  }
 
   const data = parsed.data;
 
@@ -126,11 +162,16 @@ export async function createPublicOrder(
     if (idempotencyKey) {
       const existing = await findOrderByIdempotencyKey(tx, idempotencyKey);
       if (existing) {
-        const accessToken = generateOrderAccessToken();
-        const accessTokenHash = hashOrderAccessToken(accessToken);
-        await updateOrderAccessTokenHash(tx, existing.id, accessTokenHash);
-        existing.accessTokenHash = accessTokenHash;
-        return { order: existing, accessToken, deduplicated: true };
+        // Never overwrite the stored token hash. New orders already use the
+        // deterministic token, so retries receive the same valid token.
+        const accessToken = generateOrderAccessToken(existing.id);
+        const matches =
+          existing.accessTokenHash === hashOrderAccessToken(accessToken);
+        return {
+          order: existing,
+          accessToken: matches ? accessToken : "",
+          deduplicated: true,
+        };
       }
     }
 
@@ -145,6 +186,9 @@ export async function createPublicOrder(
 
     for (let i = 0; i < rawItems.length; i++) {
       const line = rawItems[i];
+      if (!line || typeof line !== "object") {
+        throw new OrderValidationError("Invalid order item.", 400);
+      }
       const rawQty = Number(line.quantity);
       if (!Number.isFinite(rawQty) || rawQty <= 0) {
         throw new OrderValidationError("Item quantity must be at least 1.", 400);
@@ -210,7 +254,7 @@ export async function createPublicOrder(
       ? `${data.address}, ${data.areaDistrict}`
       : data.address;
 
-    const accessToken = generateOrderAccessToken();
+    const accessToken = generateOrderAccessToken(identity.id);
     const order: Order = {
       id: identity.id,
       orderNumber: identity.orderNumber,

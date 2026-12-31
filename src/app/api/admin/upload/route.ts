@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { isValidImageBuffer } from "@/lib/mediaValidation";
 import { getS3Client, isS3Configured, publicImageUrl, S3_BUCKET } from "@/lib/s3";
 
 const ALLOWED_MIME = new Set([
@@ -75,6 +76,12 @@ export async function POST(req: Request) {
     const key = `${UPLOAD_PREFIX}/${filename}`;
 
     const arrayBuf = await file.arrayBuffer();
+    if (!isValidImageBuffer(new Uint8Array(arrayBuf), file.type)) {
+      return NextResponse.json(
+        { error: `"${file.name}" is not a valid ${file.type} image.` },
+        { status: 400 }
+      );
+    }
 
     try {
       await client.send(

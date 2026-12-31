@@ -1,10 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Loader2,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useAdmin } from "@/context/AdminContext";
 import type { Collection } from "@/types/store";
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
 
 export default function AdminCollectionsPage() {
   const { state, refresh } = useAdmin();
@@ -25,6 +41,10 @@ export default function AdminCollectionsPage() {
   const [editName, setEditName] = useState(activeCol?.name ?? "");
   const [editTagline, setEditTagline] = useState(activeCol?.tagline ?? "");
   const [editDesc, setEditDesc] = useState(activeCol?.description ?? "");
+  const [editImage, setEditImage] = useState(activeCol?.image ?? "");
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageProgress, setImageProgress] = useState(0);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
   const [assignedIds, setAssignedIds] = useState<string[]>(() =>
     activeCol
       ? productCollections
@@ -39,11 +59,102 @@ export default function AdminCollectionsPage() {
     setEditName(col.name);
     setEditTagline(col.tagline);
     setEditDesc(col.description);
+    setEditImage(col.image ?? "");
     setAssignedIds(
       productCollections
         .filter((pc) => pc.collectionId === col.id)
         .map((pc) => pc.productId)
     );
+  };
+
+  const handleCollectionImageFile = async (file: File) => {
+    if (!activeCol) return;
+    if (!IMAGE_MIME_TYPES.has(file.type)) {
+      toast.error("Choose a JPG, PNG, WebP, or AVIF image.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error("Collection image must be 8 MB or smaller.");
+      return;
+    }
+
+    setImageUploading(true);
+    setImageProgress(0);
+
+    try {
+      const presignRes = await fetch("/api/admin/collection-image/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type,
+          size: file.size,
+        }),
+      });
+      const presign = await presignRes.json().catch(() => ({}));
+      if (!presignRes.ok) {
+        throw new Error(presign.error || "Could not start the upload.");
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", presign.uploadUrl);
+        xhr.setRequestHeader("Content-Type", file.type);
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            setImageProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new Error(`Upload failed (${xhr.status}).`));
+        };
+        xhr.onerror = () =>
+          reject(new Error("Upload failed. Check your connection and try again."));
+        xhr.send(file);
+      });
+
+      const completeRes = await fetch("/api/admin/collection-image/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: presign.key, collectionId: activeCol.id }),
+      });
+      const completed = await completeRes.json().catch(() => ({}));
+      if (!completeRes.ok) {
+        throw new Error(completed.error || "Could not save the uploaded image.");
+      }
+
+      let removedPrevious = Boolean(completed.deletedOld);
+      if (completed.deleteUrl) {
+        try {
+          const deleteRes = await fetch(completed.deleteUrl, {
+            method: "DELETE",
+          });
+          removedPrevious = deleteRes.ok;
+        } catch {
+          removedPrevious = false;
+        }
+      }
+
+      setEditImage(completed.url);
+      await refresh();
+      toast.success(
+        removedPrevious
+          ? "Collection image uploaded."
+          : "Collection image uploaded and set live."
+      );
+      if (completed.deleteUrl && !removedPrevious) {
+        toast.warning(
+          "The new image is live, but the previous file could not be removed."
+        );
+      }
+    } catch (err) {
+      toast.error((err as Error).message || "Image upload failed.");
+    } finally {
+      setImageUploading(false);
+      setImageProgress(0);
+      if (imageInputRef.current) imageInputRef.current.value = "";
+    }
   };
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -102,6 +213,7 @@ export default function AdminCollectionsPage() {
           name: editName,
           tagline: editTagline,
           description: editDesc,
+          image: editImage.trim() || null,
           productIds: assignedIds,
         }),
       });
@@ -350,6 +462,77 @@ export default function AdminCollectionsPage() {
                       </label>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* Collection Image */}
+              <div className="border-t border-brand-bg/10 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-brand-bg">
+                      Collection Image
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-brand-bg/60">
+                      JPG, PNG, WebP, or AVIF. Max 8 MB. Shown on the homepage
+                      collections grid and collection header.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {editImage && (
+                      <button
+                        type="button"
+                        disabled={imageUploading}
+                        onClick={() => setEditImage("")}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-bg/20 px-3 text-xs font-semibold text-brand-bg hover:bg-[#F7F3EB] disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Reset to placeholder</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={imageUploading}
+                      onClick={() => imageInputRef.current?.click()}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-bg px-4 text-xs font-semibold text-brand-text hover:bg-brand-bg disabled:opacity-50"
+                    >
+                      {imageUploading ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {imageUploading
+                          ? `Uploading ${imageProgress}%`
+                          : editImage
+                            ? "Replace Image"
+                            : "Upload Image"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleCollectionImageFile(file);
+                  }}
+                />
+                <div className="mt-3 flex flex-wrap items-start gap-4">
+                  <div className="h-28 w-24 overflow-hidden rounded-xl border border-brand-bg/10 bg-[#EAE2D2]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={editImage || "/images/product-placeholder.svg"}
+                      alt={`${activeCol.name} collection image`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <p className="max-w-md text-[11px] leading-relaxed text-brand-bg/60">
+                    Upload sets the image live immediately. Resetting to the
+                    placeholder removes the custom image when you save.
+                  </p>
                 </div>
               </div>
             </form>

@@ -281,7 +281,7 @@ afterAll(async () => {
 
 describe("Integration: Order Service (PostgreSQL)", () => {
   test("creates and deduplicates an order inside a caller-owned transaction, then rolls back", async () => {
-    const key = `test-idem-${crypto.randomUUID()}`;
+    const key = crypto.randomUUID();
     const sequenceBefore = await readOrderSequence();
     let orderId = "";
 
@@ -312,7 +312,7 @@ describe("Integration: Order Service (PostgreSQL)", () => {
   });
 
   test("propagates validation errors and leaves cleanup to the caller", async () => {
-    const key = `test-oos-${crypto.randomUUID()}`;
+    const key = crypto.randomUUID();
     const sequenceBefore = await readOrderSequence();
 
     await withRollbackClient(async (client) => {
@@ -345,7 +345,7 @@ describe("Integration: Order Service (PostgreSQL)", () => {
   });
 
   test("deduplicates concurrent requests sharing an idempotency key using independent connections", async () => {
-    const key = `test-concurrent-${crypto.randomUUID()}`;
+    const key = crypto.randomUUID();
     const sequenceBefore = await readOrderSequence();
     const baselineOrderCount = Number(
       (await getPool().query("SELECT count(*)::int AS count FROM orders"))

@@ -111,10 +111,9 @@ export default function AdminSettingsPage() {
       "image/jpeg",
       "image/webp",
       "image/avif",
-      "image/svg+xml",
     ]);
     if (!allowed.has(file.type)) {
-      toast.error("Please select a PNG, JPG, WebP, AVIF, or SVG image.");
+      toast.error("Please select a PNG, JPG, WebP, or AVIF image.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -243,7 +242,7 @@ export default function AdminSettingsPage() {
             <input
               ref={logoInputRef}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
+              accept="image/png,image/jpeg,image/webp,image/avif"
               onChange={handleLogoFile}
               className="hidden"
             />

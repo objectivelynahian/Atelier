@@ -6,7 +6,7 @@ import {
 } from "@/lib/orderService";
 import { consumeRateLimit, getClientIp } from "@/lib/rateLimit";
 
-const ORDER_RATE_LIMIT = 10;
+const ORDER_RATE_LIMIT = 5;
 const ORDER_RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
 export async function POST(req: Request) {
@@ -47,8 +47,10 @@ export async function POST(req: Request) {
     if (err instanceof OrderValidationError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    const message =
-      err instanceof Error ? err.message : "Failed to place order.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    console.error("Order creation failed", err);
+    return NextResponse.json(
+      { error: "Failed to place order. Please try again." },
+      { status: 500 }
+    );
   }
 }

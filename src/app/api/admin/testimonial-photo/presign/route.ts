@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   }
 
   const size = typeof body.size === "number" ? body.size : Number.NaN;
-  if (!Number.isFinite(size) || size <= 0) {
+  if (!Number.isInteger(size) || size <= 0) {
     return NextResponse.json({ error: "Invalid file size." }, { status: 400 });
   }
   if (size > MAX_IMAGE_BYTES) {
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     .randomBytes(6)
     .toString("hex")}${ext}`;
 
-  const uploadUrl = await getPresignedUploadUrl(key, contentType);
+  const uploadUrl = await getPresignedUploadUrl(key, contentType, size);
 
   return NextResponse.json({
     key,

@@ -1978,3 +1978,25 @@ export async function getPoliciesPageData(): Promise<PoliciesPageData> {
   return getCachedPoliciesPageData();
 }
 
+async function loadHomepageLogoSrc(): Promise<string | null> {
+  await ensureSchema();
+  const result = await getPool().query(
+    "SELECT data->>'logoSrc' AS logo_src FROM homepage WHERE id = 1"
+  );
+  const row = result.rows[0] as Row | undefined;
+  return row?.logo_src ? String(row.logo_src) : null;
+}
+
+const getCachedHomepageLogoSrc = unstable_cache(
+  loadHomepageLogoSrc,
+  ["storefront-logo-src-v1"],
+  {
+    tags: [STOREFRONT_CACHE_TAG],
+    revalidate: STOREFRONT_CACHE_REVALIDATE_SECONDS,
+  }
+);
+
+export async function getHomepageLogoSrc(): Promise<string | null> {
+  return getCachedHomepageLogoSrc();
+}
+

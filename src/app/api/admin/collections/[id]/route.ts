@@ -3,6 +3,13 @@ import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
 import { slugify } from "@/lib/utils";
 
+const COLLECTION_IMAGE_PATTERN =
+  /^(?:\/api\/images\/media\/collections\/[A-Za-z0-9._-]+|\/images\/[A-Za-z0-9._/-]+)$/;
+
+function isAllowedCollectionImage(value: string): boolean {
+  return COLLECTION_IMAGE_PATTERN.test(value) && !value.includes("..");
+}
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }
@@ -27,6 +34,22 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  if (body.image !== undefined && body.image !== null) {
+    if (typeof body.image !== "string") {
+      return NextResponse.json(
+        { error: "Invalid collection image URL." },
+        { status: 400 }
+      );
+    }
+    const trimmedImage = body.image.trim();
+    if (trimmedImage && !isAllowedCollectionImage(trimmedImage)) {
+      return NextResponse.json(
+        { error: "Invalid collection image URL." },
+        { status: 400 }
+      );
+    }
+  }
+
   const collection = await mutateDb((db) => {
     const col = db.collections.find((c) => c.id === id);
     if (!col) return null;
@@ -45,7 +68,9 @@ export async function PATCH(
     if (typeof body.tagline === "string") col.tagline = body.tagline.trim();
     if (typeof body.description === "string")
       col.description = body.description.trim();
-    if (body.image !== undefined) col.image = body.image?.trim() || null;
+    if (body.image !== undefined) {
+      col.image = typeof body.image === "string" ? body.image.trim() || null : null;
+    }
 
     if (Array.isArray(body.productIds)) {
       db.productCollections = db.productCollections.filter(

@@ -9,7 +9,6 @@ const IMAGE_EXT_BY_MIME: Record<string, string> = {
   "image/png": ".png",
   "image/webp": ".webp",
   "image/avif": ".avif",
-  "image/svg+xml": ".svg",
 };
 
 export async function POST(req: Request) {
@@ -36,13 +35,13 @@ export async function POST(req: Request) {
   const ext = IMAGE_EXT_BY_MIME[contentType];
   if (!ext) {
     return NextResponse.json(
-      { error: "Unsupported image type. Use PNG, JPG, WebP, AVIF, or SVG." },
+      { error: "Unsupported image type. Use JPG, PNG, WebP, or AVIF." },
       { status: 400 }
     );
   }
 
   const size = typeof body.size === "number" ? body.size : Number.NaN;
-  if (!Number.isFinite(size) || size <= 0) {
+  if (!Number.isInteger(size) || size <= 0) {
     return NextResponse.json({ error: "Invalid file size." }, { status: 400 });
   }
   if (size > MAX_LOGO_BYTES) {
@@ -62,7 +61,7 @@ export async function POST(req: Request) {
     .randomBytes(6)
     .toString("hex")}${ext}`;
 
-  const uploadUrl = await getPresignedUploadUrl(key, contentType);
+  const uploadUrl = await getPresignedUploadUrl(key, contentType, size);
 
   return NextResponse.json({
     key,

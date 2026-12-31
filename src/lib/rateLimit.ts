@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { ensureSchema, getPool } from "@/lib/db";
 
 export interface RateLimitOptions {
@@ -17,14 +18,35 @@ export interface RateLimitResult {
   retryAfterSec: number;
 }
 
-/** Best-effort client IP from proxy headers; fall back to a shared bucket. */
+function normalizeIp(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  // Remove brackets around IPv6 literals, e.g. `[2001:db8::1]`.
+  const unwrapped =
+    trimmed.startsWith("[") && trimmed.endsWith("]")
+      ? trimmed.slice(1, -1)
+      : trimmed;
+  return isIP(unwrapped) ? unwrapped : null;
+}
+
+/**
+ * Prefer the platform-set `x-real-ip`; otherwise take the first valid IP from
+ * `x-forwarded-for`. Values are validated so attacker-controlled header text
+ * cannot become an arbitrary rate-limit key. Falls back to a shared bucket.
+ */
 export function getClientIp(req: Request): string {
+  const realIp = normalizeIp(req.headers.get("x-real-ip"));
+  if (realIp) return realIp;
+
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    for (const part of forwarded.split(",")) {
+      const ip = normalizeIp(part);
+      if (ip) return ip;
+    }
   }
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
+  return "unknown";
 }
 
 function toDate(value: unknown): Date {
@@ -63,9 +85,9 @@ export async function consumeRateLimit({
   );
 
   // Opportunistically prune expired buckets so the table does not grow forever.
-  if (Math.random() < 0.01) {
+  if (Math.random() < 0.05) {
     await getPool()
-      .query("DELETE FROM rate_limits WHERE reset_at < now() - interval '1 day'")
+      .query("DELETE FROM rate_limits WHERE reset_at <= now()")
       .catch(() => {});
   }
 

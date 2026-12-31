@@ -1,7 +1,8 @@
-import { DeleteObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
+import { verifyUploadedMediaObject } from "@/lib/mediaValidation";
 import {
   getPresignedDeleteUrl,
   getS3Client,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/s3";
 import type { Database } from "@/types/store";
 
+const MAX_HERO_POSTER_BYTES = 8 * 1024 * 1024;
 const HERO_POSTER_KEY_PATTERN =
   /^media\/hero\/[A-Za-z0-9._-]+\.(?:avif|jpe?g|png|webp)$/i;
 
@@ -19,6 +21,7 @@ const HERO_POSTER_KEY_PATTERN =
 function isMediaReferenced(db: Database, url: string): boolean {
   // The poster itself is being replaced, so only check other references.
   if (db.homepage.hero.videoSrc === url) return true;
+  if (db.about?.imageSrc === url) return true;
   if (db.products.some((product) => (product.images ?? []).includes(url))) {
     return true;
   }
@@ -55,21 +58,21 @@ export async function POST(req: Request) {
 
   const client = getS3Client();
 
-  // Best-effort existence check. Some S3 gateways reject control-plane reads
-  // from serverless egress; in that case we trust the browser's successful PUT.
   try {
-    const listed = await client.send(
-      new ListObjectsV2Command({ Bucket: S3_BUCKET, Prefix: key, MaxKeys: 1 })
-    );
-    const exists = (listed.Contents ?? []).some((object) => object.Key === key);
-    if (!exists) {
-      return NextResponse.json(
-        { error: "Uploaded image was not found in storage." },
-        { status: 400 }
-      );
+    const verification = await verifyUploadedMediaObject({
+      key,
+      kind: "image",
+      maxBytes: MAX_HERO_POSTER_BYTES,
+    });
+    if (!verification.ok) {
+      return NextResponse.json({ error: verification.error }, { status: 400 });
     }
   } catch (err) {
-    console.warn("Could not verify hero poster upload", err);
+    console.error("Could not verify hero poster upload", err);
+    return NextResponse.json(
+      { error: "Could not verify the uploaded poster." },
+      { status: 502 }
+    );
   }
 
   const proxied = publicImageUrl(key);

@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { checkoutFormSchema } from "@/lib/checkoutValidation";
-import { createPublicOrder, OrderValidationError } from "@/lib/orderService";
+import {
+  createPublicOrder,
+  generateOrderAccessToken,
+  MAX_ORDER_ITEMS,
+  OrderValidationError,
+} from "@/lib/orderService";
 import {
   MAX_ITEM_QUANTITY,
   sanitizeQuantity,
@@ -129,18 +134,99 @@ describe("Quantity Sanitization", () => {
   });
 });
 
+describe("Checkout field length limits", () => {
+  const base = {
+    fullName: "Test User",
+    phone: "01712345678",
+    email: "",
+    areaDistrict: "Dhaka",
+    address: "House 12, Road 4",
+    note: "",
+    deliveryArea: "inside_dhaka" as const,
+    paymentMethod: "cod" as const,
+    bkashSenderNumber: "",
+    bkashTxnId: "",
+  };
+
+  test("accepts exact maximum lengths", () => {
+    const res = checkoutFormSchema.safeParse({
+      ...base,
+      fullName: "a".repeat(100),
+      email: `${"a".repeat(244)}@x.com`,
+      areaDistrict: "b".repeat(100),
+      address: "c".repeat(500),
+      note: "d".repeat(1000),
+      bkashTxnId: "E".repeat(30),
+    });
+    expect(res.success).toBe(true);
+  });
+
+  test("rejects strings over each limit", () => {
+    const cases = [
+      { fullName: "a".repeat(101) },
+      { email: `${"a".repeat(245)}@x.com` },
+      { areaDistrict: "b".repeat(101) },
+      { address: "c".repeat(501) },
+      { note: "d".repeat(1001) },
+      { bkashTxnId: "E".repeat(31) },
+    ];
+    for (const patch of cases) {
+      expect(checkoutFormSchema.safeParse({ ...base, ...patch }).success).toBe(
+        false
+      );
+    }
+  });
+});
+
 describe("Order Service Validation (no PostgreSQL)", () => {
+  const validPayload = {
+    customerName: "Test User",
+    phone: "01712345678",
+    email: "",
+    areaDistrict: "Dhaka",
+    address: "House 12, Road 4",
+    deliveryArea: "inside_dhaka" as const,
+    paymentMethod: "cod" as const,
+    bkashSenderNumber: "",
+    bkashTxnId: "",
+    note: "",
+    items: [{ productId: "prod-test", size: "Small", quantity: 1 }],
+  };
+
   test("blocks empty cart orders", async () => {
     await expect(
+      createPublicOrder({ ...validPayload, items: [] })
+    ).rejects.toThrow(OrderValidationError);
+  });
+
+  test("caps items at 50", async () => {
+    await expect(
       createPublicOrder({
-        customerName: "Test User",
-        phone: "01712345678",
-        areaDistrict: "Dhaka",
-        address: "House 12, Road 4",
-        deliveryArea: "inside_dhaka",
-        paymentMethod: "cod",
-        items: [],
+        ...validPayload,
+        items: Array.from({ length: MAX_ORDER_ITEMS + 1 }, () => ({
+          productId: "prod-test",
+          size: "Small",
+          quantity: 1,
+        })),
       })
     ).rejects.toThrow(OrderValidationError);
+  });
+
+  test("requires UUID idempotency keys and matching header/body", async () => {
+    await expect(
+      createPublicOrder({ ...validPayload, idempotencyKey: "not-a-uuid" })
+    ).rejects.toThrow(OrderValidationError);
+    await expect(
+      createPublicOrder(
+        { ...validPayload, idempotencyKey: crypto.randomUUID() },
+        crypto.randomUUID()
+      )
+    ).rejects.toThrow(OrderValidationError);
+  });
+
+  test("derives a stable order access token from the order id", () => {
+    const a = generateOrderAccessToken("ord-1");
+    expect(generateOrderAccessToken("ord-1")).toBe(a);
+    expect(generateOrderAccessToken("ord-2") === a).toBe(false);
   });
 });

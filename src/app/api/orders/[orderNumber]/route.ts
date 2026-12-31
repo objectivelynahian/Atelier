@@ -12,9 +12,7 @@ export async function GET(
     return NextResponse.json({ error: "Order number is required." }, { status: 400 });
   }
 
-  const url = new URL(req.url);
-  const token =
-    url.searchParams.get("token") ?? req.headers.get("x-order-token");
+  const token = req.headers.get("x-order-token");
   if (!token) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }

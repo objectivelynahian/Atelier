@@ -5,7 +5,7 @@ import {
   getS3Client,
   isS3Configured,
   isVideoKey,
-  PUBLIC_MEDIA_PREFIXES,
+  isValidPublicMediaKey,
   S3_BUCKET,
 } from "@/lib/s3";
 
@@ -13,12 +13,6 @@ export const runtime = "nodejs";
 
 /** Buffer responses up to this size so Content-Length/Content-Range survive. */
 const MAX_BUFFERED_BYTES = 8 * 1024 * 1024;
-
-function isSafeKey(key: string): boolean {
-  if (!key || key.startsWith("/") || key.includes("..")) return false;
-  if (!PUBLIC_MEDIA_PREFIXES.some((prefix) => key.startsWith(prefix))) return false;
-  return /^[A-Za-z0-9/._-]+$/.test(key);
-}
 
 /**
  * Only single byte ranges are forwarded to S3. Multi-range requests (rare, and
@@ -43,6 +37,13 @@ function commonHeaders(contentType?: string, contentLength?: number, etag?: stri
   headers.set(
     "Cache-Control",
     "public, max-age=31536000, immutable, s-maxage=31536000"
+  );
+  // Media is served inline from our own origin. Prevent MIME sniffing and
+  // neuter script execution for legacy SVG objects.
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set(
+    "Content-Security-Policy",
+    "default-src 'none'; style-src 'unsafe-inline'; sandbox"
   );
   return headers;
 }
@@ -88,7 +89,7 @@ async function loadMedia(req: Request, key: string): Promise<Response> {
   if (!isS3Configured()) {
     return new Response("Image storage is not configured.", { status: 500 });
   }
-  if (!isSafeKey(key)) {
+  if (!isValidPublicMediaKey(key)) {
     return new Response("Not found", { status: 404 });
   }
 
@@ -105,6 +106,8 @@ async function loadMedia(req: Request, key: string): Promise<Response> {
         headers: {
           Location: signedUrl,
           "Cache-Control": "public, max-age=300, s-maxage=300",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'none'; sandbox",
         },
       });
     }

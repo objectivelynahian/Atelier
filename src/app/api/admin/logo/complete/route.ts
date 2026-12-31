@@ -1,7 +1,8 @@
-import { DeleteObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { mutateDb } from "@/lib/db";
+import { verifyUploadedMediaObject } from "@/lib/mediaValidation";
 import {
   getPresignedDeleteUrl,
   getS3Client,
@@ -12,8 +13,9 @@ import {
 } from "@/lib/s3";
 import type { Database } from "@/types/store";
 
+const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 const LOGO_KEY_PATTERN =
-  /^media\/logo\/[A-Za-z0-9._-]+\.(?:avif|jpe?g|png|svg|webp)$/i;
+  /^media\/logo\/[A-Za-z0-9._-]+\.(?:avif|jpe?g|png|webp)$/i;
 
 function isMediaReferenced(db: Database, url: string): boolean {
   if (db.homepage.hero.videoSrc === url || db.homepage.hero.imageSrc === url) {
@@ -57,18 +59,20 @@ export async function POST(req: Request) {
   const client = getS3Client();
 
   try {
-    const listed = await client.send(
-      new ListObjectsV2Command({ Bucket: S3_BUCKET, Prefix: key, MaxKeys: 1 })
-    );
-    const exists = (listed.Contents ?? []).some((object) => object.Key === key);
-    if (!exists) {
-      return NextResponse.json(
-        { error: "Uploaded logo was not found in storage." },
-        { status: 400 }
-      );
+    const verification = await verifyUploadedMediaObject({
+      key,
+      kind: "image",
+      maxBytes: MAX_LOGO_BYTES,
+    });
+    if (!verification.ok) {
+      return NextResponse.json({ error: verification.error }, { status: 400 });
     }
   } catch (err) {
-    console.warn("Could not verify logo upload", err);
+    console.error("Could not verify logo upload", err);
+    return NextResponse.json(
+      { error: "Could not verify the uploaded logo." },
+      { status: 502 }
+    );
   }
 
   const proxied = publicImageUrl(key);
