@@ -63,7 +63,8 @@ export async function POST(req: Request) {
   if (!account || !isAdminConfigured(account)) {
     return NextResponse.json(
       {
-        error: "Admin account has not been set up yet. Complete first-run setup first.",
+        error:
+          "Admin account is not configured. Run `bun run admin:create` from the CLI, or contact the site administrator.",
         setupRequired: true,
       },
       { status: 403 }

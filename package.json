@@ -12,6 +12,7 @@
     "test:unit": "bun test src/lib/__tests__/checkout.test.ts",
     "test:integration": "bun test src/lib/__tests__/checkout.integration.test.ts",
     "db:ensure": "bun scripts/db-ensure.ts",
+    "admin:create": "bun scripts/admin-create.ts",
     "db:migrate": "bun scripts/db-migrate.ts",
     "images:migrate": "bun scripts/migrate-images-to-s3.ts",
     "hero:migrate": "bun scripts/migrate-hero-media-to-s3.ts"

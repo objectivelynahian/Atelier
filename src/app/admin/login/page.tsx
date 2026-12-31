@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Lock, Terminal } from "lucide-react";
 import { toast } from "sonner";
 
 function LoginForm() {
@@ -13,7 +13,6 @@ function LoginForm() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [setupRequired, setSetupRequired] = useState<boolean | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,55 +50,31 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    if (setupRequired) {
-      if (password.length < 10) {
-        setError("Password must be at least 10 characters.");
-        return;
-      }
-      if (password !== confirmPassword) {
-        setError("Passwords do not match.");
-        return;
-      }
-    }
-
     setSubmitting(true);
 
     try {
-      const endpoint = setupRequired
-        ? "/api/admin/setup"
-        : "/api/admin/auth/login";
-      const payload = setupRequired
-        ? { identifier, password, confirmPassword }
-        : { identifier, password };
-
-      const res = await fetch(endpoint, {
+      const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ identifier, password }),
       });
       const data = (await res.json()) as {
         error?: string;
         setupRequired?: boolean;
       };
       if (!res.ok) {
-        if (data.setupRequired) setSetupRequired(true);
-        setError(data.error || "Sign in failed.");
+        if (data.setupRequired) {
+          setSetupRequired(true);
+        } else {
+          setError(data.error || "Sign in failed.");
+        }
         return;
       }
-      toast.success(
-        setupRequired
-          ? `Admin account created. Welcome to ${storeName} Admin.`
-          : `Welcome back to ${storeName} Admin`
-      );
+      toast.success(`Welcome back to ${storeName} Admin`);
       router.replace("/admin");
       router.refresh();
     } catch {
-      setError(
-        setupRequired
-          ? "Network error while creating admin account."
-          : "Network error while signing in."
-      );
+      setError("Network error while signing in.");
     } finally {
       setSubmitting(false);
     }
@@ -125,111 +100,103 @@ function LoginForm() {
           <div className="flex items-center gap-2.5">
             <Lock className="h-4 w-4 text-brand-accent-dark" />
             <h1 className="font-serif text-2xl font-medium text-brand-bg">
-              {setupRequired ? "First-Run Admin Setup" : "Admin Sign In"}
+              {setupRequired ? "Administrator Setup" : "Admin Sign In"}
             </h1>
           </div>
 
+          {setupRequired === null && (
+            <p className="mt-4 text-xs text-brand-bg/65">
+              Checking administrator configuration...
+            </p>
+          )}
+
           {setupRequired && (
-            <div className="mt-4 rounded-lg border border-brand-bg/15 bg-white px-3.5 py-2.5 text-xs text-brand-bg/80">
-              No admin account exists yet. Create your administrator credentials
-              to unlock the console.
-            </div>
-          )}
+            <div className="mt-5 space-y-4">
+              <p className="text-sm leading-relaxed text-brand-bg/80">
+                No administrator account is configured for this store.
+              </p>
 
-          {expired && (
-            <div className="mt-4 rounded-lg border border-amber-800/20 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
-              Your admin session expired. Please sign in again.
-            </div>
-          )}
-
-          {error && (
-            <div className="mt-4 rounded-lg border border-red-800/20 bg-red-50 px-3.5 py-2.5 text-xs text-red-900">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <div>
-              <label
-                htmlFor="admin-id"
-                className="block text-xs font-semibold text-brand-bg"
-              >
-                Email or Username
-              </label>
-              <input
-                id="admin-id"
-                type="text"
-                autoComplete="username"
-                required
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="admin@atelier.example or admin"
-                className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="admin-pw"
-                className="block text-xs font-semibold text-brand-bg"
-              >
-                Password
-              </label>
-              <input
-                id="admin-pw"
-                type="password"
-                autoComplete={setupRequired ? "new-password" : "current-password"}
-                required
-                minLength={setupRequired ? 10 : undefined}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={
-                  setupRequired
-                    ? "At least 10 characters"
-                    : "Enter password"
-                }
-                className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
-              />
-            </div>
-
-            {setupRequired && (
-              <div>
-                <label
-                  htmlFor="admin-pw-confirm"
-                  className="block text-xs font-semibold text-brand-bg"
-                >
-                  Confirm Password
-                </label>
-                <input
-                  id="admin-pw-confirm"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  minLength={10}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
-                  className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
-                />
+              <div className="rounded-lg border border-brand-bg/15 bg-white p-4">
+                <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-brand-bg/65">
+                  <Terminal className="h-3.5 w-3.5" />
+                  CLI SETUP
+                </p>
+                <code className="mt-2.5 block rounded-md bg-brand-bg px-3 py-2.5 font-mono text-xs text-brand-text">
+                  bun run admin:create
+                </code>
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={submitting || setupRequired === null}
-              className="h-11 w-full rounded-lg bg-brand-bg text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-brand-bg disabled:opacity-60"
-            >
-              {setupRequired === null
-                ? "Checking setup..."
-                : submitting
-                  ? setupRequired
-                    ? "Creating Admin..."
-                    : "Signing In..."
-                  : setupRequired
-                    ? "CREATE ADMIN ACCOUNT"
-                    : "SIGN IN TO CONSOLE"}
-            </button>
-          </form>
+              <p className="text-xs leading-relaxed text-brand-bg/65">
+                Run this command from the project directory with database
+                access. If you do not have CLI access, contact the site
+                administrator.
+              </p>
+            </div>
+          )}
+
+          {setupRequired === false && (
+            <>
+              {expired && (
+                <div className="mt-4 rounded-lg border border-amber-800/20 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+                  Your admin session expired. Please sign in again.
+                </div>
+              )}
+
+              {error && (
+                <div className="mt-4 rounded-lg border border-red-800/20 bg-red-50 px-3.5 py-2.5 text-xs text-red-900">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                <div>
+                  <label
+                    htmlFor="admin-id"
+                    className="block text-xs font-semibold text-brand-bg"
+                  >
+                    Email or Username
+                  </label>
+                  <input
+                    id="admin-id"
+                    type="text"
+                    autoComplete="username"
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="admin@atelier.example or admin"
+                    className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="admin-pw"
+                    className="block text-xs font-semibold text-brand-bg"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="admin-pw"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    className="mt-1.5 h-11 w-full rounded-lg border border-brand-bg/20 bg-white px-3.5 text-sm text-brand-bg focus:border-brand-bg focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="h-11 w-full rounded-lg bg-brand-bg text-xs font-semibold tracking-[0.16em] text-brand-text transition hover:bg-brand-bg disabled:opacity-60"
+                >
+                  {submitting ? "SIGNING IN..." : "SIGN IN TO CONSOLE"}
+                </button>
+              </form>
+            </>
+          )}
         </div>
 
         <div className="mt-6 text-center">

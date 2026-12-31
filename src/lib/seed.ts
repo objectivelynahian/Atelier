@@ -579,7 +579,7 @@ export function createSeedDatabase(): Database {
     })),
   };
 
-  // No default admin account is seeded; explicit first-run setup is required via /admin/login.
+  // No default admin account is seeded; create it from the CLI via `bun run admin:create`.
   return {
     version: 1,
     products,

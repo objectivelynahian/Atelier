@@ -22,7 +22,7 @@ A full-stack e-commerce storefront and custom built-in admin CMS built with **Ne
 - **Offers**: Priority-based promotion engine (`Product` > `Collection` > `Store`)
 - **Content**: Editable Homepage hero/sections/announcement ribbon/featured/best-sellers, Testimonials (with photo uploads), Policies, and About page
 - **Restock Requests**: Customer waitlist tracking with unmarked-request badges
-- **Settings & Auth**: Store settings, brand logo, delivery fees, contact/social links, live brand theme colors, first-run admin setup, HMAC-signed `HttpOnly` session auth (`scryptSync`), and shared database-backed login rate limiting
+- **Settings & Auth**: Store settings, brand logo, delivery fees, contact/social links, live brand theme colors, CLI-provisioned admin account, HMAC-signed `HttpOnly` session auth (`scryptSync`), and shared database-backed login rate limiting
 
 ---
 
@@ -78,7 +78,7 @@ bun run dev
 
 Open http://localhost:3000 (Admin CMS: http://localhost:3000/admin).
 
-On an empty Postgres database, `src/lib/db.ts` automatically creates the schema and seeds placeholder data from `src/lib/seed.ts`. No default admin credentials are seeded; open `/admin/login` to complete first-run admin setup.
+On an empty Postgres database, `src/lib/db.ts` automatically creates the schema and seeds placeholder data from `src/lib/seed.ts`. No default admin credentials are seeded. Create the administrator account from the CLI with `bun run admin:create`; web-based admin setup is disabled.
 
 ---
 
@@ -112,6 +112,7 @@ TEST_DATABASE_URL="postgresql://.../atelier_test?..." bun test
 bun run dev              # Start development server
 bun run build            # Production build
 bun run start            # Start production server
+bun run admin:create     # Create the initial administrator account (CLI)
 bun run db:migrate <snapshot.json> [--force] # Import a JSON snapshot into Postgres
 bun run images:migrate   # Upload local product images to S3
 bun run hero:migrate     # Upload local hero video/poster to S3
